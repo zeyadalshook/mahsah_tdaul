@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { FOUR_HOURS, PAPER_DAY_MS as day, PAPER_SYMBOLS, REPLAY_SYMBOLS, V6_REPLAY_SYMBOLS, type PaperSymbol } from '../shared/paperAccount';
+import { FOUR_HOURS, PAPER_DAY_MS as day, PAPER_SYMBOLS, REPLAY_SYMBOLS, V6_REPLAY_SYMBOLS, V7_REPLAY_SYMBOLS, type PaperSymbol } from '../shared/paperAccount';
 import type { Market } from '../server/paper/market';
 import { end, replayRange } from './paperHistory';
 import { beginAlternate, readV4Data } from './v4Data';
 import { endExclusive, source, validateRows } from './validationData';
 
 const firstDay = Date.UTC(2021,11,31);
-export function readV5Data(includeV6=false) {
+export function readV5Data(includeV6=false, includeV7=false) {
   const prior = readV4Data();
   const raw = JSON.parse(readFileSync('data/v5-markets.json','utf8'));
   if (raw.interval!=='4h' || raw.source!==source) throw Error('Unknown V5 data');
@@ -14,12 +14,15 @@ export function readV5Data(includeV6=false) {
   const daily = new Map<PaperSymbol,ReturnType<typeof prior.bars>>();
   const third = includeV6 ? JSON.parse(readFileSync('data/v6-markets.json','utf8')) : undefined;
   if(includeV6 && (third?.interval!=='4h' || third.source!==source)) throw Error('Unknown V6 data');
-  const extraSymbols = includeV6 ? V6_REPLAY_SYMBOLS : [];
+  const fourth = includeV7 ? JSON.parse(readFileSync('data/v7-markets.json','utf8')) : undefined;
+  if(includeV7 && (fourth?.interval!=='4h' || fourth.source!==source)) throw Error('Unknown V7 data');
+  const extraSymbols = [...(includeV6 ? V6_REPLAY_SYMBOLS : []), ...(includeV7 ? V7_REPLAY_SYMBOLS : [])];
   for (const s of [...PAPER_SYMBOLS,...REPLAY_SYMBOLS,...extraSymbols]) {
     const extra = extraSymbols.some(sym=>sym===s);
-    const rows: number[][] = (extra ? third : raw).rows[s].prices;
+    const snapshot = V7_REPLAY_SYMBOLS.some(sym=>sym===s) ? fourth : extra ? third : raw;
+    const rows: number[][] = snapshot.rows[s].prices;
     const core = PAPER_SYMBOLS.find(sym=>sym===s);
-    const history = extra ? validateRows(third.rows[s].daily,beginAlternate,endExclusive) : prior.bars(s).slice();
+    const history = extra ? validateRows(snapshot.rows[s].daily,beginAlternate,endExclusive) : prior.bars(s).slice();
     if (core) {
       const bars = prior.coreFourHour(core);
       for(let i=0;i<bars.length;i+=6)

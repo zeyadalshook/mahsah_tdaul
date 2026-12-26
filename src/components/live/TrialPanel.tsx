@@ -5,7 +5,7 @@ import { PAPER_BUDGET, rejectionLabels, type PaperSnapshot, type PaperPosition, 
 const regimes = { TRENDING_BULL:'صاعد', TRENDING_BEAR:'هابط', HIGH_VOL_CRASH:'تقلب حاد', RANGING_CHOP:'عرضي أو انتقالي' };
 const strategies = { trend:'تتبّع الاتجاه', reversion:'ارتداد', breakout:'اختراق', cash:'انتظار نقدًا' };
 const signals = { BUY:'دخول', WAIT:'انتظار', HOLD:'احتفاظ', EXIT:'خروج' };
-const engines = {fixed:'الاختراق الثابت', adaptive:'المتكيّف الأول', v2:'المتكيّف الثاني',v3:'المتكيّف الثالث',v4:'المتكيّف الرابع',v5:'المتكيّف الخامس',v6:'المتكيّف السادس'};
+const engines = {fixed:'الاختراق الثابت', adaptive:'المتكيّف الأول', v2:'المتكيّف الثاني',v3:'المتكيّف الثالث',v4:'المتكيّف الرابع',v5:'المتكيّف الخامس',v6:'المتكيّف السادس',v7:'المتكيّف السابع'};
 const routeNames = {v1:'V1 مع حدود المخاطرة',v3:'V3',defense:'دفاع • وقف الشراء'};
 const utc = (at: number) => new Date(at).toISOString().slice(0,16).replace('T',' ');
 
@@ -17,6 +17,7 @@ function timedSignal(position:PaperPosition|undefined, signal:PaperAsset['signal
   if (timing?.status==='cancelled') return 'أُلغي الانتظار';
   if (timing?.status==='expired') return 'انتهت الفرصة';
   if (timing?.status==='waiting') {
+    if (timing.reason==='breakout') return 'بانتظار ثبات السعر فوق مستوى الاختراق';
     if (timing.reason==='missing') return 'بانتظار بيانات الأربع ساعات';
     if (timing.reason==='distance') return 'السعر خارج نطاق الدخول';
     return 'بانتظار شمعة صاعدة لأربع ساعات';
@@ -32,6 +33,7 @@ export function TrialPanel({ state, stale }: {state:PaperSnapshot; stale:boolean
   return <section className="space-y-4 rounded-2xl border border-emerald-900/70 bg-slate-950/60 p-4 sm:p-5">
     <div className="flex gap-3 justify-between flex-wrap items-center">
       <h3 className="font-bold text-base">المقارنة الورقية الموازية</h3>
+      <a className="text-xs underline text-orange-300" href="/v7" target="_blank" rel="noopener noreferrer">نتائج الإصدار السابع</a>
       <a className="text-xs underline text-lime-300" href="/v6" target="_blank" rel="noopener noreferrer">نتائج الإصدار السادس</a>
       <a className="text-xs underline text-teal-300" href="/v5" target="_blank" rel="noopener noreferrer">نتائج الإصدار الخامس</a>
       <a className="text-xs underline text-violet-300" href="/v4" target="_blank" rel="noopener noreferrer">نتائج الإصدار الرابع</a>
@@ -39,7 +41,7 @@ export function TrialPanel({ state, stale }: {state:PaperSnapshot; stale:boolean
       <a className="text-xs underline text-emerald-300" href="/walk-forward" target="_blank" rel="noopener noreferrer">نتائج المقارنة الربعية</a>
     </div>
     <p className="text-xs leading-6 text-slate-300">
-      تبدأ سبع محافظ افتراضية بمبلغ 10,000 USDT لكل منها عند أول رصد لهذا الإصدار. تتشارك الأسعار وإيقاف المشغّل وتنفصل أرصدتها وحدود خسائرها. تبقى المحفظة الأساسية على الاختراق الثابت.
+      تبدأ ثماني محافظ افتراضية بمبلغ 10,000 USDT لكل منها عند أول رصد لهذا الإصدار. تتشارك الأسعار وإيقاف المشغّل وتنفصل أرصدتها وحدود خسائرها. تبقى المحفظة الأساسية على الاختراق الثابت.
     </p>
     {!trial ? <p className="text-slate-400 text-xs">تظهر المقارنة بعد تشغيل المحاكاة ووصول أول قراءة.</p> : <>
       <div className="text-xs text-slate-400 flex flex-wrap gap-3">
@@ -51,31 +53,31 @@ export function TrialPanel({ state, stale }: {state:PaperSnapshot; stale:boolean
         <span className="text-slate-400">آخر قراءة مكتملة لكل يوم UTC • {trial.marks.length} يومًا من الرصد، حتى 366 يومًا</span>
       </div>}
       {(trial.asOf!==state.lastPoll || stale) && <p role="alert" className="text-xs text-amber-300">تحديث غير مكتمل. بعض القيم أو الإشارات قديمة أو غير متاحة.</p>}
-      <p className="text-xs text-slate-300 leading-6">لدى الإصدارات المتكيّفة من الثاني إلى السادس {trial.trainingCount} صفقة من الإصدار الأول في السنة المنتهية قبل الربع الحالي. تُراجع كل خطة حسب حالة السوق. يخفّض الثاني الدخول أو يعلّقه عند ضعف السجل. يعدّل الثالث الوزن تدريجيًا ويحدّ مشترياته اليومية بنسبة 5% من قيمة محفظته. يضيف الرابع تأكيدًا أسبوعيًا وترتيب الزخم والبيع الجزئي والوقف المتحرك. يستخدم الخامس ميزانية لكل خطة وينتظر تأكيد الأربع ساعات ويكيّف الوقف مع الاتجاه.</p>
+      <p className="text-xs text-slate-300 leading-6">لدى الإصدارات المتكيّفة من الثاني إلى السابع {trial.trainingCount} صفقة من الإصدار الأول في السنة المنتهية قبل الربع الحالي. تُراجع كل خطة حسب حالة السوق. يخفّض الثاني الدخول أو يعلّقه عند ضعف السجل. يعدّل الثالث الوزن تدريجيًا ويحدّ مشترياته اليومية بنسبة 5% من قيمة محفظته. يضيف الرابع تأكيدًا أسبوعيًا وترتيب الزخم والبيع الجزئي والوقف المتحرك. يستخدم الخامس ميزانية لكل خطة وينتظر تأكيد الأربع ساعات ويكيّف الوقف مع الاتجاه.</p>
       <section className="rounded-xl bg-slate-900 p-4 grid sm:grid-cols-2 gap-4 text-xs leading-6">
         <div>
-          <h4 className="font-bold text-sm text-lime-200">قرار الإصدار السادس</h4>
+          <h4 className="font-bold text-sm text-lime-200">قرار الإصدارين السادس والسابع</h4>
           {route ? <>
             <p className="font-semibold">{routeNames[route.route]} • <bdi>{route.day}</bdi></p>
             <p>صعود {route.rising} من {route.total} • هبوط أو تقلب حاد {route.stressed} من {route.total}</p>
-            <p className="text-slate-400">أربع عملات تحت الضغط توقف الشراء. بخلاف ذلك نستخدم حجم V1 عند صعود خمس عملات فأكثر، وV3 في باقي الحالات. يتطلب الدخول تأكيد أربع ساعات.</p>
+            <p className="text-slate-400">أربع عملات تحت الضغط توقف الشراء. بخلاف ذلك نستخدم حجم V1 عند صعود خمس عملات فأكثر، وV3 في باقي الحالات. يتطلب الدخول تأكيد أربع ساعات. يشترط V7 ثبات الاختراق ويفحص زخم الاتجاه ويحدّ تكلفة الشراء لكل عملة عند 1.5% من المحفظة.</p>
           </> : <p>بانتظار اكتمال بيانات اليوم</p>}
         </div>
         <div>
           <h4 className="font-bold text-sm">المقارنة منذ بدء التشغيل الورقي</h4>
           {last ? <>
-            <p>فرق رصيد V6 عند <bdi dir="ltr">{utc(last.at)} UTC</bdi></p>
-            <p>عن V3 <bdi dir="ltr">{(last.v6-last.v3).toFixed(2)} USDT</bdi> • عن V5 <bdi dir="ltr">{(last.v6-last.v5).toFixed(2)} USDT</bdi></p>
+            <p>فرق رصيد V7 عند <bdi dir="ltr">{utc(last.at)} UTC</bdi></p>
+            <p>عن V3 <bdi dir="ltr">{(last.v7-last.v3).toFixed(2)} USDT</bdi> • عن V6 <bdi dir="ltr">{(last.v7-last.v6).toFixed(2)} USDT</bdi></p>
           </> : <p>تظهر الفروق بعد انتهاء أول يوم يلي يوم البدء مع توفر رصد مشترك.</p>}
           <p className="text-slate-400">آخر 365 يومًا بعد يوم البدء، دون اليوم الجاري. أيام مرصودة {elapsed?.days} • دون رصد {elapsed?.absent} • آخر رصد خلال الإيقاف {elapsed?.halted}</p>
         </div>
       </section>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {(['fixed','adaptive','v2','v3','v4','v5','v6'] as const).map(engine=>{
+        {(['fixed','adaptive','v2','v3','v4','v5','v6','v7'] as const).map(engine=>{
           const r = trial[engine];
           return <div key={engine} className="rounded-xl bg-slate-900 p-4 space-y-2">
             <div className="flex flex-wrap justify-between items-center gap-2">
-              <strong className={engine==='v6'?'text-lime-200':engine==='v5'?'text-teal-300':engine==='v4'?'text-violet-300':engine==='v3'?'text-cyan-300':engine==='adaptive'?'text-emerald-300':engine==='v2'?'text-amber-300':'text-sky-300'}>{engines[engine]}</strong>
+              <strong className={engine==='v7'?'text-orange-200':engine==='v6'?'text-lime-200':engine==='v5'?'text-teal-300':engine==='v4'?'text-violet-300':engine==='v3'?'text-cyan-300':engine==='adaptive'?'text-emerald-300':engine==='v2'?'text-amber-300':'text-sky-300'}>{engines[engine]}</strong>
               <span className="font-mono" dir="ltr">{(100*(r.equity/PAPER_BUDGET-1)).toFixed(2)}%</span>
             </div>
             <div className="text-base font-mono text-right" dir="ltr">{r.equity.toFixed(2)} USDT</div>
@@ -116,6 +118,7 @@ export function TrialPanel({ state, stale }: {state:PaperSnapshot; stale:boolean
         <div className="grid gap-2 mt-3 md:grid-cols-2">
           {trial.decisions.map(d=>{
             const r = d.selection, size = d.v2Allocation, third = d.v3Allocation, fourth = d.v4Allocation, held = d.v4Position, fifth = d.v5Position, timing = d.v5Allocation?.timing;
+            const seventh = d.v7Allocation;
             const sixth=d.v6Position, waiting=d.v6Allocation?.timing;
             return <div key={d.symbol} className="rounded-xl border border-slate-800 p-3 text-xs leading-6">
               <div className="flex justify-between items-center gap-2">
@@ -151,6 +154,12 @@ export function TrialPanel({ state, stale }: {state:PaperSnapshot; stale:boolean
               <p className="text-lime-200">السادس • {timedSignal(sixth,d.v6Signal,d.v6Allocation)}</p>
               {sixth?.entryRoute && <p>مسار الدخول {routeNames[sixth.entryRoute.route]} • <bdi>{sixth.entry.toPrecision(6)} USDT</bdi></p>}
               {waiting?.status==='waiting' && <p>حجم الطلب <bdi dir="ltr">{(100*d.v6Allocation!.fraction).toFixed(2)}%</bdi> من الحصة • إغلاق المرجع <bdi>{waiting.reference.toPrecision(6)} USDT</bdi></p>}
+              <p className="text-orange-200">السابع • {timedSignal(d.v7Position,d.v7Signal,seventh)}</p>
+              {d.v7Position && <p>الدخول <bdi>{d.v7Position.entry.toPrecision(6)} USDT</bdi> • التكلفة <bdi>{d.v7Position.cost.toFixed(2)} USDT</bdi></p>}
+              {seventh?.breakoutLevel!=null && <p>مستوى الاختراق <bdi>{seventh.breakoutLevel.toPrecision(6)} USDT</bdi></p>}
+              {seventh?.edge && <p className="text-slate-300">عينة {seventh.count} • متوسط معدّل <bdi dir="ltr">{(100*seventh.edge.expected).toFixed(2)}%</bdi> • مخاطر الهبوط <bdi dir="ltr">{(100*seventh.edge.downside).toFixed(2)}%</bdi>
+                <br/>معامل الحجم قبل الحدود <bdi>{seventh.edge.factor.toFixed(3)}</bdi> • الطلب <bdi dir="ltr">{(100*seventh.fraction).toFixed(2)}%</bdi> من حصة العملة
+                {seventh.capScale!=null && ' • خُفّض لحد التركز'}</p>}
             </div>;
           })}
         </div>

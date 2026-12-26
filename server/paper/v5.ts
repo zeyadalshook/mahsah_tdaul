@@ -71,6 +71,8 @@ export function confirmEntry(t:EntryTiming, candle: Confirmation|undefined, now:
   t.lastWindow=start;
   if (candle.close<=candle.open) t.reason='candle';
   else if (price<t.reference*0.98 || price>t.reference*1.02) t.reason='distance';
+  else if (t.breakoutLevel !== undefined && !(price > t.breakoutLevel && candle.close > t.breakoutLevel))
+    t.reason = 'breakout';
   else {
     t.status='filled';
     delete t.reason;

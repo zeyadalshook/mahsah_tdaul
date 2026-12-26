@@ -1,5 +1,6 @@
 import { PAPER_DAY_MS, PAPER_SIZE, type DailyRoute, type Allocation, type Outcome, type PaperAccount, type PaperAsset } from '../../shared/paperAccount';
 import type { Bar } from '../../shared/spotReplay';
+import { capEntry, refineEntry, type V7Rules } from './v7';
 import { applyPlanLimits, planWeights } from './v5';
 import { rankMarket, weightedQuality, type V4Rules } from './v4';
 import type { Market } from './market';
@@ -63,7 +64,7 @@ export function correlated(left: Bar[], right: Bar[]) {
 // Only the offline diagnostic passes an omission. The running trial uses all filters.
 export type Omission = 'evidence' | 'volume' | 'sizing' | 'cooldown';
 
-function screen(asset: PaperAsset, bars: Bar[], outcomes: Outcome[], at: number, day: string, mode: SizingMode, omit?: Omission, v4?: V4Rules, route?: DailyRoute['route']): Allocation {
+function screen(asset: PaperAsset, bars: Bar[], outcomes: Outcome[], at: number, day: string, mode: SizingMode, omit?: Omission, v4?: V4Rules, route?: DailyRoute['route'], v7?: V7Rules): Allocation {
   const {strategy, regime, atrPct} = asset.selection!;
   if (strategy === 'cash') throw Error('Cash is not an entry plan');
   const eligible = matching(outcomes,strategy,regime,at);
@@ -84,14 +85,15 @@ function screen(asset: PaperAsset, bars: Bar[], outcomes: Outcome[], at: number,
   // cooldown, liquidity, volatility, correlation and daily account cap.
   if (route==='v1') {
     result.fraction=PAPER_SIZE * volatility;
-    return result;
-  }
-  if (mode !== 'v2') {
+  } else if (mode !== 'v2') {
     const { adjustedMean, quality } = score(eligible, result.volumeRatio);
     result.adjustedMean = adjustedMean;
     result.quality = mode === 'neutral' ? 0.75 : quality;
     if (v4) result.quality = weightedQuality(result.quality, asset.strength!);
     result.fraction = PAPER_SIZE * result.quality * volatility;
+  }
+  if (mode !== 'v2' || route === 'v1') {
+    if (v7) refineEntry(result, asset.selection!, bars, eligible, v7, volatility);
     return result;
   }
   if (omit !== 'evidence' && count < 8 && strategy === 'reversion') return {...result,rejection:'sample'};
@@ -102,7 +104,7 @@ function screen(asset: PaperAsset, bars: Bar[], outcomes: Outcome[], at: number,
 }
 
 // Screen all candidates before sizing so symbol iteration order does not decide the correlation penalty.
-export function allocate(account: PaperAccount, market: Market, outcomes: Outcome[], at: number, omit?: Omission, mode: SizingMode = 'v2', v4?: V4Rules, budgets = false) {
+export function allocate(account: PaperAccount, market: Market, outcomes: Outcome[], at: number, omit?: Omission, mode: SizingMode = 'v2', v4?: V4Rules, budgets = false, v7?: V7Rules) {
   if (mode !== 'v2' && omit) throw Error('Only V2 supports diagnostic omissions');
   if (v4) {
     if (mode !== 'v3') throw Error('V4 requires V3 sizing');
@@ -111,7 +113,7 @@ export function allocate(account: PaperAccount, market: Market, outcomes: Outcom
   const all = account.assets;
   for (const asset of all) {
     asset.allocation = !asset.position && asset.signal === 'BUY'
-      ? screen(asset,market[asset.symbol]!.bars!,outcomes,at,account.day,mode,omit,v4,account.dailyRoute?.route) : undefined;
+      ? screen(asset,market[asset.symbol]!.bars!,outcomes,at,account.day,mode,omit,v4,account.dailyRoute?.route,v7) : undefined;
   }
   if (omit === 'sizing') return;
   const peers = all.filter(a => a.position || a.allocation?.fraction);
@@ -127,6 +129,9 @@ export function allocate(account: PaperAccount, market: Market, outcomes: Outcom
   // Ratios already include quality, volatility and correlation. Shrink all
   // requests proportionally, never transfer unspent balances between assets.
   const equity = all.reduce((sum, a) => sum + a.cash + (a.position ? a.position.quantity * a.price! : 0), 0);
+  if (v7?.cap) for (const a of all) {
+    if (a.allocation?.fraction) capEntry(a.allocation, a.cash, equity);
+  }
   if (budgets) applyPlanLimits(account,equity,planWeights(outcomes,trainingWindow(at)));
   const requested = all.reduce((sum, a) => sum + a.cash * (a.allocation?.fraction ?? 0), 0);
   const scale = requested > 0 ? Math.min(1, DAILY_ENTRY_BUDGET * equity / requested) : 1;

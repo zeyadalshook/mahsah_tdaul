@@ -10,9 +10,9 @@ export function saveCsv(name: string, lines: string[]) {
 }
 
 export function exportTrial(rows: TrialMark[]) {
-  saveCsv('paper-trial-v6.csv',[
-    'observed_utc,mode,fixed_usdt,v1_usdt,v2_usdt,v3_usdt,v4_usdt,v5_usdt,v6_usdt,v6_route',
-    ...rows.map(r => [new Date(r.at).toISOString(),r.mode,r.fixed,r.adaptive,r.v2,r.v3,r.v4,r.v5,r.v6,r.route].join(',')),
+  saveCsv('paper-trial-v7.csv',[
+    'observed_utc,mode,fixed_usdt,v1_usdt,v2_usdt,v3_usdt,v4_usdt,v5_usdt,v6_usdt,v7_usdt,v6_v7_route',
+    ...rows.map(r => [new Date(r.at).toISOString(),r.mode,r.fixed,r.adaptive,r.v2,r.v3,r.v4,r.v5,r.v6,r.v7,r.route].join(',')),
   ]);
 }
 

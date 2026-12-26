@@ -17,6 +17,8 @@
     "paper:walk": "tsx scripts/walkForward.ts",
     "paper:v3": "tsx scripts/evaluateV3.ts",
     "paper:v4": "tsx scripts/evaluateV4.ts",
+    "paper:v7": "tsx scripts/evaluateV7.ts",
+    "paper:v7:fetch": "tsx scripts/fetchV7.ts",
     "paper:v6": "tsx scripts/evaluateV6.ts",
     "paper:v6:fetch": "tsx scripts/fetchV6.ts",
     "paper:v5": "tsx scripts/evaluateV5.ts",

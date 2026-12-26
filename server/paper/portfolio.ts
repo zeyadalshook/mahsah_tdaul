@@ -7,14 +7,15 @@ import {
 } from '../../shared/lossCapCircuitBreaker';
 import { wantsPosition } from '../../shared/spotReplay';
 import { allocate, type Omission, type SizingMode } from './allocation';
-import { chooseRoute, type V6Rules } from './v6';
+import { failedTrend, type V7Rules } from './v7';
+import { V6, chooseRoute, type V6Rules } from './v6';
 import { selectStrategy } from './selector';
 import { adaptiveStop, cancelEntries, confirmEntry, type V5Rules } from './v5';
 import { PROFIT_TRIGGER, trailHit, type V4Rules } from './v4';
 import { fresh, type Market } from './market';
 
 type Log = (event: PaperEvent) => void;
-export type Policy = { adaptive?: boolean; cost?: number; evidence?: Outcome[]; diagnosticOmission?: Omission; sizingMode?: SizingMode; v4?: V4Rules; v5?: V5Rules; v6?: V6Rules };
+export type Policy = { adaptive?: boolean; cost?: number; evidence?: Outcome[]; diagnosticOmission?: Omission; sizingMode?: SizingMode; v4?: V4Rules; v5?: V5Rules; v6?: V6Rules; v7?: V7Rules };
 
 export function initialAccount(symbols: readonly PaperSymbol[] = PAPER_SYMBOLS): PaperAccount {
   const sleeve = PAPER_BUDGET / symbols.length;
@@ -99,8 +100,10 @@ function sell(account: PaperAccount, a: PaperAsset, now: number, message: string
 
 // Only the latest closed day can trigger an entry. A restart never fills missed trades in the past.
 export function observe(account: PaperAccount, market: Market, now: number, log: Log, policy: Policy = {}) {
+  if (policy.v7 && (policy.v4 || policy.v5 || policy.v6 || policy.sizingMode!=='v3')) throw Error('V7 requires the V3 sizing base and includes V6 routing');
+  const routing = policy.v7 ? V6 : policy.v6;
   if (policy.v6 && (policy.v4 || policy.v5 || policy.sizingMode!=='v3')) throw Error('V6 requires the V3 base alone');
-  const timed=policy.v5?.timing || policy.v6?.timing;
+  const timed=policy.v5?.timing || routing?.timing;
   if (policy.v5 && (policy.v4 || policy.sizingMode!=='v3')) throw Error('V5 requires the V3 base without V4 rules');
   if (policy.v4 && policy.sizingMode !== 'v3') throw Error('V4 requires V3 sizing');
   if (policy.sizingMode && !policy.evidence) throw Error('Sizing requires an evidence ledger');
@@ -110,7 +113,7 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
   const midnight = now - now % PAPER_DAY_MS;
   const previousEquity = totals(account).equity;
   if (day !== account.day) {
-    if (policy.v5 || policy.v6) {
+    if (policy.v5 || routing) {
       account.dailyRoute=undefined;
       cancelEntries(account);
       account.planBudgets=undefined;
@@ -138,6 +141,9 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
     a.priceAt = sample.at;
     if (ready && (policy.adaptive || policy.evidence)) {
       a.selection = selectStrategy(history, a.position, now);
+      if (policy.v7?.trend && a.position && a.selection.signal === 'HOLD' && failedTrend(a.position, history)) {
+        a.selection = { ...a.selection, signal: 'EXIT', reason: 'إغلاقان تحت متوسط 20 وآخر إغلاق أدنى من الدخول' };
+      }
       a.signal = a.selection.signal;
     } else if (ready) {
       const hold = wantsPosition(history, 'limited', !!a.position);
@@ -177,9 +183,9 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
   const first = account.decisionDay !== day;
   if (first) {
     account.decisionDay = day;
-    if (policy.v6) account.dailyRoute=chooseRoute(account,market,policy.v6);
+    if (routing) account.dailyRoute=chooseRoute(account,market,routing);
     if (policy.evidence) allocate(account, market, policy.evidence, now, policy.diagnosticOmission,
-      policy.sizingMode, policy.v4, policy.v5?.budgets);
+      policy.sizingMode, policy.v4, policy.v5?.budgets, policy.v7);
   } else if (!timed) return;
   for (const a of account.assets) {
     const timing=a.allocation?.timing;
@@ -207,7 +213,7 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
     if (timed) {
       if (!plan || !sizing || !sizing.fraction) continue;
       const sample=market[a.symbol]!;
-      if (first) sizing.timing={plan,status:'waiting',reference:sample.bars!.at(-1)!.close};
+      if (first) sizing.timing={plan,status:'waiting',reference:sample.bars!.at(-1)!.close,breakoutLevel:sizing.breakoutLevel};
       if (!sizing.timing || !confirmEntry(sizing.timing,sample.confirmation,now,sample.at,sample.price)) continue;
     }
     const cost = a.cash * (sizing?.fraction ?? PAPER_SIZE);

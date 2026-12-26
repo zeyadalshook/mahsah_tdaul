@@ -1,15 +1,18 @@
 import React,{useState} from 'react';
 import {ArrowDownToLine} from 'lucide-react';
 import {saveCsv} from './trialExport';
+import { fillRows } from './v7Csv';
+import type seventh from './v7Results.json';
 import type fifth from './v5Results.json';
 import type sixth from './v6Results.json';
 
-type Report=typeof fifth[number] | typeof sixth[number];
-type Row=Report['results'][number];
-export const names:Record<string,string> = {
-  fixed:'الاختراق الثابت', v1:'V1', v2:'V2', v3:'V3', v4:'V4', v5:'V5', v6:'V6',
-  participation:'V1 مقيّد مع التأكيد',daily:'التبديل دون تأكيد',
-  exit:'المخرج المتكيّف', budgets:'ميزانيات الخطط', timing:'تأكيد الأربع ساعات',
+type Report = typeof fifth[number] | typeof sixth[number] | typeof seventh[number];
+type Row = Report['results'][number];
+export const names: Record<string, string> = {
+  fixed: 'الاختراق الثابت', v1: 'V1', v2: 'V2', v3: 'V3', v4: 'V4', v5: 'V5', v6: 'V6', v7: 'V7',
+  breakout: 'تصفية الاختراق', trend: 'تتبّع الاتجاه', cap: 'حد التركز', edge: 'العائد والمخاطر',
+  participation: 'V1 مقيّد مع التأكيد', daily: 'التبديل دون تأكيد',
+  exit: 'المخرج المتكيّف', budgets: 'ميزانيات الخطط', timing: 'تأكيد الأربع ساعات',
 };
 const plans={trend:'تتبّع الاتجاه',breakout:'الاختراق',reversion:'الارتداد'};
 export const card='min-w-0 bg-slate-950/80 border border-slate-800 rounded-2xl p-4 sm:p-5';
@@ -22,6 +25,7 @@ export const pct=(v:number)=>fmt(v)+'%';
 export const color=(v:number)=>v<0?'text-rose-300':v>0?'text-teal-200':'text-slate-300';
 
 function exportTrades(r:Report){
+  if (!('cashControl' in r) && !('routes' in r)) return saveCsv('v7-'+r.scenario+'-fills.csv', fillRows([r]));
   if ('routes' in r) return saveCsv('v6-'+r.scenario+'-fills.csv',[
     'timestamp_utc,symbol,plan,action,price,quantity,fee_usdt,net_pnl_usdt,entry_day,entry_route,rising,stressed,prior_close',
     ...r.fills.map(f=>[f.at,f.symbol,f.plan,f.action,f.price,f.quantity,f.fee,f.pnl,f.day,f.route,f.rising,f.stressed,f.reference].join(',')),
@@ -67,7 +71,7 @@ export function Activity({r,engine}:{r:Report;engine:Row}){
       <select aria-label="العملة" className={button+inactive} value={symbol} onChange={e=>{change(e.target.value);go(0);}}>
         <option value="">كل العملات</option>{r.symbols.map(s=><option key={s}>{s}</option>)}
       </select>
-      {'routes' in r && <select aria-label="مسار الدخول" className={button+inactive} value={route} onChange={e=>{filter(e.target.value);go(0);}}>
+      {!('cashControl' in r) && <select aria-label="مسار الدخول" className={button+inactive} value={route} onChange={e=>{filter(e.target.value);go(0);}}>
         <option value="">كل المسارات</option><option value="v1">V1 مقيّد</option><option value="v3">V3</option>
       </select>}
       <button className={button+inactive} onClick={()=>exportTrades(r)}><ArrowDownToLine size={15}/>تنزيل كل التنفيذات CSV</button>

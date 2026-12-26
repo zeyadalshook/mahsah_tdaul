@@ -1,12 +1,14 @@
 import type Database from 'better-sqlite3';
 import type { Outcome, PaperAccount, PaperComparison, TrialMark, TrialStats } from '../../shared/paperAccount';
 import type { Market } from './market';
+import { V7 } from './v7';
 import { V6 } from './v6';
 import { V5, cancelEntries } from './v5';
 import { V4 } from './v4';
 import { trainingWindow } from './allocation';
 import { initialAccount, observe, totals } from './portfolio';
 
+const engines = ['fixed','adaptive','v2','v3','v4','v5','v6','v7'] as const;
 type Trial = {
   startedAt: number;
   fixed: PaperAccount;
@@ -16,6 +18,7 @@ type Trial = {
   v4: PaperAccount;
   v5: PaperAccount;
   v6: PaperAccount;
+  v7: PaperAccount;
   evidence: Outcome[];
   recent: PaperComparison['recent'];
 };
@@ -35,16 +38,16 @@ function summarize(account: PaperAccount): TrialStats {
 // A new selector version must start a new trial instead of mixing experimental results.
 export class PaperComparisonStore {
   constructor(private db: Database.Database) {
-    db.exec('CREATE TABLE IF NOT EXISTS paper_trial_v6 (id INTEGER PRIMARY KEY CHECK(id=1), state TEXT NOT NULL)');
-    db.exec(`CREATE TABLE IF NOT EXISTS paper_trial_days_v6 (
+    db.exec('CREATE TABLE IF NOT EXISTS paper_trial_v7 (id INTEGER PRIMARY KEY CHECK(id=1), state TEXT NOT NULL)');
+    db.exec(`CREATE TABLE IF NOT EXISTS paper_trial_days_v7 (
       day TEXT PRIMARY KEY, at INTEGER NOT NULL, mode TEXT NOT NULL,
       fixed REAL NOT NULL, adaptive REAL NOT NULL, v2 REAL NOT NULL, v3 REAL NOT NULL, v4 REAL NOT NULL, v5 REAL NOT NULL,
-      v6 REAL NOT NULL, route TEXT NOT NULL
+      v6 REAL NOT NULL, v7 REAL NOT NULL, route TEXT NOT NULL
     )`);
   }
 
   private read(): Trial | undefined {
-    const row = this.db.prepare('SELECT state FROM paper_trial_v6 WHERE id=1').get() as {state:string} | undefined;
+    const row = this.db.prepare('SELECT state FROM paper_trial_v7 WHERE id=1').get() as {state:string} | undefined;
     if (row) return JSON.parse(row.state);
   }
 
@@ -52,18 +55,18 @@ export class PaperComparisonStore {
     if (mode === 'OFF') return;
     this.db.transaction(() => {
       const trial: Trial = this.read() ?? {
-        startedAt: now, fixed: initialAccount(), adaptive: initialAccount(), v2: initialAccount(), v3: initialAccount(), v4: initialAccount(), v5: initialAccount(), v6: initialAccount(), evidence: [], recent: [],
+        startedAt: now, fixed: initialAccount(), adaptive: initialAccount(), v2: initialAccount(), v3: initialAccount(), v4: initialAccount(), v5: initialAccount(), v6: initialAccount(), v7: initialAccount(), evidence: [], recent: [],
       };
       if ((trial.fixed.lastPoll ?? 0) >= now) return;
       // A halt followed by a resume between polls must still invalidate
       // outstanding confirmations, even across process restarts.
-      for(const account of [trial.v5,trial.v6]) {
+      for (const account of [trial.v5, trial.v6, trial.v7]) {
         if ((account.haltEpoch??0)!==haltEpoch) cancelEntries(account);
         account.haltEpoch=haltEpoch;
       }
       const { from } = trainingWindow(now);
       trial.evidence = trial.evidence.filter(e=>e.at>=from);
-      for (const engine of ['fixed','adaptive','v2','v3','v4','v5','v6'] as const) {
+      for (const engine of engines) {
         const account = trial[engine];
         // Use the operator's halt/heartbeat state, but independent risk locks, positions and cash.
         account.systemState = mode;
@@ -73,41 +76,46 @@ export class PaperComparisonStore {
         }, {
           adaptive: engine !== 'fixed',
           evidence: engine !== 'fixed' && engine !== 'adaptive' ? trial.evidence : undefined,
-          sizingMode: engine === 'v3' || engine === 'v4' || engine === 'v5' || engine === 'v6' ? 'v3' : undefined,
+          sizingMode: engine === 'fixed' || engine === 'adaptive' || engine === 'v2' ? undefined : 'v3',
+          v7: engine === 'v7' ? V7 : undefined,
           v6: engine === 'v6' ? V6 : undefined,
           v5: engine === 'v5' ? V5 : undefined,
           v4: engine === 'v4' ? V4 : undefined,
         });
       }
       // Only store comparable prices. Outages leave the last good observation intact.
-      if ([trial.fixed,trial.adaptive,trial.v2,trial.v3,trial.v4,trial.v5,trial.v6].every(a=>a.lastComplete === now)) {
-        this.db.prepare('INSERT OR REPLACE INTO paper_trial_days_v6(day,at,mode,fixed,adaptive,v2,v3,v4,v5,v6,route) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-          .run(trial.fixed.day, now, mode, totals(trial.fixed).equity, totals(trial.adaptive).equity,
-            totals(trial.v2).equity, totals(trial.v3).equity, totals(trial.v4).equity, totals(trial.v5).equity,
-            totals(trial.v6).equity, trial.v6.dailyRoute!.route);
+      if (engines.every(id => trial[id].lastComplete === now)) {
+        // Both accounts use the same market vote, even with different positions.
+        if (!trial.v7.dailyRoute || trial.v7.dailyRoute.route !== trial.v6.dailyRoute?.route)
+          throw Error('Inconsistent market routes');
+        this.db.prepare('INSERT OR REPLACE INTO paper_trial_days_v7(day,at,mode,fixed,adaptive,v2,v3,v4,v5,v6,v7,route) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+          .run(trial.fixed.day, now, mode, ...engines.map(id => totals(trial[id]).equity), trial.v7.dailyRoute.route);
       }
       trial.recent.length = Math.min(trial.recent.length, 60);
-      this.db.prepare('INSERT OR REPLACE INTO paper_trial_v6(id,state) VALUES (1,?)').run(JSON.stringify(trial));
+      this.db.prepare('INSERT OR REPLACE INTO paper_trial_v7(id,state) VALUES (1,?)').run(JSON.stringify(trial));
     }).immediate();
   }
 
   snapshot(haltEpoch=0): PaperComparison | undefined {
     const trial = this.read();
     if (!trial) return;
-    for(const account of [trial.v5,trial.v6]) if ((account.haltEpoch??0)!==haltEpoch) cancelEntries(account);
+    for (const account of [trial.v5, trial.v6, trial.v7]) if ((account.haltEpoch??0)!==haltEpoch) cancelEntries(account);
     const {until} = trainingWindow(trial.fixed.lastPoll!);
     return {
-      marks: (this.db.prepare('SELECT at,mode,fixed,adaptive,v2,v3,v4,v5,v6,route FROM paper_trial_days_v6 ORDER BY day DESC LIMIT 366')
+      marks: (this.db.prepare('SELECT at,mode,fixed,adaptive,v2,v3,v4,v5,v6,v7,route FROM paper_trial_days_v7 ORDER BY day DESC LIMIT 366')
         .all() as TrialMark[]).reverse(),
       startedAt: trial.startedAt, asOf: trial.fixed.lastPoll!,
       fixed: summarize(trial.fixed), adaptive: summarize(trial.adaptive),
       v2: summarize(trial.v2), v3: summarize(trial.v3), v4: summarize(trial.v4), v5: summarize(trial.v5),
-      v6: summarize(trial.v6), dailyRoute: trial.v6.dailyRoute,
+      v6: summarize(trial.v6), v7: summarize(trial.v7), dailyRoute: trial.v7.dailyRoute,
       planBudgets: trial.v5.planBudgets??[],
       trainingCount: trial.evidence.filter(e=>e.at<until).length,
       decisions: trial.adaptive.assets.map((asset,i) => ({
         symbol: asset.symbol, selection: asset.selection, openPlan: asset.position?.plan,
         fixedSignal: trial.fixed.assets[i].signal,
+        v7Signal: trial.v7.assets[i].signal,
+        v7Position: trial.v7.assets[i].position ?? undefined,
+        v7Allocation: trial.v7.assets[i].allocation?.day === trial.v7.day ? trial.v7.assets[i].allocation : undefined,
         v6Signal: trial.v6.assets[i].signal,
         v6Position: trial.v6.assets[i].position ?? undefined,
         v6Allocation: trial.v6.assets[i].allocation?.day === trial.v6.day ? trial.v6.assets[i].allocation : undefined,

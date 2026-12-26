@@ -55,6 +55,8 @@ export function tracker(symbols: readonly PaperSymbol[], policy: Policy, onEvent
     timingSummary: () => {
       const allocations = account.assets.filter(a=>a.allocation?.day===account.day).map(a=>a.allocation!);
       return {
+        weakBreakout: allocations.filter(a=>a.rejection==='weakBreakout').length,
+        weakTrend: allocations.filter(a=>a.rejection==='weakTrend').length,
         expired: allocations.filter(a=>a.timing?.status==='expired').length,
         cancelled: allocations.filter(a=>a.timing?.status==='cancelled').length,
         limited: allocations.filter(a=>a.planScale!=null && a.planScale<1).length,

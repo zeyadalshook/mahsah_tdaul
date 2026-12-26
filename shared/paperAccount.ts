@@ -4,7 +4,8 @@ export const PAPER_SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'LTCUS
 // The alternate universe is confined to offline replays.
 export const REPLAY_SYMBOLS = ['AVAXUSDT','BCHUSDT','DOTUSDT','ETCUSDT','LINKUSDT','TRXUSDT','XLMUSDT'] as const;
 export const V6_REPLAY_SYMBOLS = ['DOGEUSDT','ATOMUSDT','VETUSDT','ALGOUSDT','XTZUSDT','UNIUSDT','ZECUSDT'] as const;
-export type PaperSymbol = typeof PAPER_SYMBOLS[number] | typeof REPLAY_SYMBOLS[number] | typeof V6_REPLAY_SYMBOLS[number];
+export const V7_REPLAY_SYMBOLS = ['SANDUSDT','MANAUSDT','SUSHIUSDT','EGLDUSDT','FETUSDT','RUNEUSDT','DASHUSDT'] as const;
+export type PaperSymbol = typeof PAPER_SYMBOLS[number] | typeof REPLAY_SYMBOLS[number] | typeof V6_REPLAY_SYMBOLS[number] | typeof V7_REPLAY_SYMBOLS[number];
 export const PAPER_BUDGET = 10_000;
 export const PAPER_POLL_MS = 60_000;
 export const PAPER_DAY_MS = 86_400_000;
@@ -34,6 +35,8 @@ export type Selection = {
 };
 export type Outcome = { at: number; plan: EntryPlan; regime: MarketRegimeType; net: number };
 export const rejectionLabels = {
+  weakBreakout: 'إغلاق الاختراق ضعيف',
+  weakTrend: 'زخم الاتجاه ضعيف أو السعر بعيد عن المتوسط',
   defense: 'توقّف الشراء لاتساع الهبوط أو التقلب الحاد',
   plan: 'استُنفدت ميزانية الخطة',
   cooldown: 'مهلة انتظار بعد الخروج',
@@ -57,10 +60,14 @@ export type EntryTiming = {
   reference: number;
   status: 'waiting' | 'filled' | 'cancelled' | 'expired';
   lastWindow?: number;
-  reason?: 'missing' | 'candle' | 'distance';
+  breakoutLevel?: number;
+  reason?: 'missing' | 'candle' | 'distance' | 'breakout';
 };
 
 export type Allocation = {
+  breakoutLevel?: number;
+  edge?: { expected: number; downside: number; factor: number };
+  capScale?: number;
   timing?: EntryTiming;
   planScale?: number;
   day: string;
@@ -177,6 +184,7 @@ export type TrialMark = {
   v4: number;
   v5: number;
   v6: number;
+  v7: number;
   route: DailyRoute['route'];
   mode: PaperAccount['systemState'];
 };
@@ -192,6 +200,7 @@ export type PaperComparison = {
   v4: TrialStats;
   v5: TrialStats;
   v6: TrialStats;
+  v7: TrialStats;
   dailyRoute?: DailyRoute;
   planBudgets: PlanBudget[];
   trainingCount: number;
@@ -215,7 +224,10 @@ export type PaperComparison = {
     v6Signal: PaperAsset['signal'];
     v6Position?: PaperPosition;
     v6Allocation?: Allocation;
+    v7Signal: PaperAsset['signal'];
+    v7Position?: PaperPosition;
+    v7Allocation?: Allocation;
     fixedSignal: PaperAsset['signal'];
   }[];
-  recent: (PaperEvent & { engine: 'fixed' | 'adaptive' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' })[];
+  recent: (PaperEvent & { engine: 'fixed' | 'adaptive' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' | 'v7' })[];
 };
