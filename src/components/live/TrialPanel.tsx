@@ -33,6 +33,7 @@ export function TrialPanel({ state, stale }: {state:PaperSnapshot; stale:boolean
   return <section className="space-y-4 rounded-2xl border border-emerald-900/70 bg-slate-950/60 p-4 sm:p-5">
     <div className="flex gap-3 justify-between flex-wrap items-center">
       <h3 className="font-bold text-base">المقارنة الورقية الموازية</h3>
+      <a className="text-xs underline text-emerald-300 font-bold" href="/v10" target="_blank" rel="noopener noreferrer">نتائج V10 + Holdout 7</a>
       <a className="text-xs underline text-cyan-300" href="/v9" target="_blank" rel="noopener noreferrer">نتائج الإصدار التاسع</a>
       <a className="text-xs underline text-fuchsia-300" href="/v8" target="_blank" rel="noopener noreferrer">نتائج الإصدار الثامن</a>
       <a className="text-xs underline text-orange-300" href="/v7" target="_blank" rel="noopener noreferrer">نتائج الإصدار السابع</a>

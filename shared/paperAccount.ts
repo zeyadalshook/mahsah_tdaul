@@ -175,6 +175,7 @@ export type PaperAccount = {
 export type PaperMark = { at: number; equity: number; reference: number; cash: number };
 export type PaperSnapshot = PaperAccount & {
   comparison?: PaperComparison;
+  v10Comparison?: V10LiveComparison;
   timestamp: number;
   equity: number;
   cash: number;
@@ -244,4 +245,33 @@ export type PaperComparison = Record<TrialEngine, TrialStats> & {
     fixedSignal: PaperAsset['signal'];
   }[];
   recent: (PaperEvent & { engine: TrialEngine })[];
+};
+
+export const V10_LIVE_ENGINES = ['v9', 'v10Cons', 'v10Bal'] as const;
+export type V10LiveEngine = typeof V10_LIVE_ENGINES[number];
+export type V10LiveMark = Record<V10LiveEngine, number> & {
+  at: number;
+  route: DailyRoute['route'];
+  mode: PaperAccount['systemState'];
+};
+export type V10LiveComparison = Record<V10LiveEngine, TrialStats> & {
+  marks: V10LiveMark[];
+  startedAt: number;
+  asOf: number;
+  dailyRoute?: DailyRoute;
+  trainingCount: number;
+  decisions: {
+    symbol: PaperSymbol;
+    selection?: Selection;
+    v9Signal: PaperAsset['signal'];
+    v9Position?: PaperPosition;
+    v9Allocation?: Allocation;
+    v10ConsSignal: PaperAsset['signal'];
+    v10ConsPosition?: PaperPosition;
+    v10ConsAllocation?: Allocation;
+    v10BalSignal: PaperAsset['signal'];
+    v10BalPosition?: PaperPosition;
+    v10BalAllocation?: Allocation;
+  }[];
+  recent: (PaperEvent & { engine: V10LiveEngine })[];
 };

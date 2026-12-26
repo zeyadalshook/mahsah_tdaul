@@ -1,4 +1,5 @@
 import { TrialPanel } from './TrialPanel';
+import { V10LivePanel } from './V10LivePanel';
 import { PaperHistory } from './PaperHistory';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Activity, ArrowLeft, CirclePause, KeyRound, Play, RefreshCw, ShieldCheck } from 'lucide-react';
@@ -164,6 +165,7 @@ export function PaperMonitor() {
         </div>
       </div>
       <PaperHistory rows={s.history} />
+      <V10LivePanel state={s} stale={stale} getToken={() => token.current} />
       <TrialPanel state={s} stale={stale} />
       <details className="text-xs text-slate-300 leading-6 rounded-lg bg-slate-800/60 p-3" open={off}>
         <summary className="cursor-pointer font-bold">قواعد المحاكاة وحدود الخسارة</summary>

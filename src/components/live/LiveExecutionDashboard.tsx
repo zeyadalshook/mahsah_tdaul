@@ -44,6 +44,7 @@ interface LiveExecutionDashboardProps {
   onClose: () => void;
 }
 
+const V10Panel = React.lazy(() => import('./V10Panel').then(m => ({default:m.V10Panel})));
 const V9Panel = React.lazy(() => import('./V9Panel').then(m => ({default:m.V9Panel})));
 const V8Panel = React.lazy(() => import('./V8Panel').then(m => ({default:m.V8Panel})));
 const V7Panel = React.lazy(() => import('./V7Panel').then(m => ({default:m.V7Panel})));
@@ -163,8 +164,8 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
   const [showCloseAllConfirm, setShowCloseAllConfirm] = useState(false);
 
   // Active sub-tab in dashboard
-  const [activeTab, setActiveTab] = useState<'paper' | 'v9' | 'v8' | 'v7' | 'v6' | 'v5' | 'v4' | 'v3' | 'walk' | 'compare' | 'research' | 'overview' | 'intents' | 'orders' | 'rollout' | 'audit' | 'settings'>('paper');
-  const localDemo = activeTab !== 'paper' && activeTab !== 'v9' && activeTab !== 'v8' && activeTab !== 'v7' && activeTab !== 'v6' && activeTab !== 'v5' && activeTab !== 'v4' && activeTab !== 'v3' && activeTab !== 'walk' && activeTab !== 'compare' && activeTab !== 'research';
+  const [activeTab, setActiveTab] = useState<'paper' | 'v10' | 'v9' | 'v8' | 'v7' | 'v6' | 'v5' | 'v4' | 'v3' | 'walk' | 'compare' | 'research' | 'overview' | 'intents' | 'orders' | 'rollout' | 'audit' | 'settings'>('paper');
+  const localDemo = activeTab !== 'paper' && activeTab !== 'v10' && activeTab !== 'v9' && activeTab !== 'v8' && activeTab !== 'v7' && activeTab !== 'v6' && activeTab !== 'v5' && activeTab !== 'v4' && activeTab !== 'v3' && activeTab !== 'walk' && activeTab !== 'compare' && activeTab !== 'research';
 
   useEffect(() => {
     // Generate initial digest
@@ -321,6 +322,7 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
         <div className="flex items-center border-b border-slate-800 bg-slate-950/50 px-4 overflow-x-auto gap-1 text-xs font-medium">
           {[
             { id: 'paper', label: 'محفظة الخادم', icon: Power },
+            { id: 'v10', label: 'تقييم V10 + السلة 7', icon: Sparkles },
             { id: 'v9', label: 'تقييم الإصدار التاسع (V9)', icon: TrendingUp },
             { id: 'research', label: 'مختبر الاستراتيجيات', icon: Layers },
             { id: 'overview', label: 'مثال محلي', icon: Activity },
@@ -374,6 +376,7 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
 
           {activeTab === 'paper' && <PaperMonitor />}
+          {activeTab === 'v10' && <React.Suspense fallback={<p>تحميل نتائج V10 والسلة المعزولة…</p>}><V10Panel /></React.Suspense>}
           {activeTab === 'v9' && <React.Suspense fallback={<p>تحميل نتائج المقارنة…</p>}><V9Panel /></React.Suspense>}
           {activeTab === 'v8' && <React.Suspense fallback={<p>تحميل نتائج المقارنة…</p>}><V8Panel /></React.Suspense>}
           {activeTab === 'v7' && <React.Suspense fallback={<p>تحميل نتائج المقارنة…</p>}><V7Panel /></React.Suspense>}

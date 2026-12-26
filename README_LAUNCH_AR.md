@@ -17,7 +17,7 @@
    npm run build
    NODE_ENV=production npm start
    ```
-3. افتح `http://127.0.0.1:3000/paper`، أدخل `PAPER_OPERATOR_TOKEN`، ثم اضغط **«بدء التداول الورقي»**. تبدأ المحافظ الـ 12 (`fixed` و`V1–V9` و`V6+trend` و`V9 بحماية الثلث`) من الصفر داخل `data/trading_platform.db` (`paper_trial_v9`).
+3. افتح `http://127.0.0.1:3000/paper`، أدخل `PAPER_OPERATOR_TOKEN`، ثم اضغط **«بدء التداول الورقي»**. تبدأ المحافظ الـ 12 (`fixed` و`V1–V9` و`V6+trend` و`V9 بحماية الثلث`) داخل `paper_trial_v9` دون مساس، كما تبدأ معها بالتوازي مقارنة **`paper_trial_v10`** المعزولة (`V9` مقابل `V10_CONSERVATIVE` و`V10_BALANCED`) على سلة العملات السبع الكبرى (`PAPER_SYMBOLS`)، مع مراقب فجوة التنفيذ (`Testnet Drift`) وتقرير `/v10` التفاعلي.
 
 ### ب) التشغيل المستمر 24/7 عبر Docker (VPS)
 ```sh

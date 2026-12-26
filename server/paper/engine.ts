@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3';
 import { PaperComparisonStore } from './comparison';
+import { V10LiveComparisonStore } from './v10Comparison';
 import { PAPER_POLL_MS, type PaperAccount, type PaperEvent, type PaperMark, type PaperSnapshot } from '../../shared/paperAccount';
 import { publicSpotReader, type Market, type MarketReader } from './market';
 import { expire, initialAccount, observe, totals } from './portfolio';
@@ -10,6 +11,7 @@ type Update = (account: PaperAccount, now: number, log: (event: PaperEvent) => v
 export class PaperEngine {
   private readonly db: Database.Database;
   private readonly comparison: PaperComparisonStore;
+  private readonly v10Comparison: V10LiveComparisonStore;
   private timer?: ReturnType<typeof setInterval>;
   private polling = false;
   private closed = false;
@@ -23,6 +25,7 @@ export class PaperEngine {
     this.db = new Database(path);
     this.db.pragma('journal_mode = WAL');
     this.comparison = new PaperComparisonStore(this.db);
+    this.v10Comparison = new V10LiveComparisonStore(this.db);
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS paper_account_v1 (
         id INTEGER PRIMARY KEY CHECK(id = 1), state TEXT NOT NULL
@@ -70,11 +73,14 @@ export class PaperEngine {
         ? this.db.prepare('SELECT event FROM paper_events_v1 ORDER BY id DESC LIMIT 50').all() as { event: string }[]
         : [];
       let comparison;
+      let v10Comparison;
       if (withSnapshot) {
         try { comparison = this.comparison.snapshot(account.haltEpoch); }
         catch { console.error('Paper trial results unavailable'); }
+        try { v10Comparison = this.v10Comparison.snapshot(account.haltEpoch); }
+        catch { console.error('Paper V10 live comparison unavailable'); }
       }
-      return { ...account, comparison, timestamp: now, ...balances, history, events: events.map(row => JSON.parse(row.event) as PaperEvent) };
+      return { ...account, comparison, v10Comparison, timestamp: now, ...balances, history, events: events.map(row => JSON.parse(row.event) as PaperEvent) };
     }).immediate();
     if (this.onEvent && emitted.length > 0) {
       for (const e of emitted) {
@@ -123,6 +129,8 @@ export class PaperEngine {
       // A selector or trial storage failure cannot roll back a protective exit.
       try { this.comparison.step(market, state.timestamp, state.systemState, state.haltEpoch); }
       catch { console.error('Paper trial update skipped; main account preserved.'); }
+      try { this.v10Comparison.step(market, state.timestamp, state.systemState, state.haltEpoch); }
+      catch { console.error('Paper V10 live comparison skipped; main account preserved.'); }
     } finally {
       this.polling = false;
     }

@@ -50,6 +50,11 @@ if (/^\/paper\/?$/.test(window.location.pathname)) {
   void import('./components/live/StrategyComparison').then(({ StrategyComparison }) => {
     root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><StrategyComparison /></main>);
   });
+} else if (/^\/v10\/?$/.test(window.location.pathname)) {
+  document.title = 'تقييم الإصدار العاشر والسلة المعزولة (V10 + Holdout)';
+  void import('./components/live/V10Panel').then(({ V10Panel }) => {
+    root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><V10Panel /></main>);
+  });
 } else if (/^\/v9\/?$/.test(window.location.pathname)) {
   document.title = 'تقييم الإصدار التاسع للتداول الورقي';
   void import('./components/live/V9Panel').then(({ V9Panel }) => {
