@@ -1,15 +1,18 @@
 import React,{useState} from 'react';
 import {ArrowDownToLine} from 'lucide-react';
 import {saveCsv} from './trialExport';
+import { fillRows as v8Fills } from './v8Csv';
 import { fillRows } from './v7Csv';
+import type eighth from './v8Results.json';
 import type seventh from './v7Results.json';
 import type fifth from './v5Results.json';
 import type sixth from './v6Results.json';
 
-type Report = typeof fifth[number] | typeof sixth[number] | typeof seventh[number];
+type Report = typeof fifth[number] | typeof sixth[number] | typeof seventh[number] | typeof eighth[number];
 type Row = Report['results'][number];
 export const names: Record<string, string> = {
-  fixed: 'الاختراق الثابت', v1: 'V1', v2: 'V2', v3: 'V3', v4: 'V4', v5: 'V5', v6: 'V6', v7: 'V7',
+  fixed: 'الاختراق الثابت', v1: 'V1', v2: 'V2', v3: 'V3', v4: 'V4', v5: 'V5', v6: 'V6', v7: 'V7', v8: 'V8',
+  blend: 'الاتجاه مع المزج', protect: 'الاتجاه مع حماية الربح',
   breakout: 'تصفية الاختراق', trend: 'تتبّع الاتجاه', cap: 'حد التركز', edge: 'العائد والمخاطر',
   participation: 'V1 مقيّد مع التأكيد', daily: 'التبديل دون تأكيد',
   exit: 'المخرج المتكيّف', budgets: 'ميزانيات الخطط', timing: 'تأكيد الأربع ساعات',
@@ -25,6 +28,7 @@ export const pct=(v:number)=>fmt(v)+'%';
 export const color=(v:number)=>v<0?'text-rose-300':v>0?'text-teal-200':'text-slate-300';
 
 function exportTrades(r:Report){
+  if ('version' in r) return saveCsv('v8-'+r.scenario+'-fills.csv', v8Fills([r]));
   if (!('cashControl' in r) && !('routes' in r)) return saveCsv('v7-'+r.scenario+'-fills.csv', fillRows([r]));
   if ('routes' in r) return saveCsv('v6-'+r.scenario+'-fills.csv',[
     'timestamp_utc,symbol,plan,action,price,quantity,fee_usdt,net_pnl_usdt,entry_day,entry_route,rising,stressed,prior_close',
@@ -82,7 +86,9 @@ export function Activity({r,engine}:{r:Report;engine:Row}){
         <bdi dir="ltr" className="text-slate-400 text-right">{f.at.slice(0,16).replace('T',' ')}</bdi>
         <strong>{f.symbol}</strong><span>{plans[f.plan as keyof typeof plans]}{'route' in f && <bdi className="text-slate-400"> • {f.route.toUpperCase()}</bdi>}</span>
         <span>{f.action==='BUY'?'شراء':'trailing' in f && f.trailing?'وقف متحرك':'بيع'} <bdi>{f.price}</bdi></span>
+        {'gapBps' in f && f.gapBps != null && <span className="text-slate-400">فرق الشراء <bdi dir="ltr">{signed(f.gapBps)}</bdi> نقطة أساس</span>}
         {f.pnl!=null && <bdi dir="ltr" className={'text-right '+color(f.pnl)}>{signed(f.pnl)} USDT</bdi>}
+        {'stopPrice' in f && f.stopPrice != null && <p className="col-span-full text-fuchsia-200">قمة الرصد <bdi>{f.highWater}</bdi> • حد الحماية <bdi>{f.stopPrice.toPrecision(7)}</bdi></p>}
       </div>)}</div>
     <div className="flex items-center justify-between text-xs">
       <button disabled={!page} className={button+inactive+' disabled:opacity-40'} onClick={()=>go(page-1)}>السابق</button>

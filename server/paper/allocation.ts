@@ -1,5 +1,6 @@
 import { PAPER_DAY_MS, PAPER_SIZE, type DailyRoute, type Allocation, type Outcome, type PaperAccount, type PaperAsset } from '../../shared/paperAccount';
 import type { Bar } from '../../shared/spotReplay';
+import { participationWeight } from './v8';
 import { capEntry, refineEntry, type V7Rules } from './v7';
 import { applyPlanLimits, planWeights } from './v5';
 import { rankMarket, weightedQuality, type V4Rules } from './v4';
@@ -64,7 +65,8 @@ export function correlated(left: Bar[], right: Bar[]) {
 // Only the offline diagnostic passes an omission. The running trial uses all filters.
 export type Omission = 'evidence' | 'volume' | 'sizing' | 'cooldown';
 
-function screen(asset: PaperAsset, bars: Bar[], outcomes: Outcome[], at: number, day: string, mode: SizingMode, omit?: Omission, v4?: V4Rules, route?: DailyRoute['route'], v7?: V7Rules): Allocation {
+function screen(asset: PaperAsset, bars: Bar[], outcomes: Outcome[], at: number, day: string, mode: SizingMode, omit?: Omission, v4?: V4Rules, vote?: DailyRoute, v7?: V7Rules, blend = false): Allocation {
+  const route = vote?.route;
   const {strategy, regime, atrPct} = asset.selection!;
   if (strategy === 'cash') throw Error('Cash is not an entry plan');
   const eligible = matching(outcomes,strategy,regime,at);
@@ -85,6 +87,14 @@ function screen(asset: PaperAsset, bars: Bar[], outcomes: Outcome[], at: number,
   // cooldown, liquidity, volatility, correlation and daily account cap.
   if (route==='v1') {
     result.fraction=PAPER_SIZE * volatility;
+    if (blend && vote) {
+      const { adjustedMean, quality } = score(eligible, result.volumeRatio);
+      const weight = participationWeight(vote);
+      result.adjustedMean = adjustedMean;
+      result.nominalWeight = weight;
+      result.quality = quality + weight * (1 - quality);
+      result.fraction *= result.quality;
+    }
   } else if (mode !== 'v2') {
     const { adjustedMean, quality } = score(eligible, result.volumeRatio);
     result.adjustedMean = adjustedMean;
@@ -104,7 +114,7 @@ function screen(asset: PaperAsset, bars: Bar[], outcomes: Outcome[], at: number,
 }
 
 // Screen all candidates before sizing so symbol iteration order does not decide the correlation penalty.
-export function allocate(account: PaperAccount, market: Market, outcomes: Outcome[], at: number, omit?: Omission, mode: SizingMode = 'v2', v4?: V4Rules, budgets = false, v7?: V7Rules) {
+export function allocate(account: PaperAccount, market: Market, outcomes: Outcome[], at: number, omit?: Omission, mode: SizingMode = 'v2', v4?: V4Rules, budgets = false, v7?: V7Rules, blend = false) {
   if (mode !== 'v2' && omit) throw Error('Only V2 supports diagnostic omissions');
   if (v4) {
     if (mode !== 'v3') throw Error('V4 requires V3 sizing');
@@ -113,7 +123,7 @@ export function allocate(account: PaperAccount, market: Market, outcomes: Outcom
   const all = account.assets;
   for (const asset of all) {
     asset.allocation = !asset.position && asset.signal === 'BUY'
-      ? screen(asset,market[asset.symbol]!.bars!,outcomes,at,account.day,mode,omit,v4,account.dailyRoute?.route,v7) : undefined;
+      ? screen(asset,market[asset.symbol]!.bars!,outcomes,at,account.day,mode,omit,v4,account.dailyRoute,v7,blend) : undefined;
   }
   if (omit === 'sizing') return;
   const peers = all.filter(a => a.position || a.allocation?.fraction);

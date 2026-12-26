@@ -1,6 +1,8 @@
 import type Database from 'better-sqlite3';
 import type { Outcome, PaperAccount, PaperComparison, TrialMark, TrialStats } from '../../shared/paperAccount';
 import type { Market } from './market';
+import { PAPER_SYMBOLS, TRIAL_ENGINES as engines, type TrialEngine } from '../../shared/paperAccount';
+import { V8, TREND_ONLY } from './v8';
 import { V7 } from './v7';
 import { V6 } from './v6';
 import { V5, cancelEntries } from './v5';
@@ -8,17 +10,11 @@ import { V4 } from './v4';
 import { trainingWindow } from './allocation';
 import { initialAccount, observe, totals } from './portfolio';
 
-const engines = ['fixed','adaptive','v2','v3','v4','v5','v6','v7'] as const;
-type Trial = {
+// Allow a complete pass across all wallets, including the feed change
+// and both daily/weekly lock events, before rotating recent activity.
+const recentLimit = engines.length * (PAPER_SYMBOLS.length + 3);
+type Trial = Record<TrialEngine, PaperAccount> & {
   startedAt: number;
-  fixed: PaperAccount;
-  adaptive: PaperAccount;
-  v2: PaperAccount;
-  v3: PaperAccount;
-  v4: PaperAccount;
-  v5: PaperAccount;
-  v6: PaperAccount;
-  v7: PaperAccount;
   evidence: Outcome[];
   recent: PaperComparison['recent'];
 };
@@ -38,16 +34,16 @@ function summarize(account: PaperAccount): TrialStats {
 // A new selector version must start a new trial instead of mixing experimental results.
 export class PaperComparisonStore {
   constructor(private db: Database.Database) {
-    db.exec('CREATE TABLE IF NOT EXISTS paper_trial_v7 (id INTEGER PRIMARY KEY CHECK(id=1), state TEXT NOT NULL)');
-    db.exec(`CREATE TABLE IF NOT EXISTS paper_trial_days_v7 (
+    db.exec('CREATE TABLE IF NOT EXISTS paper_trial_v8 (id INTEGER PRIMARY KEY CHECK(id=1), state TEXT NOT NULL)');
+    db.exec(`CREATE TABLE IF NOT EXISTS paper_trial_days_v8 (
       day TEXT PRIMARY KEY, at INTEGER NOT NULL, mode TEXT NOT NULL,
       fixed REAL NOT NULL, adaptive REAL NOT NULL, v2 REAL NOT NULL, v3 REAL NOT NULL, v4 REAL NOT NULL, v5 REAL NOT NULL,
-      v6 REAL NOT NULL, v7 REAL NOT NULL, route TEXT NOT NULL
+      v6 REAL NOT NULL, v7 REAL NOT NULL, trend REAL NOT NULL, v8 REAL NOT NULL, route TEXT NOT NULL
     )`);
   }
 
   private read(): Trial | undefined {
-    const row = this.db.prepare('SELECT state FROM paper_trial_v7 WHERE id=1').get() as {state:string} | undefined;
+    const row = this.db.prepare('SELECT state FROM paper_trial_v8 WHERE id=1').get() as {state:string} | undefined;
     if (row) return JSON.parse(row.state);
   }
 
@@ -55,12 +51,13 @@ export class PaperComparisonStore {
     if (mode === 'OFF') return;
     this.db.transaction(() => {
       const trial: Trial = this.read() ?? {
-        startedAt: now, fixed: initialAccount(), adaptive: initialAccount(), v2: initialAccount(), v3: initialAccount(), v4: initialAccount(), v5: initialAccount(), v6: initialAccount(), v7: initialAccount(), evidence: [], recent: [],
+        startedAt: now, fixed: initialAccount(), adaptive: initialAccount(), v2: initialAccount(), v3: initialAccount(), v4: initialAccount(), v5: initialAccount(), v6: initialAccount(), v7: initialAccount(),
+        trend: initialAccount(), v8: initialAccount(), evidence: [], recent: [],
       };
       if ((trial.fixed.lastPoll ?? 0) >= now) return;
       // A halt followed by a resume between polls must still invalidate
       // outstanding confirmations, even across process restarts.
-      for (const account of [trial.v5, trial.v6, trial.v7]) {
+      for (const account of [trial.v5, trial.v6, trial.v7, trial.trend, trial.v8]) {
         if ((account.haltEpoch??0)!==haltEpoch) cancelEntries(account);
         account.haltEpoch=haltEpoch;
       }
@@ -77,7 +74,8 @@ export class PaperComparisonStore {
           adaptive: engine !== 'fixed',
           evidence: engine !== 'fixed' && engine !== 'adaptive' ? trial.evidence : undefined,
           sizingMode: engine === 'fixed' || engine === 'adaptive' || engine === 'v2' ? undefined : 'v3',
-          v7: engine === 'v7' ? V7 : undefined,
+          v8: engine === 'v8' ? V8 : undefined,
+          v7: engine === 'v7' ? V7 : engine === 'trend' ? TREND_ONLY : undefined,
           v6: engine === 'v6' ? V6 : undefined,
           v5: engine === 'v5' ? V5 : undefined,
           v4: engine === 'v4' ? V4 : undefined,
@@ -85,34 +83,44 @@ export class PaperComparisonStore {
       }
       // Only store comparable prices. Outages leave the last good observation intact.
       if (engines.every(id => trial[id].lastComplete === now)) {
-        // Both accounts use the same market vote, even with different positions.
-        if (!trial.v7.dailyRoute || trial.v7.dailyRoute.route !== trial.v6.dailyRoute?.route)
+        // All routed accounts use the same market vote, even with different positions.
+        const vote = trial.v6.dailyRoute;
+        if (!vote || [trial.v7, trial.trend, trial.v8].some(a =>
+          a.dailyRoute?.route !== vote.route || a.dailyRoute.day !== vote.day ||
+          a.dailyRoute.rising !== vote.rising || a.dailyRoute.stressed !== vote.stressed))
           throw Error('Inconsistent market routes');
-        this.db.prepare('INSERT OR REPLACE INTO paper_trial_days_v7(day,at,mode,fixed,adaptive,v2,v3,v4,v5,v6,v7,route) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
-          .run(trial.fixed.day, now, mode, ...engines.map(id => totals(trial[id]).equity), trial.v7.dailyRoute.route);
+        this.db.prepare('INSERT OR REPLACE INTO paper_trial_days_v8(day,at,mode,fixed,adaptive,v2,v3,v4,v5,v6,v7,trend,v8,route) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+          .run(trial.fixed.day, now, mode, ...engines.map(id => totals(trial[id]).equity), vote.route);
       }
-      trial.recent.length = Math.min(trial.recent.length, 60);
-      this.db.prepare('INSERT OR REPLACE INTO paper_trial_v7(id,state) VALUES (1,?)').run(JSON.stringify(trial));
+      trial.recent.length = Math.min(trial.recent.length, recentLimit);
+      this.db.prepare('INSERT OR REPLACE INTO paper_trial_v8(id,state) VALUES (1,?)').run(JSON.stringify(trial));
     }).immediate();
   }
 
   snapshot(haltEpoch=0): PaperComparison | undefined {
     const trial = this.read();
     if (!trial) return;
-    for (const account of [trial.v5, trial.v6, trial.v7]) if ((account.haltEpoch??0)!==haltEpoch) cancelEntries(account);
+    for (const account of [trial.v5, trial.v6, trial.v7, trial.trend, trial.v8]) if ((account.haltEpoch??0)!==haltEpoch) cancelEntries(account);
     const {until} = trainingWindow(trial.fixed.lastPoll!);
     return {
-      marks: (this.db.prepare('SELECT at,mode,fixed,adaptive,v2,v3,v4,v5,v6,v7,route FROM paper_trial_days_v7 ORDER BY day DESC LIMIT 366')
+      marks: (this.db.prepare('SELECT at,mode,fixed,adaptive,v2,v3,v4,v5,v6,v7,trend,v8,route FROM paper_trial_days_v8 ORDER BY day DESC LIMIT 366')
         .all() as TrialMark[]).reverse(),
       startedAt: trial.startedAt, asOf: trial.fixed.lastPoll!,
       fixed: summarize(trial.fixed), adaptive: summarize(trial.adaptive),
       v2: summarize(trial.v2), v3: summarize(trial.v3), v4: summarize(trial.v4), v5: summarize(trial.v5),
-      v6: summarize(trial.v6), v7: summarize(trial.v7), dailyRoute: trial.v7.dailyRoute,
+      v6: summarize(trial.v6), v7: summarize(trial.v7),
+      trend: summarize(trial.trend), v8: summarize(trial.v8), dailyRoute: trial.v8.dailyRoute,
       planBudgets: trial.v5.planBudgets??[],
       trainingCount: trial.evidence.filter(e=>e.at<until).length,
       decisions: trial.adaptive.assets.map((asset,i) => ({
         symbol: asset.symbol, selection: asset.selection, openPlan: asset.position?.plan,
         fixedSignal: trial.fixed.assets[i].signal,
+        v8Signal: trial.v8.assets[i].signal,
+        v8Position: trial.v8.assets[i].position ?? undefined,
+        v8Allocation: trial.v8.assets[i].allocation?.day === trial.v8.day ? trial.v8.assets[i].allocation : undefined,
+        trendSignal: trial.trend.assets[i].signal,
+        trendPosition: trial.trend.assets[i].position ?? undefined,
+        trendAllocation: trial.trend.assets[i].allocation?.day === trial.trend.day ? trial.trend.assets[i].allocation : undefined,
         v7Signal: trial.v7.assets[i].signal,
         v7Position: trial.v7.assets[i].position ?? undefined,
         v7Allocation: trial.v7.assets[i].allocation?.day === trial.v7.day ? trial.v7.assets[i].allocation : undefined,

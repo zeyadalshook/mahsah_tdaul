@@ -5,7 +5,8 @@ export const PAPER_SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'LTCUS
 export const REPLAY_SYMBOLS = ['AVAXUSDT','BCHUSDT','DOTUSDT','ETCUSDT','LINKUSDT','TRXUSDT','XLMUSDT'] as const;
 export const V6_REPLAY_SYMBOLS = ['DOGEUSDT','ATOMUSDT','VETUSDT','ALGOUSDT','XTZUSDT','UNIUSDT','ZECUSDT'] as const;
 export const V7_REPLAY_SYMBOLS = ['SANDUSDT','MANAUSDT','SUSHIUSDT','EGLDUSDT','FETUSDT','RUNEUSDT','DASHUSDT'] as const;
-export type PaperSymbol = typeof PAPER_SYMBOLS[number] | typeof REPLAY_SYMBOLS[number] | typeof V6_REPLAY_SYMBOLS[number] | typeof V7_REPLAY_SYMBOLS[number];
+export const V8_REPLAY_SYMBOLS = ['ZILUSDT','IOTAUSDT','KAVAUSDT','COMPUSDT','CRVUSDT','SNXUSDT','ONTUSDT'] as const;
+export type PaperSymbol = typeof PAPER_SYMBOLS[number] | typeof REPLAY_SYMBOLS[number] | typeof V6_REPLAY_SYMBOLS[number] | typeof V7_REPLAY_SYMBOLS[number] | typeof V8_REPLAY_SYMBOLS[number];
 export const PAPER_BUDGET = 10_000;
 export const PAPER_POLL_MS = 60_000;
 export const PAPER_DAY_MS = 86_400_000;
@@ -68,6 +69,7 @@ export type Allocation = {
   breakoutLevel?: number;
   edge?: { expected: number; downside: number; factor: number };
   capScale?: number;
+  nominalWeight?: number;
   timing?: EntryTiming;
   planScale?: number;
   day: string;
@@ -128,6 +130,8 @@ export type PaperEvent = {
   pnl?: number;
   tradePnl?: number;
   trailing?: boolean;
+  stopPrice?: number;
+  highWater?: number;
   outcome?: Outcome;
   allocation?: Allocation;
   plan?: EntryPlan;
@@ -175,32 +179,18 @@ export type TrialStats = {
   locked: boolean;
   positions: number;
 };
-export type TrialMark = {
+export const TRIAL_ENGINES = ['fixed','adaptive','v2','v3','v4','v5','v6','v7','trend','v8'] as const;
+export type TrialEngine = typeof TRIAL_ENGINES[number];
+export type TrialMark = Record<TrialEngine, number> & {
   at: number;
-  fixed: number;
-  adaptive: number;
-  v2: number;
-  v3: number;
-  v4: number;
-  v5: number;
-  v6: number;
-  v7: number;
   route: DailyRoute['route'];
   mode: PaperAccount['systemState'];
 };
 
-export type PaperComparison = {
+export type PaperComparison = Record<TrialEngine, TrialStats> & {
   marks: TrialMark[];
   startedAt: number;
   asOf: number;
-  fixed: TrialStats;
-  adaptive: TrialStats;
-  v2: TrialStats;
-  v3: TrialStats;
-  v4: TrialStats;
-  v5: TrialStats;
-  v6: TrialStats;
-  v7: TrialStats;
   dailyRoute?: DailyRoute;
   planBudgets: PlanBudget[];
   trainingCount: number;
@@ -227,7 +217,13 @@ export type PaperComparison = {
     v7Signal: PaperAsset['signal'];
     v7Position?: PaperPosition;
     v7Allocation?: Allocation;
+    v8Signal: PaperAsset['signal'];
+    v8Position?: PaperPosition;
+    v8Allocation?: Allocation;
+    trendSignal: PaperAsset['signal'];
+    trendPosition?: PaperPosition;
+    trendAllocation?: Allocation;
     fixedSignal: PaperAsset['signal'];
   }[];
-  recent: (PaperEvent & { engine: 'fixed' | 'adaptive' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' | 'v7' })[];
+  recent: (PaperEvent & { engine: TrialEngine })[];
 };

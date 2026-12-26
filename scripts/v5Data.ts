@@ -1,25 +1,35 @@
 import { readFileSync } from 'node:fs';
-import { FOUR_HOURS, PAPER_DAY_MS as day, PAPER_SYMBOLS, REPLAY_SYMBOLS, V6_REPLAY_SYMBOLS, V7_REPLAY_SYMBOLS, type PaperSymbol } from '../shared/paperAccount';
+import { FOUR_HOURS, PAPER_DAY_MS as day, PAPER_SYMBOLS, REPLAY_SYMBOLS, V6_REPLAY_SYMBOLS, V7_REPLAY_SYMBOLS, V8_REPLAY_SYMBOLS, type PaperSymbol } from '../shared/paperAccount';
 import type { Market } from '../server/paper/market';
 import { end, replayRange } from './paperHistory';
 import { beginAlternate, readV4Data } from './v4Data';
 import { endExclusive, source, validateRows } from './validationData';
 
 const firstDay = Date.UTC(2021,11,31);
-export function readV5Data(includeV6=false, includeV7=false) {
+export function readV5Data(includeV6=false, includeV7=false, includeV8=false) {
   const prior = readV4Data();
   const raw = JSON.parse(readFileSync('data/v5-markets.json','utf8'));
   if (raw.interval!=='4h' || raw.source!==source) throw Error('Unknown V5 data');
   const pairs = new Map<PaperSymbol,number[][]>();
   const daily = new Map<PaperSymbol,ReturnType<typeof prior.bars>>();
-  const third = includeV6 ? JSON.parse(readFileSync('data/v6-markets.json','utf8')) : undefined;
-  if(includeV6 && (third?.interval!=='4h' || third.source!==source)) throw Error('Unknown V6 data');
-  const fourth = includeV7 ? JSON.parse(readFileSync('data/v7-markets.json','utf8')) : undefined;
-  if(includeV7 && (fourth?.interval!=='4h' || fourth.source!==source)) throw Error('Unknown V7 data');
-  const extraSymbols = [...(includeV6 ? V6_REPLAY_SYMBOLS : []), ...(includeV7 ? V7_REPLAY_SYMBOLS : [])];
-  for (const s of [...PAPER_SYMBOLS,...REPLAY_SYMBOLS,...extraSymbols]) {
-    const extra = extraSymbols.some(sym=>sym===s);
-    const snapshot = V7_REPLAY_SYMBOLS.some(sym=>sym===s) ? fourth : extra ? third : raw;
+  const extras = new Map<PaperSymbol, typeof raw>();
+  const baskets = [
+    [includeV6, 'v6', V6_REPLAY_SYMBOLS],
+    [includeV7, 'v7', V7_REPLAY_SYMBOLS],
+    [includeV8, 'v8', V8_REPLAY_SYMBOLS],
+  ] as const;
+  for (const [enabled, version, symbols] of baskets) {
+    if (!enabled) continue;
+    const snapshot = JSON.parse(readFileSync('data/' + version + '-markets.json', 'utf8'));
+    if (snapshot.interval !== '4h' || snapshot.source !== source) throw Error('Unknown ' + version + ' data');
+    for (const symbol of symbols) {
+      if (!snapshot.rows[symbol] || extras.has(symbol)) throw Error('Missing or duplicate market ' + symbol);
+      extras.set(symbol, snapshot);
+    }
+  }
+  for (const s of [...PAPER_SYMBOLS,...REPLAY_SYMBOLS,...extras.keys()]) {
+    const extra = extras.has(s);
+    const snapshot = extras.get(s) ?? raw;
     const rows: number[][] = snapshot.rows[s].prices;
     const core = PAPER_SYMBOLS.find(sym=>sym===s);
     const history = extra ? validateRows(snapshot.rows[s].daily,beginAlternate,endExclusive) : prior.bars(s).slice();

@@ -50,6 +50,11 @@ if (/^\/paper\/?$/.test(window.location.pathname)) {
   void import('./components/live/StrategyComparison').then(({ StrategyComparison }) => {
     root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><StrategyComparison /></main>);
   });
+} else if (/^\/v8\/?$/.test(window.location.pathname)) {
+  document.title = 'تقييم الإصدار الثامن للتداول الورقي';
+  void import('./components/live/V8Panel').then(({ V8Panel }) => {
+    root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><V8Panel /></main>);
+  });
 } else if (/^\/v7\/?$/.test(window.location.pathname)) {
   document.title = 'تقييم الإصدار السابع للتداول الورقي';
   void import('./components/live/V7Panel').then(({ V7Panel }) => {

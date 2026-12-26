@@ -107,6 +107,7 @@ test('upgrade retains old trial data and persists all eight engines independentl
   db.exec("CREATE TABLE paper_trial_v2(id INTEGER PRIMARY KEY,state TEXT); INSERT INTO paper_trial_v2 VALUES(1,'previous')");
   db.exec("CREATE TABLE paper_trial_v3(id INTEGER PRIMARY KEY,state TEXT); INSERT INTO paper_trial_v3 VALUES(1,'earlier')");
   db.exec("CREATE TABLE paper_trial_v6(id INTEGER PRIMARY KEY,state TEXT); INSERT INTO paper_trial_v6 VALUES(1,'archived-v6')");
+  db.exec("CREATE TABLE paper_trial_v7(id INTEGER PRIMARY KEY,state TEXT); INSERT INTO paper_trial_v7 VALUES(1,'archived-v7')");
   db.exec("CREATE TABLE paper_trial_v5(id INTEGER PRIMARY KEY,state TEXT); INSERT INTO paper_trial_v5 VALUES(1,'archived-v5')");
   db.exec("CREATE TABLE paper_trial_v4(id INTEGER PRIMARY KEY,state TEXT); INSERT INTO paper_trial_v4 VALUES(1,'archived-v4')");
   let at=april+10;
@@ -122,6 +123,10 @@ test('upgrade retains old trial data and persists all eight engines independentl
   assert.equal(snapshot.v5.positions,0);
   assert.equal(snapshot.v6.positions,0);
   assert.equal(snapshot.v7.positions,0);
+  assert.equal(snapshot.v8.positions,0);
+  assert.equal(snapshot.trend.positions,0);
+  assert.equal(snapshot.decisions[0].v8Allocation?.timing?.reason,'missing');
+  assert.equal(snapshot.decisions[0].trendAllocation?.timing?.reason,'missing');
   assert.equal(snapshot.decisions[0].v7Allocation?.timing?.reason,'missing');
   assert.equal(snapshot.decisions[0].v6Allocation?.timing?.reason,'missing');
   assert.equal(snapshot.decisions[0].v5Allocation?.timing?.reason,'missing');
@@ -137,6 +142,7 @@ test('upgrade retains old trial data and persists all eight engines independentl
   assert.deepEqual(e.snapshot().comparison,snapshot);
   assert.deepEqual(db.prepare('SELECT state FROM paper_trial_v1').get(),{state:'archived'});
   assert.deepEqual(db.prepare('SELECT state FROM paper_trial_v6').get(),{state:'archived-v6'});
+  assert.deepEqual(db.prepare('SELECT state FROM paper_trial_v7').get(),{state:'archived-v7'});
   assert.deepEqual(db.prepare('SELECT state FROM paper_trial_v5').get(),{state:'archived-v5'});
   assert.deepEqual(db.prepare('SELECT state FROM paper_trial_v4').get(),{state:'archived-v4'});
   assert.deepEqual(db.prepare('SELECT state FROM paper_trial_v3').get(),{state:'earlier'});

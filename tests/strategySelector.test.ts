@@ -171,7 +171,7 @@ test('upgrading an existing paper account starts fresh comparison portfolios wit
   assert.equal(Math.round(s.comparison!.adaptive.equity),10000);
   assert.equal(s.comparison?.fixed.closed,0);
   assert.equal(s.comparison?.adaptive.closed,0);
-  for (const trial of [s.comparison!.v2,s.comparison!.v3,s.comparison!.v4,s.comparison!.v5,s.comparison!.v6,s.comparison!.v7]) {
+  for (const trial of [s.comparison!.v2,s.comparison!.v3,s.comparison!.v4,s.comparison!.v5,s.comparison!.v6,s.comparison!.v7,s.comparison!.trend,s.comparison!.v8]) {
     assert.equal(Math.round(trial.equity),10000);
     assert.equal(trial.closed,0);
   }
@@ -187,7 +187,7 @@ test('a failed trial transaction leaves all trial accounts unchanged and cannot 
   e.control('resume');
   await e.poll();
   const before = e.snapshot().comparison;
-  db.exec("CREATE TRIGGER reject_trial BEFORE INSERT ON paper_trial_v7 BEGIN SELECT RAISE(ABORT,'test failure'); END;");
+  db.exec("CREATE TRIGGER reject_trial BEFORE INSERT ON paper_trial_v8 BEGIN SELECT RAISE(ABORT,'test failure'); END;");
   const errors = t.mock.method(console,'error',()=>{});
   at++;
   await e.poll();
