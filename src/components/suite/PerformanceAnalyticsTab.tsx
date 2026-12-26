@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { BarChart3, TrendingUp, ShieldCheck, Layers, Lock, Unlock, Play, RefreshCw, AlertTriangle } from 'lucide-react';
-import { AutoTraderState } from '../../lib/brain/autoTrader';
+import { AutoTraderEngine, AutoTraderState } from '../../lib/brain/autoTrader';
 import {
   computePerformanceAnalytics,
   EquityCurvePoint,
@@ -8,6 +8,7 @@ import {
 import type { StrategyGraduationReport } from '../../db/sqliteDb';
 import type { WalkForwardFullReport } from '../../../server/services/walkForwardService';
 import type { RandomReplaySurvivalReport } from '../../../server/services/randomReplayEngine';
+import type { MultiCoinAuditReport } from '../../../server/services/multiCoinAuditService';
 
 interface PerformanceAnalyticsTabProps {
   traderState: AutoTraderState;
@@ -37,6 +38,13 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
   const [isRunningReplay, setIsRunningReplay] = useState<boolean>(false);
   const [replayError, setReplayError] = useState<string | null>(null);
   const [replaySeed, setReplaySeed] = useState<number>(2026);
+  const [replayHorizon, setReplayHorizon] = useState<'short' | 'swing'>('short');
+  const [auditReport, setAuditReport] = useState<MultiCoinAuditReport | null>(null);
+  const [isRunningAudit, setIsRunningAudit] = useState<boolean>(false);
+  const [auditError, setAuditError] = useState<string | null>(null);
+  const [savedBasket, setSavedBasket] = useState<{ enabled: boolean; symbols: string[]; updatedAt?: string | null } | null>(null);
+  const [isApplyingBasket, setIsApplyingBasket] = useState<boolean>(false);
+  const [basketMessage, setBasketMessage] = useState<string | null>(null);
 
   const handleRunRandomReplay = useCallback(async () => {
     setIsRunningReplay(true);
@@ -49,8 +57,7 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
           symbol: currentSymbol || 'BTC',
           timeframe: '4h',
           periodsCount: 20,
-          minDays: 14,
-          maxDays: 30,
+          horizonPreset: replayHorizon,
           seed: replaySeed,
         }),
       });
@@ -62,7 +69,56 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
     } finally {
       setIsRunningReplay(false);
     }
-  }, [currentSymbol, replaySeed]);
+  }, [currentSymbol, replaySeed, replayHorizon]);
+
+  const handleRunMultiCoinAudit = useCallback(async () => {
+    setIsRunningAudit(true);
+    setAuditError(null);
+    try {
+      const res = await fetch('/api/backtest/multi-coin-audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seed: replaySeed, persistGraduation: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || 'فشل ماسح اختبار الحقيقة متعدد العملات.');
+      setAuditReport(data);
+    } catch (err: any) {
+      setAuditError(err?.message || 'تعذر تشغيل ماسح BTC / ETH / SOL.');
+    } finally {
+      setIsRunningAudit(false);
+    }
+  }, [replaySeed]);
+
+  useEffect(() => {
+    fetch('/api/portfolio/qualified-basket')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((basket) => {
+        if (basket) setSavedBasket(basket);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleApplyQualifiedBasket = useCallback(async () => {
+    setIsApplyingBasket(true);
+    setBasketMessage(null);
+    try {
+      const res = await fetch('/api/portfolio/qualified-basket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seed: replaySeed }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || 'تعذر تفعيل السلة المؤهلة.');
+      setSavedBasket(data);
+      AutoTraderEngine.getInstance().setQualifiedBasket(Boolean(data.enabled), Array.isArray(data.symbols) ? data.symbols : []);
+      setBasketMessage(`تم تفعيل السلة المؤهلة: ${(data.symbols || []).join('، ') || 'لا يوجد'}`);
+    } catch (err: any) {
+      setBasketMessage(err?.message || 'تعذر حفظ السلة المؤهلة.');
+    } finally {
+      setIsApplyingBasket(false);
+    }
+  }, [replaySeed]);
 
   const handleExportReplayCsv = useCallback(() => {
     if (!replayReport) return;
@@ -505,6 +561,121 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
         </table>
       </div>
 
+      {/* Multi-coin truth-test scanner */}
+      <div
+        data-testid="multi-coin-audit-card"
+        className="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 className="text-sm font-bold text-slate-100">
+              ماسح اختبار الحقيقة متعدد العملات (كل أرشيف السبوت المحلي)
+            </h4>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              يفحص كل عملات الأرشيف المحلي، ثم يبني محفظة سبوت متنوعة خارج العينة مع سقف الارتباط وتحجيم ATR وعمولة 0.1% والانزلاق.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleRunMultiCoinAudit}
+            disabled={isRunningAudit}
+            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+          >
+            {isRunningAudit ? 'جارٍ الفحص...' : 'تشغيل فحص كل العملات والمحفظة'}
+          </button>
+        </div>
+        {auditError && (
+          <div className="p-2 rounded bg-rose-950/35 border border-rose-500/40 text-xs text-rose-200">{auditError}</div>
+        )}
+        {auditReport && (
+          <>
+          <div
+            data-testid="portfolio-truth-verdict"
+            className="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2"
+          >
+            <div className="text-xs font-bold text-slate-100">ملخص المحفظة المتنوعة (Portfolio Truth Verdict)</div>
+            <p className="text-[11px] text-slate-300 leading-relaxed">{auditReport.portfolio.verdictAr}</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono">
+              <div>صفقات OOS: <span className="text-slate-100">{auditReport.portfolio.oosTrades}</span></div>
+              <div>PF: <span className="text-sky-300">{auditReport.portfolio.profitFactor}</span></div>
+              <div>Sharpe/Sortino: <span className="text-slate-100">{auditReport.portfolio.sharpeRatio} / {auditReport.portfolio.sortinoRatio}</span></div>
+              <div>DD: <span className="text-rose-300">-{auditReport.portfolio.maxDrawdownPct}%</span></div>
+              <div>WFE: <span className="text-slate-100">{auditReport.portfolio.walkForwardEfficiencyPct}%</span></div>
+              <div>عائد: <span className={auditReport.portfolio.totalReturnPct >= 0 ? 'text-emerald-300' : 'text-rose-300'}>{auditReport.portfolio.totalReturnPct}%</span></div>
+              <div>الترقية: <span className="text-amber-200">{auditReport.portfolio.graduation.eligible ? 'مؤهلة' : 'مقفولة'}</span></div>
+              <div>تخطي ارتباط: <span className="text-slate-100">{auditReport.portfolio.skippedByCorrelationCap}</span></div>
+            </div>
+            <div className="text-[11px] text-slate-300">
+              مؤهلة للمحاكاة الحية: <span className="text-emerald-300">{auditReport.qualifiedSymbols.join('، ') || 'لا يوجد'}</span>
+              {' · '}
+              محجوبة: <span className="text-rose-300">{auditReport.filteredOutSymbols.join('، ') || 'لا يوجد'}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                data-testid="apply-qualified-basket"
+                onClick={handleApplyQualifiedBasket}
+                disabled={isApplyingBasket || auditReport.qualifiedSymbols.length === 0}
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+              >
+                {isApplyingBasket ? 'جارٍ التفعيل...' : 'تفعيل السلة المؤهّلة للمحاكاة الحية (Apply Qualified Basket)'}
+              </button>
+              {savedBasket?.enabled && (
+                <span className="px-2 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-[11px]">
+                  السلة النشطة: {(savedBasket.symbols || []).join('، ') || 'فارغة'} · DRY_RUN=true
+                </span>
+              )}
+            </div>
+            {basketMessage && <div className="text-[11px] text-emerald-200">{basketMessage}</div>}
+          </div>
+          <div className="overflow-x-auto border border-slate-800 rounded-lg">
+            <table className="w-full text-[11px] text-right">
+              <thead className="bg-slate-900 text-slate-400">
+                <tr>
+                  <th className="py-1.5 px-2">العملة</th>
+                  <th className="py-1.5 px-2">الأهلية</th>
+                  <th className="py-1.5 px-2">إعادة قصيرة</th>
+                  <th className="py-1.5 px-2">إعادة سوينغ</th>
+                  <th className="py-1.5 px-2">Walk-Forward</th>
+                  <th className="py-1.5 px-2">أقصى DD</th>
+                  <th className="py-1.5 px-2">بوابة الترقية</th>
+                  <th className="py-1.5 px-2">الحكم</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/70">
+                {auditReport.rows.map((row) => (
+                  <tr key={row.symbol}>
+                    <td className="py-1.5 px-2 font-mono font-bold text-slate-100">{row.symbol}</td>
+                    <td className={`py-1.5 px-2 ${row.qualified ? 'text-emerald-300' : 'text-rose-300'}`}>{row.qualificationLabelAr}</td>
+                    <td className="py-1.5 px-2 font-mono">
+                      <span className={row.shortReplay.verdict === 'PASS' ? 'text-emerald-300' : 'text-rose-300'}>
+                        {row.shortReplay.verdict}
+                      </span>
+                      {' · PF '}
+                      {row.shortReplay.overallProfitFactor}
+                    </td>
+                    <td className="py-1.5 px-2 font-mono">
+                      <span className={row.swingReplay.verdict === 'PASS' ? 'text-emerald-300' : 'text-rose-300'}>
+                        {row.swingReplay.verdict}
+                      </span>
+                      {' · PF '}
+                      {row.swingReplay.overallProfitFactor}
+                    </td>
+                    <td className="py-1.5 px-2 font-mono text-sky-300">
+                      WFE {row.walkForward.walkForwardEfficiencyPct}% · OOS {row.walkForward.combinedOosReturnPct}%
+                    </td>
+                    <td className="py-1.5 px-2 font-mono text-rose-300">-{row.maxDrawdownPct}%</td>
+                    <td className="py-1.5 px-2 text-amber-200">{row.graduation.eligible ? 'مؤهلة' : 'مقفولة'}</td>
+                    <td className="py-1.5 px-2 text-slate-300 leading-relaxed">{row.verdictAr}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          </>
+        )}
+      </div>
+
       {/* v4 SECTION A: Paper-to-Live Graduation Gate (SQLite strategy_graduations) */}
       <div
         data-testid="graduation-gate-card"
@@ -772,10 +943,19 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
               الإعادة التاريخية العشوائية التلقائية (Random Replay — 20 فترة + تقرير النجاة)
             </h4>
             <p className="text-[11px] text-slate-400">
-              يختار 20 فترة عشوائية (14–30 يوماً) موزعة على أنظمة السوق الأربعة مع عمولة 0.1% والوقف قبل الهدف عند تعارض OHLC، ويحفظ النتيجة في SQLite.
+              يختار 20 فترة عشوائية من الأرشيف التاريخي اليومي. الأفق القصير 14–30 يوماً، وأفق السوينغ 45–90 يوماً الأنسب لاستراتيجيات الاتجاه اليومية. كل أفق يُبلَّغ PASS/FAIL بشكل مستقل.
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <select
+              value={replayHorizon}
+              onChange={(e) => setReplayHorizon(e.target.value === 'swing' ? 'swing' : 'short')}
+              className="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200"
+              title="أفق الإعادة العشوائية"
+            >
+              <option value="short">قصير 14–30 يوماً</option>
+              <option value="swing">سوينغ 45–90 يوماً</option>
+            </select>
             <input
               type="number"
               value={replaySeed}
@@ -823,7 +1003,7 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
                 {replayReport.verdictLabelAr}
               </span>
               <span className="text-[10px] font-mono text-slate-400">
-                {replayReport.dataSource === 'live' ? '🟢 بيانات حية' : '🟡 احتياطي'} · seed={replayReport.seed}
+                {replayReport.dataSource === 'live' ? '🟢 بيانات حية' : '🟡 احتياطي'} · {replayReport.horizonPreset === 'swing' ? 'سوينغ 45–90ي' : 'قصير 14–30ي'} · seed={replayReport.seed}
               </span>
             </div>
 

@@ -418,6 +418,15 @@ export function evaluateRegimeGate(
     };
   }
 
+  if (regimeResult.regime === 'TRENDING_BEAR' && decisionType === 'ENTER_LONG') {
+    return {
+      allowed: false,
+      riskMultiplier: 0,
+      regime: 'TRENDING_BEAR',
+      reasonAr: `حجب شراء Spot-Only أثناء TRENDING_BEAR (ADX=${regimeResult.adx14}): المنصة لا تفتح Long عكس اتجاه هابط واضح.`,
+    };
+  }
+
   if (regimeResult.regime === 'HIGH_VOL_CRASH') {
     return {
       allowed: true,

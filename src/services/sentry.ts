@@ -1,26 +1,63 @@
 import * as Sentry from '@sentry/react';
 
-// Sentry configuration and real-time error tracker
-const SENTRY_DSN =
-  (import.meta.env.VITE_SENTRY_DSN as string) ||
-  'https://bf7e03403a56499692be5a04595e8eb9@o4507000000000000.ingest.sentry.io/4507000000000000';
-
-const APP_ENVIRONMENT = (import.meta.env.MODE as string) || 'production';
+const APP_ENVIRONMENT = (import.meta.env?.MODE as string) || 'production';
 const APP_RELEASE = 'crypto-technical-reading@1.2.0';
 
 // Session ID for current user browser session
 export const SENTRY_SESSION_ID = `sess_${Math.random().toString(36).substring(2, 9)}_${Date.now().toString(36)}`;
 
 let isInitialized = false;
+let transportEnabled = false;
+let activeDsn: string | null = null;
 let capturedEventCount = 0;
 const capturedSentryEvents: Array<{ id: string; message: string; timestamp: Date; level: string }> = [];
+
+/**
+ * Accept only an explicit, well-formed HTTPS Sentry DSN.
+ * Empty, placeholder, or malformed values disable network transport.
+ */
+export function resolveConfiguredSentryDsn(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const dsn = raw.trim();
+  if (!dsn) return null;
+  if (/MY_|YOUR_|CHANGEME|placeholder|example/i.test(dsn)) return null;
+  try {
+    const url = new URL(dsn);
+    if (url.protocol !== 'https:') return null;
+    if (!url.username || url.username.length < 8) return null;
+    const projectId = url.pathname.replace(/^\//, '').split('/')[0];
+    if (!projectId || !/^\d+$/.test(projectId)) return null;
+    if (!url.hostname || url.hostname === 'localhost') return null;
+    return dsn;
+  } catch {
+    return null;
+  }
+}
+
+function readEnvDsn(): string | null {
+  try {
+    return resolveConfiguredSentryDsn(import.meta.env?.VITE_SENTRY_DSN);
+  } catch {
+    return null;
+  }
+}
 
 export function initSentry(): void {
   if (isInitialized) return;
 
+  const dsn = readEnvDsn();
+  activeDsn = dsn;
+  transportEnabled = Boolean(dsn);
+
+  if (!dsn) {
+    isInitialized = true;
+    console.info('[Sentry] Transport disabled: no explicit valid VITE_SENTRY_DSN configured.');
+    return;
+  }
+
   try {
     Sentry.init({
-      dsn: SENTRY_DSN,
+      dsn,
       environment: APP_ENVIRONMENT,
       release: APP_RELEASE,
       tracesSampleRate: 1.0,
@@ -56,6 +93,7 @@ export function initSentry(): void {
   } catch (err) {
     console.warn('[Sentry] Initialization fallback warning:', err);
     isInitialized = true;
+    transportEnabled = false;
   }
 }
 
@@ -64,6 +102,11 @@ export function initSentry(): void {
  */
 export function captureException(error: unknown, context?: Record<string, any>): string {
   if (!isInitialized) initSentry();
+
+  if (!transportEnabled) {
+    capturedEventCount++;
+    return `local_${Date.now()}`;
+  }
 
   try {
     const eventId = Sentry.captureException(error, {
@@ -82,6 +125,11 @@ export function captureException(error: unknown, context?: Record<string, any>):
  */
 export function captureMessage(message: string, level: Sentry.SeverityLevel = 'info', context?: Record<string, any>): string {
   if (!isInitialized) initSentry();
+
+  if (!transportEnabled) {
+    capturedEventCount++;
+    return `local_${Date.now()}`;
+  }
 
   try {
     const eventId = Sentry.captureMessage(message, {
@@ -105,6 +153,7 @@ export function addBreadcrumb(breadcrumb: {
   level?: Sentry.SeverityLevel;
   data?: Record<string, any>;
 }): void {
+  if (!transportEnabled) return;
   try {
     Sentry.addBreadcrumb({
       category: breadcrumb.category,
@@ -163,8 +212,9 @@ export function triggerTestSentryError(): { eventId: string; message: string; ti
 export function getSentryStatus() {
   return {
     isInitialized,
-    dsnConfigured: Boolean(SENTRY_DSN),
-    dsnMasked: SENTRY_DSN ? SENTRY_DSN.replace(/:\w+@/, ':****@') : 'غير متوفر',
+    transportEnabled,
+    dsnConfigured: Boolean(activeDsn),
+    dsnMasked: activeDsn ? activeDsn.replace(/:\w+@/, ':****@') : 'غير متوفر — النقل الشبكي معطّل',
     environment: APP_ENVIRONMENT,
     release: APP_RELEASE,
     sessionId: SENTRY_SESSION_ID,

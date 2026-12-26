@@ -29,6 +29,22 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   const items: CommandItem[] = useMemo(() => {
     const tools: CommandItem[] = [
       {
+        id: 'tool-performance-analytics',
+        category: 'tool',
+        titleAr: 'اختبار الحقيقة والأداء (Random Replay & Walk-Forward)',
+        subtitleAr: 'Random Replay وWalk-Forward ومونت كارلو وبوابة الترقية Graduation Gate',
+        keywords: 'random replay walk-forward monte carlo graduation gate اداء حقيقة اختبار اعادة عشوائية اداء تاريخي',
+        action: () => onNavigateTool('performance-analytics'),
+      },
+      {
+        id: 'tool-quant-lab',
+        category: 'tool',
+        titleAr: 'مختبر المكتبات الكمية (Quant Lab)',
+        subtitleAr: 'OpenBB وQuantStats وRisk Parity ومصدّرات Qlib / LEAN ووكلاء الأبحاث',
+        keywords: 'quant lab openbb quantstats risk parity qlib lean مختبر كمي مكتبات كمية',
+        action: () => onNavigateTool('quant-lab'),
+      },
+      {
         id: 'tool-brain',
         category: 'tool',
         titleAr: 'العقل المدبر للتداول الآلي (Autopilot Brain)',

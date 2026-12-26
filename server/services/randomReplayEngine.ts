@@ -4,7 +4,7 @@
 // ordering (SL before TP on same-candle collision), fees, and slippage, and emits a Survival Report.
 
 import { detectMarketRegime, MarketRegimeType } from '../../shared/regimeDetector';
-import { calculateAtrVolatilitySizedPosition } from '../../shared/portfolioRisk';
+import { simulateSpotOnlyStrategy } from '../../shared/spotQuantStrategy';
 import { createSeededRng, WfCandle } from './walkForwardService';
 
 export interface RandomReplayOptions {
@@ -18,6 +18,34 @@ export interface RandomReplayOptions {
   slippagePct?: number; // default 0.05
   initialCapitalUsdt?: number; // default 10000
   dataSource?: 'live' | 'fallback';
+  horizonPreset?: 'short' | 'swing';
+  antiBlowoffGuard?: boolean;
+  antiBlowoffMaxAtrAboveEma20?: number;
+}
+
+export const REPLAY_HORIZON_PRESETS = {
+  short: { id: 'short' as const, minDays: 14, maxDays: 30, labelAr: 'قصير 14–30 يوماً' },
+  swing: { id: 'swing' as const, minDays: 45, maxDays: 90, labelAr: 'سوينغ 45–90 يوماً' },
+};
+
+export function resolveReplayHorizon(options: {
+  horizonPreset?: string;
+  minDays?: number;
+  maxDays?: number;
+}): { preset: 'short' | 'swing' | 'custom'; minDays: number; maxDays: number } {
+  const preset = String(options.horizonPreset || '').toLowerCase();
+  if (preset === 'swing') {
+    return { preset: 'swing', minDays: 45, maxDays: 90 };
+  }
+  if (preset === 'short') {
+    return { preset: 'short', minDays: 14, maxDays: 30 };
+  }
+  if (options.minDays != null || options.maxDays != null) {
+    const minDays = Math.max(5, Math.min(60, Math.floor(options.minDays ?? 14)));
+    const maxDays = Math.max(minDays, Math.min(90, Math.floor(options.maxDays ?? 30)));
+    return { preset: 'custom', minDays, maxDays };
+  }
+  return { preset: 'short', minDays: 14, maxDays: 30 };
 }
 
 export interface ReplayPeriodResult {
@@ -59,6 +87,7 @@ export interface RandomReplaySurvivalReport {
   periodsCount: number;
   minDays: number;
   maxDays: number;
+  horizonPreset: 'short' | 'swing' | 'custom';
   feePctPerSide: number;
   slippagePct: number;
   winPeriodsCount: number;
@@ -99,38 +128,6 @@ function formatDate(raw: number | string | undefined): string {
   return isNaN(d.getTime()) ? String(raw) : d.toISOString().slice(0, 10);
 }
 
-function computeEma(closes: number[], period: number): number[] {
-  if (closes.length === 0) return [];
-  const k = 2 / (period + 1);
-  const out = [closes[0]];
-  for (let i = 1; i < closes.length; i++) {
-    out.push(closes[i] * k + out[i - 1] * (1 - k));
-  }
-  return out;
-}
-
-function computeRsi(closes: number[], period = 14): number[] {
-  const out = new Array(closes.length).fill(50);
-  if (closes.length <= period) return out;
-  let gain = 0;
-  let loss = 0;
-  for (let i = 1; i <= period; i++) {
-    const diff = closes[i] - closes[i - 1];
-    if (diff >= 0) gain += diff;
-    else loss += Math.abs(diff);
-  }
-  let avgG = gain / period;
-  let avgL = loss / period;
-  out[period] = avgL === 0 ? 100 : 100 - 100 / (1 + avgG / avgL);
-  for (let i = period + 1; i < closes.length; i++) {
-    const diff = closes[i] - closes[i - 1];
-    avgG = (avgG * (period - 1) + (diff > 0 ? diff : 0)) / period;
-    avgL = (avgL * (period - 1) + (diff < 0 ? Math.abs(diff) : 0)) / period;
-    out[i] = avgL === 0 ? 100 : 100 - 100 / (1 + avgG / avgL);
-  }
-  return out;
-}
-
 const REGIME_LABELS: Record<MarketRegimeType, string> = {
   TRENDING_BULL: 'اتجاه صاعد',
   TRENDING_BEAR: 'اتجاه هابط',
@@ -155,6 +152,8 @@ function simulateSingleReplayPeriod(
     feePctPerSide: number;
     slippagePct: number;
     initialCapitalUsdt: number;
+    antiBlowoffGuard?: boolean;
+    antiBlowoffMaxAtrAboveEma20?: number;
   }
 ): {
   regime: MarketRegimeType;
@@ -169,7 +168,7 @@ function simulateSingleReplayPeriod(
   grossLoss: number;
   blockedByRegime: boolean;
 } {
-  const warmupStart = Math.max(0, startBar - 60);
+  const warmupStart = Math.max(0, startBar - 90);
   const sliceWithWarmup = fullCandles.slice(warmupStart, endBar);
   const activeOffset = startBar - warmupStart;
   const regimeWindow = fullCandles.slice(Math.max(0, startBar - 90), endBar);
@@ -178,126 +177,34 @@ function simulateSingleReplayPeriod(
     timeframe: options.timeframe,
   });
 
-  const closes = sliceWithWarmup.map((c) => c.close);
-  const emaFast = computeEma(closes, 12);
-  const emaSlow = computeEma(closes, 30);
-  const rsi = computeRsi(closes, 14);
+  const sim = simulateSpotOnlyStrategy(sliceWithWarmup, {
+    symbol: options.symbol,
+    timeframe: options.timeframe,
+    feePctPerSide: options.feePctPerSide,
+    slippagePct: options.slippagePct,
+    initialCapitalUsdt: options.initialCapitalUsdt,
+    activeStartIndex: activeOffset,
+    antiBlowoffGuard: options.antiBlowoffGuard,
+    antiBlowoffMaxAtrAboveEma20: options.antiBlowoffMaxAtrAboveEma20,
+  });
 
-  const feeFrac = options.feePctPerSide / 100;
-  const slipFrac = options.slippagePct / 100;
-
-  let equity = options.initialCapitalUsdt;
-  let peak = equity;
-  let maxDdPct = 0;
-  let grossWin = 0;
-  let grossLoss = 0;
-  let wins = 0;
-  let losses = 0;
-  let blockedByRegime = false;
-
-  // Spot-Only 1x simulation with strict worst-case SL-before-TP check
-  let inPos = false;
-  let entryPrice = 0;
-  let units = 0;
-  let stopPrice = 0;
-  let tpPrice = 0;
-
-  for (let i = Math.max(30, activeOffset); i < sliceWithWarmup.length; i++) {
-    const bar = sliceWithWarmup[i];
-
-    if (inPos) {
-      // Worst-case collision rule: Stop-Loss is checked STRICTLY BEFORE Take-Profit
-      let exitPrice = 0;
-      if (bar.low <= stopPrice) {
-        exitPrice = Math.min(bar.open, stopPrice) * (1 - slipFrac);
-      } else if (bar.high >= tpPrice) {
-        exitPrice = tpPrice * (1 - slipFrac);
-      } else if (i === sliceWithWarmup.length - 1 || (emaFast[i] < emaSlow[i] && rsi[i] < 45)) {
-        exitPrice = bar.close * (1 - slipFrac);
-      }
-
-      if (exitPrice > 0) {
-        const entryCost = entryPrice * units * (1 + feeFrac);
-        const exitValue = exitPrice * units * (1 - feeFrac);
-        const pnl = exitValue - entryCost;
-        equity += pnl;
-        if (pnl > 0) {
-          wins++;
-          grossWin += pnl;
-        } else {
-          losses++;
-          grossLoss += Math.abs(pnl);
-        }
-        inPos = false;
-        if (equity > peak) peak = equity;
-        const dd = peak > 0 ? ((peak - equity) / peak) * 100 : 0;
-        if (dd > maxDdPct) maxDdPct = dd;
-      }
-      continue;
-    }
-
-    // Evaluate entry strictly from closed previous bar data + regime gate
-    const prevRegime = detectMarketRegime(sliceWithWarmup.slice(Math.max(0, i - 60), i + 1), {
-      symbol: options.symbol,
-      timeframe: options.timeframe,
-    });
-
-    const bullishSignal =
-      emaFast[i - 1] <= emaSlow[i - 1] &&
-      emaFast[i] > emaSlow[i] &&
-      rsi[i] >= 42 &&
-      rsi[i] <= 68;
-
-    if (bullishSignal) {
-      if (prevRegime.regime === 'RANGING_CHOP') {
-        blockedByRegime = true;
-        continue;
-      }
-      const riskMult = prevRegime.regime === 'HIGH_VOL_CRASH' ? 0.5 : 1.0;
-      const fillEntry = bar.close * (1 + slipFrac);
-      const atrPct = Math.max(0.8, prevRegime.atrPct || 2.5);
-      const stopDistPct = Math.max(2.0, Math.min(7.0, atrPct * 1.6));
-      const candidateStop = fillEntry * (1 - stopDistPct / 100);
-      const candidateTp = fillEntry * (1 + (stopDistPct * 2.1) / 100);
-
-      const sized = calculateAtrVolatilitySizedPosition({
-        equity,
-        baseRiskPct: 1.0,
-        entryPrice: fillEntry,
-        stopLossPrice: candidateStop,
-        atrPct,
-        targetAtrPct: 2.5,
-        maxLeverage: 1, // Strictly Spot-Only 1x
-        regimeRiskMultiplier: riskMult,
-      });
-
-      if (sized.units > 0 && sized.notionalUsdt >= 10) {
-        inPos = true;
-        entryPrice = fillEntry;
-        units = sized.units;
-        stopPrice = candidateStop;
-        tpPrice = candidateTp;
-      }
-    }
-  }
-
-  const returnPct =
-    options.initialCapitalUsdt > 0
-      ? ((equity - options.initialCapitalUsdt) / options.initialCapitalUsdt) * 100
-      : 0;
-  const pf = grossLoss > 0 ? grossWin / grossLoss : grossWin > 0 ? 3.0 : 0;
+  const blockedByRegime =
+    sim.tradesCount === 0 &&
+    (regimeInfo.regime === 'RANGING_CHOP' ||
+      regimeInfo.regime === 'TRENDING_BEAR' ||
+      regimeInfo.regime === 'HIGH_VOL_CRASH');
 
   return {
     regime: regimeInfo.regime,
     regimeLabelAr: REGIME_LABELS[regimeInfo.regime],
-    tradesCount: wins + losses,
-    winningTrades: wins,
-    losingTrades: losses,
-    returnPct: round(returnPct, 2),
-    profitFactor: round(pf, 2),
-    maxDrawdownPct: round(maxDdPct, 2),
-    grossWin,
-    grossLoss,
+    tradesCount: sim.tradesCount,
+    winningTrades: sim.winningTrades,
+    losingTrades: sim.losingTrades,
+    returnPct: sim.totalReturnPct,
+    profitFactor: sim.profitFactor,
+    maxDrawdownPct: sim.maxDrawdownPct,
+    grossWin: sim.grossWin,
+    grossLoss: sim.grossLoss,
     blockedByRegime,
   };
 }
@@ -309,8 +216,9 @@ export function runRandomHistoricalReplay(
   const symbol = (options.symbol || 'BTC').toUpperCase();
   const timeframe = options.timeframe || '4h';
   const periodsCount = Math.max(5, Math.min(40, Math.floor(options.periodsCount ?? 20)));
-  const minDays = Math.max(5, Math.min(60, Math.floor(options.minDays ?? 14)));
-  const maxDays = Math.max(minDays, Math.min(90, Math.floor(options.maxDays ?? 30)));
+  const horizon = resolveReplayHorizon(options);
+  const minDays = horizon.minDays;
+  const maxDays = horizon.maxDays;
   const seed = Number.isFinite(Number(options.seed)) ? Math.floor(Number(options.seed)) : 2026;
   const feePctPerSide = Math.max(0.02, Math.min(0.5, options.feePctPerSide ?? 0.1));
   const slippagePct = Math.max(0, Math.min(0.5, options.slippagePct ?? 0.05));
@@ -396,6 +304,8 @@ export function runRandomHistoricalReplay(
         feePctPerSide,
         slippagePct,
         initialCapitalUsdt,
+        antiBlowoffGuard: options.antiBlowoffGuard,
+        antiBlowoffMaxAtrAboveEma20: options.antiBlowoffMaxAtrAboveEma20,
       });
 
       const periodResult: ReplayPeriodResult = {
@@ -469,6 +379,7 @@ export function runRandomHistoricalReplay(
   const verdictReasonsAr: string[] = [];
   const passWinRate = winPeriodsPct >= 50;
   const passDd = worstDrawdownPct <= 15;
+  const passAvg = avgReturnPct >= 0;
   const passPf = overallProfitFactor >= 1.0 || (totalTrades === 0 && avgReturnPct >= 0);
 
   if (!passWinRate) {
@@ -476,6 +387,9 @@ export function runRandomHistoricalReplay(
   }
   if (!passDd) {
     verdictReasonsAr.push(`أسوأ تراجع (${worstDrawdownPct}%) تجاوز حد النجاة (15%).`);
+  }
+  if (!passAvg) {
+    verdictReasonsAr.push(`متوسط عائد الفترات (${avgReturnPct}%) سالب بعد الرسوم والانزلاق.`);
   }
   if (!passPf) {
     verdictReasonsAr.push(`معامل الربح الإجمالي (${overallProfitFactor}) أقل من 1.00.`);
@@ -485,7 +399,7 @@ export function runRandomHistoricalReplay(
   }
 
   const verdict: 'PASS' | 'FAIL' =
-    periods.length >= 5 && passWinRate && passDd && passPf ? 'PASS' : 'FAIL';
+    periods.length >= 5 && passWinRate && passDd && passPf && passAvg ? 'PASS' : 'FAIL';
 
   if (verdict === 'PASS') {
     verdictReasonsAr.push(
@@ -501,6 +415,7 @@ export function runRandomHistoricalReplay(
     periodsCount: periods.length,
     minDays,
     maxDays,
+    horizonPreset: horizon.preset,
     feePctPerSide,
     slippagePct,
     winPeriodsCount,

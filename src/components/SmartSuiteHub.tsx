@@ -71,6 +71,7 @@ interface SmartSuiteHubProps {
   }) => void;
   onBackupRestored: (favorites: string[]) => void;
   onSuiteFeedback?: (msg: string) => void;
+  requestedTab?: SuiteTabId;
 }
 
 const SUITE_TABS: Array<{ id: SuiteTabId; label: string; icon: React.ComponentType<{ className?: string }> }> = [
@@ -96,10 +97,11 @@ export const SmartSuiteHub: React.FC<SmartSuiteHubProps> = ({
   onWhaleSpikeAlert,
   onBackupRestored,
   onSuiteFeedback,
+  requestedTab,
 }) => {
   const trader = useMemo(() => AutoTraderEngine.getInstance(), []);
   const [traderState, setTraderState] = useState<AutoTraderState>(() => trader.getState());
-  const [activeTab, setActiveTab] = useState<SuiteTabId>('gate_orders');
+  const [activeTab, setActiveTab] = useState<SuiteTabId>(requestedTab || 'gate_orders');
   const [quickExecFeedback, setQuickExecFeedback] = useState<string | null>(null);
 
   useEffect(() => {
@@ -107,6 +109,10 @@ export const SmartSuiteHub: React.FC<SmartSuiteHubProps> = ({
       setTraderState(trader.getState());
     });
   }, [trader]);
+
+  useEffect(() => {
+    if (requestedTab) setActiveTab(requestedTab);
+  }, [requestedTab]);
 
   const handleUpdateSettings = useCallback(
     (partial: Partial<BrainAutopilotSettings>) => {
@@ -191,7 +197,8 @@ export const SmartSuiteHub: React.FC<SmartSuiteHubProps> = ({
 
   return (
     <section
-      className="rounded-2xl bg-slate-900/95 border border-slate-800 shadow-xl overflow-hidden"
+      id="smart-suite-hub"
+      className="scroll-mt-56 rounded-2xl bg-slate-900/95 border border-slate-800 shadow-xl overflow-hidden"
       dir="rtl"
       aria-label="حزمة التداول الذكي والسيولة المؤسسية"
     >

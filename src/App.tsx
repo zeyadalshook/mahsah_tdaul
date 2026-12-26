@@ -194,6 +194,7 @@ export default function App() {
   const [currency, setCurrency] = useState<Currency>('USDT');
   const [timeframe, setTimeframe] = useState<'4h' | '1d' | '1w'>('1d');
   const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const [suiteFocusTab, setSuiteFocusTab] = useState<'gate_orders' | 'analytics' | 'quant_lab'>('gate_orders');
   const [viewMode, setViewMode] = useState<'pro' | 'simple'>('pro');
 
   // Core Data States
@@ -282,6 +283,16 @@ export default function App() {
     };
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/portfolio/qualified-basket')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((basket) => {
+        if (!basket) return;
+        AutoTraderEngine.getInstance().setQualifiedBasket(Boolean(basket.enabled), Array.isArray(basket.symbols) ? basket.symbols : []);
+      })
+      .catch(() => {});
   }, []);
 
   // Global AutoTrader Event Subscription: instant Web Audio + Visual Toast + Server Signal Dispatch
@@ -786,6 +797,14 @@ export default function App() {
   };
 
   const handleTabChange = (tab: string) => {
+    if (tab === 'performance-analytics' || tab === 'quant-lab') {
+      setActiveTab(tab);
+      setSuiteFocusTab(tab === 'performance-analytics' ? 'analytics' : 'quant_lab');
+      window.setTimeout(() => {
+        document.getElementById('smart-suite-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+      return;
+    }
     setActiveTab(tab);
     if (tab === 'fear-greed') {
       const el = document.getElementById('fear-greed-section');
@@ -1009,6 +1028,7 @@ export default function App() {
               confluenceResult={masterConfluenceResult}
               selectedExchange={selectedExchange}
               marketRegime={marketRegime}
+              requestedTab={suiteFocusTab}
               onSelectSymbol={handleSelectSymbol}
               onScannerScoresUpdated={setScannerCoinScores}
               onWhaleSpikeAlert={handleWhaleSpikeAlert}

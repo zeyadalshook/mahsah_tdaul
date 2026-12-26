@@ -24,8 +24,9 @@ import {
   parseFreqtradeBacktestJson,
 } from './server/services/freqtradeBridge';
 import { detectMarketRegime, RegimeCandle } from './shared/regimeDetector';
-import { runWalkForwardAnalysis } from './server/services/walkForwardService';
+import { runWalkForwardAnalysis, type WfCandle } from './server/services/walkForwardService';
 import { runRandomHistoricalReplay } from './server/services/randomReplayEngine';
+import { runMultiCoinTruthAudit } from './server/services/multiCoinAuditService';
 import {
   fetchOpenBbMacroBrief,
   computeQuantStatsMetrics,
@@ -4576,7 +4577,7 @@ async function loadQuantCandles(
 ): Promise<{ candles: RegimeCandle[]; dataSource: 'live' | 'fallback' }> {
   const cleanSym = String(rawSymbol || 'BTC').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/USDT$/, '') || 'BTC';
   const safeTf = ['15m', '1h', '4h', '1d', '1w'].includes(timeframe) ? timeframe : '4h';
-  const safeLimit = Math.max(40, Math.min(600, Math.floor(limit)));
+  const safeLimit = Math.max(40, Math.min(1500, Math.floor(limit)));
 
   // 1) Try live Binance public klines
   try {
@@ -4652,6 +4653,42 @@ async function loadQuantCandles(
   };
 }
 
+function loadLocalDailyHistory(rawSymbol: string): RegimeCandle[] | null {
+  const cleanSym = String(rawSymbol || 'BTC').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/USDT$/, '') || 'BTC';
+  try {
+    const dataDir = path.resolve(process.cwd(), 'data');
+    const candidatePath = path.resolve(dataDir, `${cleanSym}USDT.json`);
+    if (!(candidatePath.startsWith(dataDir + path.sep) && fs.existsSync(candidatePath))) return null;
+    const raw = JSON.parse(fs.readFileSync(candidatePath, 'utf-8'));
+    const list = Array.isArray(raw) ? raw : Array.isArray(raw?.candles) ? raw.candles : [];
+    if (list.length < 400) return null;
+    return list.map((c: any) => ({
+      time: c.time ?? c.timestamp ?? 0,
+      open: Number(c.open) || 0,
+      high: Number(c.high) || 0,
+      low: Number(c.low) || 0,
+      close: Number(c.close) || 0,
+      volume: Number(c.volume) || 0,
+    }));
+  } catch {
+    return null;
+  }
+}
+
+async function loadHistoricalReplayCandles(
+  rawSymbol: string,
+  requestedTimeframe: string
+): Promise<{ candles: RegimeCandle[]; dataSource: 'live' | 'fallback'; timeframe: string }> {
+  // Random historical replay needs multi-year windows. Local daily archives are the
+  // honest history source; live 4h (≈100–250 days) over-samples one recent regime.
+  const localDaily = loadLocalDailyHistory(rawSymbol);
+  if (localDaily && localDaily.length >= 400) {
+    return { candles: localDaily, dataSource: 'fallback', timeframe: '1d' };
+  }
+  const loaded = await loadQuantCandles(rawSymbol, requestedTimeframe, 1000);
+  return { ...loaded, timeframe: requestedTimeframe };
+}
+
 // 1) Market Regime Detector Endpoint
 app.get('/api/regime/:symbol', async (req: Request, res: Response) => {
   try {
@@ -4707,13 +4744,15 @@ app.post('/api/backtest/walk-forward', async (req: Request, res: Response) => {
 
     let candles: RegimeCandle[];
     let dataSource: 'live' | 'fallback' = 'live';
+    let effectiveTimeframe = timeframe;
     if (Array.isArray(body.candles) && body.candles.length >= 60) {
-      candles = body.candles.slice(-600);
+      candles = body.candles.slice(-4000);
       dataSource = body.dataSource === 'fallback' ? 'fallback' : 'live';
     } else {
-      const loaded = await loadQuantCandles(symbol, timeframe, 450);
+      const loaded = await loadHistoricalReplayCandles(symbol, timeframe);
       candles = loaded.candles;
       dataSource = loaded.dataSource;
+      effectiveTimeframe = loaded.timeframe;
     }
 
     const report = runWalkForwardAnalysis(
@@ -4727,7 +4766,7 @@ app.post('/api/backtest/walk-forward', async (req: Request, res: Response) => {
       })),
       {
         symbol,
-        timeframe,
+        timeframe: effectiveTimeframe,
         windowsCount,
         feePctPerSide,
         monteCarloIterations,
@@ -4790,10 +4829,14 @@ app.post('/api/backtest/random-replay', async (req: Request, res: Response) => {
       ? String(req.body.timeframe)
       : '4h';
     const periodsCount = Number(req.body?.periodsCount ?? 20);
-    const minDays = Number(req.body?.minDays ?? 14);
-    const maxDays = Number(req.body?.maxDays ?? 30);
+    const horizonPreset = String(req.body?.horizonPreset || '').toLowerCase() === 'swing' ? 'swing' : 'short';
+    const minDays = Number(req.body?.minDays ?? (horizonPreset === 'swing' ? 45 : 14));
+    const maxDays = Number(req.body?.maxDays ?? (horizonPreset === 'swing' ? 90 : 30));
     const seed = Number(req.body?.seed ?? 2026);
-    const { candles, dataSource } = await loadQuantCandles(symbol, timeframe, 1000);
+    const loadedReplay = await loadHistoricalReplayCandles(symbol, timeframe);
+    const candles = loadedReplay.candles;
+    const dataSource = loadedReplay.dataSource;
+    const replayTimeframe = loadedReplay.timeframe;
     const wfCandles = candles.map((c, i) => ({
       time: c.time ?? i,
       open: c.open,
@@ -4804,10 +4847,11 @@ app.post('/api/backtest/random-replay', async (req: Request, res: Response) => {
     }));
     const report = runRandomHistoricalReplay(wfCandles, {
       symbol,
-      timeframe,
+      timeframe: replayTimeframe,
       periodsCount,
       minDays,
       maxDays,
+      horizonPreset: req.body?.minDays != null || req.body?.maxDays != null ? undefined : horizonPreset,
       seed,
       dataSource,
     });
@@ -4832,6 +4876,122 @@ app.post('/api/backtest/random-replay', async (req: Request, res: Response) => {
     return res.json(report);
   } catch (err: any) {
     return res.status(500).json({ error: err?.message || 'تعذر تشغيل الإعادة التاريخية العشوائية.' });
+  }
+});
+
+function listLocalArchiveSymbols(): string[] {
+  try {
+    const dataDir = path.resolve(process.cwd(), 'data');
+    return fs
+      .readdirSync(dataDir)
+      .filter((name) => /^[A-Z0-9]+USDT\.json$/i.test(name))
+      .map((name) => name.replace(/USDT\.json$/i, '').toUpperCase())
+      .filter((sym) => {
+        const candles = loadLocalDailyHistory(sym);
+        return Boolean(candles && candles.length >= 400);
+      })
+      .sort();
+  } catch {
+    return ['BTC', 'ETH', 'SOL'];
+  }
+}
+
+// 1b) Multi-coin truth-test scanner for every local Spot archive + diversified portfolio
+app.post('/api/backtest/multi-coin-audit', async (req: Request, res: Response) => {
+  try {
+    const seed = Number(req.body?.seed ?? 2026);
+    const persistGraduation = Boolean(req.body?.persistGraduation);
+    const symbols = listLocalArchiveSymbols();
+    const candlesBySymbol: Record<string, { candles: WfCandle[]; dataSource: 'live' | 'fallback'; timeframe: string }> = {};
+    for (const symbol of symbols) {
+      const loaded = await loadHistoricalReplayCandles(symbol, '1d');
+      candlesBySymbol[symbol] = {
+        candles: loaded.candles.map((c, i) => ({
+          time: c.time ?? i,
+          open: c.open,
+          high: c.high,
+          low: c.low,
+          close: c.close,
+          volume: c.volume,
+        })),
+        dataSource: loaded.dataSource,
+        timeframe: loaded.timeframe,
+      };
+    }
+    const report = runMultiCoinTruthAudit(candlesBySymbol, {
+      seed,
+      feePctPerSide: 0.1,
+      slippagePct: 0.05,
+    });
+    if (persistGraduation) {
+      sqliteDb.saveStrategyGraduation(report.portfolio.graduation);
+    }
+    return res.json({ ...report, graduationPersisted: persistGraduation });
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'تعذر تشغيل ماسح اختبار الحقيقة متعدد العملات.' });
+  }
+});
+
+const QUALIFIED_BASKET_KEY = 'qualified_spot_basket';
+
+async function buildArchiveAudit(seed = 2026) {
+  const symbols = listLocalArchiveSymbols();
+  const candlesBySymbol: Record<string, { candles: WfCandle[]; dataSource: 'live' | 'fallback'; timeframe: string }> = {};
+  for (const symbol of symbols) {
+    const loaded = await loadHistoricalReplayCandles(symbol, '1d');
+    candlesBySymbol[symbol] = {
+      candles: loaded.candles.map((c, i) => ({
+        time: c.time ?? i,
+        open: c.open,
+        high: c.high,
+        low: c.low,
+        close: c.close,
+        volume: c.volume,
+      })),
+      dataSource: loaded.dataSource,
+      timeframe: loaded.timeframe,
+    };
+  }
+  return runMultiCoinTruthAudit(candlesBySymbol, {
+    seed,
+    feePctPerSide: 0.1,
+    slippagePct: 0.05,
+  });
+}
+
+app.get('/api/portfolio/qualified-basket', (_req: Request, res: Response) => {
+  try {
+    const saved = sqliteDb.getSetting(QUALIFIED_BASKET_KEY, {
+      enabled: false,
+      symbols: [] as string[],
+      filteredOutSymbols: [] as string[],
+      updatedAt: null as string | null,
+      dryRun: true,
+      spotOnly: true,
+    });
+    return res.json(saved);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'تعذر قراءة السلة المؤهلة.' });
+  }
+});
+
+app.post('/api/portfolio/qualified-basket', async (req: Request, res: Response) => {
+  try {
+    const seed = Number(req.body?.seed ?? 2026);
+    const report = await buildArchiveAudit(seed);
+    const payload = {
+      enabled: true,
+      symbols: report.qualifiedSymbols,
+      filteredOutSymbols: report.filteredOutSymbols,
+      updatedAt: new Date().toISOString(),
+      dryRun: true,
+      spotOnly: true,
+      source: 'portfolio_truth_scan',
+    };
+    sqliteDb.setSetting(QUALIFIED_BASKET_KEY, payload);
+    return res.json(payload);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'تعذر حفظ السلة المؤهلة.' });
   }
 });
 
