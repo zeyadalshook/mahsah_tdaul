@@ -79,6 +79,16 @@ export class TestnetAdapter implements ExchangeAdapter {
   }
 
   public async reconcilePositions(): Promise<{ localMatchExchange: boolean; driftPct: number }> {
-    throw new Error('Testnet reconciliation unavailable');
+    const res = await fetch('/api/execution/testnet/reconcile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    if (!res.ok) throw new Error('Testnet reconciliation unavailable');
+    const report = await res.json();
+    return {
+      localMatchExchange: !!report?.ok,
+      driftPct: Number(report?.maxDriftPct ?? 0),
+    };
   }
 }

@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowDownToLine, ShieldCheck } from 'lucide-react';
 import { ScenarioTable } from './ScenarioTable';
 import { HeadToHead, Concentration } from './HeadToHead';
 import { saveCsv } from './trialExport';
 import { comparisonRows, fillRows } from './v7Csv';
 import { Activity, Table, names, button, card, inactive, toggle, fmt, signed, pct, color } from './ReportParts';
-import reports from './v7Results.json';
+import type v7Data from './v7Results.json';
+import v7DataUrl from './v7Results.json?url';
 
-type Report = typeof reports[number];
+type Reports = typeof v7Data;
+type Report = Reports[number];
 type Row = Report['results'][number];
 
 const scenarios: Record<string, string> = {
@@ -101,10 +103,25 @@ function RuleDetails({ rows }: { rows: Row[] }) {
   );
 }
 
-export function V7Panel() {
+export function V7Panel({ initialReports }: { initialReports?: Reports } = {}) {
+  const [reports, setReports] = useState<Reports | null>(initialReports ?? null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [scenario, choose] = useState('core');
   const [target, compare] = useState('v6');
   const [tab, show] = useState(0);
+
+  useEffect(() => {
+    if (reports) return;
+    let cancelled = false;
+    fetch(v7DataUrl)
+      .then(res => { if (!res.ok) throw Error(`HTTP ${res.status}`); return res.json(); })
+      .then((json: Reports) => { if (!cancelled) setReports(json); })
+      .catch(() => { if (!cancelled) setLoadError('تعذّر تحميل بيانات تقرير الإصدار السابع.'); });
+    return () => { cancelled = true; };
+  }, [reports]);
+
+  if (loadError) return <p className="text-rose-300 text-sm">{loadError}</p>;
+  if (!reports) return <p className="text-slate-400 text-sm">جارٍ تحميل نتائج الإصدار السابع…</p>;
   const r = reports.find(x => x.scenario === scenario)!;
   const row = (id: string) => r.results.find(x => x.id === id)!;
   const v7 = row('v7');

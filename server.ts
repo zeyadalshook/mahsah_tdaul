@@ -1,5 +1,14 @@
 import { PaperEngine } from './server/paper/engine';
 import { paperRouter } from './server/paper/routes';
+import Database from 'better-sqlite3';
+import { TestnetService, testnetRouter } from './server/execution/testnetService';
+import {
+  createApiAuthMiddleware,
+  createRateLimiter,
+  resolveDefaultHost,
+  restrictedCors,
+  securityHeaders,
+} from './server/middleware/security';
 import express, { Request, Response } from 'express';
 import http from 'http';
 import dotenv from 'dotenv';
@@ -76,10 +85,25 @@ const PORT = cliPort
   : isProduction
   ? (process.env.PORT ? parseInt(process.env.PORT, 10) : 3000)
   : 3000;
-const HOST = cliHost || '0.0.0.0';
+const HOST = resolveDefaultHost(cliHost, process.env);
 
+app.disable('x-powered-by');
+app.use(securityHeaders(process.env));
+app.use(restrictedCors(process.env));
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ limit: '15mb', extended: true }));
+
+// Tiered per-IP rate limiting (stricter on AI, dispatch, and CCXT proxy routes).
+const apiGlobalLimiter = createRateLimiter({ name: 'api', windowMs: 60_000, max: Number(process.env.RATE_LIMIT_API_MAX) || 180 });
+const aiStrictLimiter = createRateLimiter({ name: 'ai', windowMs: 60_000, max: Number(process.env.RATE_LIMIT_AI_MAX) || 20 });
+const dispatchStrictLimiter = createRateLimiter({ name: 'dispatch', windowMs: 60_000, max: Number(process.env.RATE_LIMIT_DISPATCH_MAX) || 10 });
+const ccxtStrictLimiter = createRateLimiter({ name: 'ccxt', windowMs: 60_000, max: Number(process.env.RATE_LIMIT_CCXT_MAX) || 30 });
+
+app.use('/api', apiGlobalLimiter);
+app.use('/api/ai', aiStrictLimiter);
+app.use('/api/signals/dispatch', dispatchStrictLimiter);
+app.use('/api/ccxt', ccxtStrictLimiter);
+app.use(createApiAuthMiddleware({ env: process.env }));
 
 // Initialize Gemini SDK on server only
 const geminiApiKey = process.env.GEMINI_API_KEY || '';
@@ -1630,6 +1654,11 @@ app.get('/api/trades/large/:symbol', async (req: Request, res: Response) => {
 // Dedicated paper account tables. No shared mutable browser simulation state.
 const paper = new PaperEngine(sqliteDb.dbPath);
 const paperApi = paperRouter(paper, process.env);
+// Isolated Binance Spot Testnet-only router (503 unless TESTNET_ENABLED=true + operator token + testnet keys).
+const testnetDb = new Database(sqliteDb.dbPath);
+testnetDb.pragma('journal_mode = WAL');
+const testnetService = new TestnetService(testnetDb, process.env);
+app.use('/api/execution/testnet', testnetRouter(testnetService, process.env));
 app.use('/api/execution', paperApi.router);
 
 // 6.5) Correlation Matrix Endpoint (Current Coin vs Top 5 Cryptos)

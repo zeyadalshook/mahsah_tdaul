@@ -64,7 +64,8 @@ test('SQLite restart, two workers and repeated polls preserve one entry per symb
   let now = start;
   const make = () => new PaperEngine(file, async at => prices(at), () => now);
   const first = make(), other = make();
-  t.after(() => { first.close(); other.close(); rmSync(dir, {recursive:true, force:true}); });
+  let restarted: PaperEngine | undefined;
+  t.after(() => { restarted?.close(); first.close(); other.close(); rmSync(dir, {recursive:true, force:true}); });
   await first.poll();
   assert.equal(first.snapshot().lastPoll, null);
   first.control('resume');
@@ -76,8 +77,7 @@ test('SQLite restart, two workers and repeated polls preserve one entry per symb
   assert.ok(Math.abs(initial.referenceEquity! - initial.equity) < 1e-8);
   first.close();
   other.close();
-  const restarted = make();
-  t.after(() => restarted.close());
+  restarted = make();
   now += 120000;
   await restarted.poll();
   const restored = restarted.snapshot();

@@ -12,10 +12,18 @@ export function exportRouted(version: 'v7' | 'v8' | 'v9', files: Record<string, 
     stdin: {
       contents: `import { createRoot } from 'react-dom/client';
         import { ${panel} } from './src/components/live/${panel}';
-        createRoot(document.getElementById('comparison')).render(<${panel} />);`,
+        import data from './src/components/live/${version}Results.json';
+        createRoot(document.getElementById('comparison')).render(<${panel} initialReports={data} />);`,
       loader: 'tsx',
       resolveDir: process.cwd(),
     },
+    plugins: [{
+      name: 'stub-vite-url',
+      setup(build) {
+        build.onResolve({ filter: /\?url$/ }, args => ({ path: args.path, namespace: 'stub-url' }));
+        build.onLoad({ filter: /.*/, namespace: 'stub-url' }, () => ({ contents: 'export default "";', loader: 'js' }));
+      },
+    }],
     jsx: 'automatic',
     bundle: true,
     minify: true,

@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowDownToLine, ShieldCheck } from 'lucide-react';
 import { HeadToHead, Concentration } from './HeadToHead';
 import { ScenarioTable } from './ScenarioTable';
 import { Activity, Table, names, button, card, inactive, toggle, signed, fmt, pct } from './ReportParts';
 import { saveCsv } from './trialExport';
 import { comparisonRows, fillRows } from './v9Csv';
-import reports from './v9Results.json';
+import type v9Data from './v9Results.json';
+import v9DataUrl from './v9Results.json?url';
 
-type Report = typeof reports[number];
+type Reports = typeof v9Data;
+type Report = Reports[number];
 type Row = Report['results'][number];
 const labels: Record<string, string> = {
   ...names, noExpansion: 'دون توسيع الحجم', noRanking: 'دون ترتيب', noTrendFilter: 'دون شرط الاستمرار',
@@ -43,7 +45,7 @@ function Diagnostics({ row }: { row: Row }) {
   </div>;
 }
 
-function Execution({ target }: { target: string }) {
+function Execution({ reports, target }: { reports: Reports; target: string }) {
   const cases = reports.filter(r => ['core','cost','impact','thin'].includes(r.scenario));
   const headers = ['الاختبار', 'عائد V9', 'عائد ' + labels[target], 'تراجع V9', 'رسوم V9', 'انزلاق V9', 'صافي V9'];
   return <div className="space-y-3 text-xs leading-6">
@@ -71,10 +73,25 @@ function byId(r: Report, id: string) {
   return r.results.find(x => x.id === id)!;
 }
 
-export function V9Panel() {
+export function V9Panel({ initialReports }: { initialReports?: Reports } = {}) {
+  const [reports, setReports] = useState<Reports | null>(initialReports ?? null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [scenario, choose] = useState('core');
   const [target, compare] = useState('v8');
   const [tab, show] = useState(0);
+
+  useEffect(() => {
+    if (reports) return;
+    let cancelled = false;
+    fetch(v9DataUrl)
+      .then(res => { if (!res.ok) throw Error(`HTTP ${res.status}`); return res.json(); })
+      .then((json: Reports) => { if (!cancelled) setReports(json); })
+      .catch(() => { if (!cancelled) setLoadError('تعذّر تحميل بيانات تقرير الإصدار التاسع.'); });
+    return () => { cancelled = true; };
+  }, [reports]);
+
+  if (loadError) return <p className="text-rose-300 text-sm">{loadError}</p>;
+  if (!reports) return <p className="text-slate-400 text-sm">جارٍ تحميل نتائج الإصدار التاسع…</p>;
   const r = reports.find(x => x.scenario === scenario)!;
   const row = (id: string) => byId(r, id);
   const v9 = row('v9');
@@ -117,7 +134,7 @@ export function V9Panel() {
           <Table rows={controls.map(row)} base={v9} highlight="v8" focus="v9" labelsById={labels} />
           <p className="text-xs leading-6 text-slate-400 mt-3">بعد ارتفاع مرصود 15% يحمي V9 ربع الربح السعري في الاتجاه القوي ونصفه عند الضعف، ولا يُخفض حدًا مفعّلًا. قد يؤدي التغير المفاجئ إلى سعر بيع أدنى من الحد.</p>
         </>}
-        {tab === 2 && <Execution target={target} />}
+        {tab === 2 && <Execution reports={reports} target={target} />}
         {tab === 3 && <Activity r={r} key={scenario} engine={v9} />}
         {tab === 4 && <Concentration r={r} key={scenario} />}
         {tab === 5 && <ScenarioTable reports={reports} currentId="v9" target={target} scenarios={scenarios} labels={labels}

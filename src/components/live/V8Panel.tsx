@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowDownToLine, ShieldCheck } from 'lucide-react';
 import { HeadToHead, Concentration } from './HeadToHead';
 import { ScenarioTable } from './ScenarioTable';
 import { Activity, Table, names, button, card, inactive, toggle, signed, pct } from './ReportParts';
 import { saveCsv } from './trialExport';
 import { comparisonRows, fillRows } from './v8Csv';
-import reports from './v8Results.json';
+import type v8Data from './v8Results.json';
+import v8DataUrl from './v8Results.json?url';
 
-type Row = typeof reports[number]['results'][number];
+type Reports = typeof v8Data;
+type Row = Reports[number]['results'][number];
 const labels = { ...names, trend: 'V6 مع الاتجاه' };
 const scenarios: Record<string, string> = {
   core: 'الأساسية', cost: 'تكلفة مضاعفة', alternate: 'الثانية', third: 'الثالثة',
@@ -40,10 +42,25 @@ function Diagnostics({ row }: { row: Row }) {
   </div>;
 }
 
-export function V8Panel() {
+export function V8Panel({ initialReports }: { initialReports?: Reports } = {}) {
+  const [reports, setReports] = useState<Reports | null>(initialReports ?? null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [scenario, choose] = useState('core');
   const [target, compare] = useState('v7');
   const [tab, show] = useState(0);
+
+  useEffect(() => {
+    if (reports) return;
+    let cancelled = false;
+    fetch(v8DataUrl)
+      .then(res => { if (!res.ok) throw Error(`HTTP ${res.status}`); return res.json(); })
+      .then((json: Reports) => { if (!cancelled) setReports(json); })
+      .catch(() => { if (!cancelled) setLoadError('تعذّر تحميل بيانات تقرير الإصدار الثامن.'); });
+    return () => { cancelled = true; };
+  }, [reports]);
+
+  if (loadError) return <p className="text-rose-300 text-sm">{loadError}</p>;
+  if (!reports) return <p className="text-slate-400 text-sm">جارٍ تحميل نتائج الإصدار الثامن…</p>;
   const r = reports.find(x => x.scenario === scenario)!;
   const row = (id: string) => r.results.find(x => x.id === id)!;
   const v8 = row('v8');

@@ -8,7 +8,7 @@
     "build": "vite build",
     "start": "tsx server.ts",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; for (const p of ['dist', 'server.js']) rmSync(p, { recursive: true, force: true });\"",
     "lint": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "research": "tsx scripts/spotReplay.ts",

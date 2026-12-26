@@ -317,19 +317,11 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
         )}
 
         </>}
-        {/* Navigation Tabs */}
-        <div className="flex border-b border-slate-800 bg-slate-950/50 px-4 overflow-x-auto gap-1 text-xs font-medium">
+        {/* Navigation Tabs (V3–V8 grouped cleanly inside Research Archive dropdown; all /v3..v9 routes stay active) */}
+        <div className="flex items-center border-b border-slate-800 bg-slate-950/50 px-4 overflow-x-auto gap-1 text-xs font-medium">
           {[
             { id: 'paper', label: 'محفظة الخادم', icon: Power },
-            { id: 'v9', label: 'تقييم الإصدار التاسع', icon: TrendingUp },
-            { id: 'v8', label: 'تقييم الإصدار الثامن', icon: TrendingUp },
-            { id: 'v7', label: 'تقييم الإصدار السابع', icon: TrendingUp },
-            { id: 'v6', label: 'تقييم الإصدار السادس', icon: TrendingUp },
-            { id: 'v5', label: 'تقييم الإصدار الخامس', icon: TrendingUp },
-            { id: 'v4', label: 'تقييم الإصدار الرابع', icon: Activity },
-            { id: 'v3', label: 'تقييم الإصدار الثالث', icon: TrendingUp },
-            { id: 'walk', label: 'اختبار المحركات الثلاثة', icon: Activity },
-            { id: 'compare', label: 'مقارنة الإصدار الأول', icon: TrendingUp },
+            { id: 'v9', label: 'تقييم الإصدار التاسع (V9)', icon: TrendingUp },
             { id: 'research', label: 'مختبر الاستراتيجيات', icon: Layers },
             { id: 'overview', label: 'مثال محلي', icon: Activity },
             { id: 'intents', label: 'نوايا التداول وفحص المخاطر', icon: SlidersHorizontal },
@@ -354,6 +346,28 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
               </button>
             );
           })}
+          <select
+            aria-label="الأرشيف البحثي"
+            value={['v8', 'v7', 'v6', 'v5', 'v4', 'v3', 'walk', 'compare'].includes(activeTab) ? activeTab : ''}
+            onChange={(e) => {
+              if (e.target.value) setActiveTab(e.target.value as any);
+            }}
+            className={`my-1.5 mr-2 px-3 py-1.5 rounded-lg border text-xs bg-slate-900 cursor-pointer whitespace-nowrap ${
+              ['v8', 'v7', 'v6', 'v5', 'v4', 'v3', 'walk', 'compare'].includes(activeTab)
+                ? 'border-rose-500 text-rose-300 font-bold'
+                : 'border-slate-700 text-slate-300 hover:border-slate-500'
+            }`}
+          >
+            <option value="">الأرشيف البحثي (V1–V8)</option>
+            <option value="v8">تقييم الإصدار الثامن (V8)</option>
+            <option value="v7">تقييم الإصدار السابع (V7)</option>
+            <option value="v6">تقييم الإصدار السادس (V6)</option>
+            <option value="v5">تقييم الإصدار الخامس (V5)</option>
+            <option value="v4">تقييم الإصدار الرابع (V4)</option>
+            <option value="v3">تقييم الإصدار الثالث (V3)</option>
+            <option value="walk">اختبار المحركات الثلاثة</option>
+            <option value="compare">مقارنة الإصدار الأول</option>
+          </select>
         </div>
 
         {/* Modal Scrollable Body */}

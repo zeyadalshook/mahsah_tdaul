@@ -251,8 +251,9 @@ describe('v4 Quant Upgrade — 3) Paper-to-Live Graduation Gate (SQLite)', () =>
     // 50 trades, PF >= 1.40, Max DD <= 10%, Expectancy > 0 -> ELIGIBLE
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'quant-grad-test-'));
     const dbPath = path.join(tmpDir, 'test.db');
+    let db: TradingPlatformSqliteDb | null = null;
     try {
-      const db = new TradingPlatformSqliteDb(dbPath);
+      db = new TradingPlatformSqliteDb(dbPath);
       const saved = db.evaluateAndPersistStrategyGraduation(
         'strat_ok',
         buildTrades(50, 150, 80),
@@ -271,6 +272,7 @@ describe('v4 Quant Upgrade — 3) Paper-to-Live Graduation Gate (SQLite)', () =>
       assert.equal(loaded.eligible, true);
       assert.equal(loaded.executionSlippageDriftPct, saved.executionSlippageDriftPct);
     } finally {
+      db?.close();
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
