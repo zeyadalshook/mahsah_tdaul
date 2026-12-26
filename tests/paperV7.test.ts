@@ -15,6 +15,7 @@ import {
 import { readV5Data } from '../scripts/v5Data';
 import { detectMarketRegime, computeEmaSeries } from '../shared/regimeDetector';
 import type results from '../src/components/live/v7Results.json';
+import { comparisonRows, fillRows } from '../src/components/live/v7Csv';
 
 const start = Date.UTC(2026, 0, 1);
 const policy = { sizingMode: 'v3' as const, evidence: [], v7: V7 };
@@ -151,6 +152,45 @@ test('estimateEdge clips returns, shrinks sparse samples, and capEntry enforces 
   assert.equal(small.fraction, 0.05);
 });
 
+test('V7 sizing only uses settled matching V1 outcomes from the year before the quarter', () => {
+  const decide = (evidence: Outcome[]) => {
+    const account = initialAccount();
+    account.systemState = 'PAPER';
+    observe(account, ticks(start), start, () => {}, { ...policy, evidence });
+    return account.assets[0];
+  };
+  const signal = decide([]).selection!;
+  assert.equal(signal.strategy, 'breakout');
+  const from = Date.UTC(2025, 0, 1);
+  const first: Outcome = { at: from, plan: 'breakout', regime: signal.regime, net: -0.08 };
+  const last = { ...first, at: start - 1, net: 0.03 };
+  const size = decide([
+    first, last,
+    { ...first, at: from - 1 }, { ...first, at: start }, { ...first, at: start + day },
+    { ...first, plan: 'trend' },
+    { ...first, regime: signal.regime === 'TRENDING_BEAR' ? 'TRENDING_BULL' : 'TRENDING_BEAR' },
+  ]).allocation!;
+  assert.equal(size.count, 2);
+  assert.deepEqual(size.edge, estimateEdge([first, last]));
+  assert.ok(size.edge!.factor < 1);
+});
+
+test('V7 cancels pending buys on a halt even if the operator resumes between observations', async t => {
+  let now = start;
+  const engine = new PaperEngine(':memory:', async at => ticks(at, 7, at !== start), () => now);
+  t.after(() => engine.close());
+  engine.control('resume');
+  await engine.poll();
+  assert.equal(engine.snapshot().comparison!.decisions[0].v7Allocation?.timing?.status, 'waiting');
+  engine.control('kill-switch');
+  engine.control('resume');
+  now += step;
+  await engine.poll();
+  const trial = engine.snapshot().comparison!;
+  assert.equal(trial.v7.positions, 0);
+  assert.equal(trial.decisions[0].v7Allocation?.timing?.status, 'cancelled');
+});
+
 test('V7 rejects incompatible policy combinations and enforces 1.5% cap in live deferred engine', async t => {
   const a = initialAccount();
   a.systemState = 'PAPER';
@@ -183,6 +223,21 @@ test('V7 rejects incompatible policy combinations and enforces 1.5% cap in live 
 });
 
 const published: typeof results = JSON.parse(readFileSync('src/components/live/v7Results.json', 'utf8'));
+
+test('V7 downloadable CSVs match the panel and published evaluation', () => {
+  const files = [
+    ['v7-comparison.csv', comparisonRows(published), 108],
+    ['v7-fills.csv', fillRows(published.filter(r => r.scenario === 'core')), 422],
+    ['v7-all-fills.csv', fillRows(published), 2252],
+  ] as const;
+  for (const [name, rows, count] of files) {
+    assert.equal(rows.length, count + 1);
+    const width = rows[0].split(',').length;
+    assert.ok(rows.every(row => row.split(',').length === width));
+    const csv = readFileSync('reports/v7/' + name, 'utf8').replaceAll('\r\n', '\n');
+    assert.ok(csv === rows.join('\n') + '\n', 'Stale ' + name + '. Run npm run paper:v7:report');
+  }
+});
 
 test('all V6 benchmarks reproduce identically across all seven overlapping scenarios', () => {
   const v6Published: typeof import('../src/components/live/v6Results.json') = JSON.parse(
@@ -217,11 +272,13 @@ test('all V7 fills reconcile across all 9 scenarios including breakout level, ca
       : PAPER_SYMBOLS;
     assert.deepEqual(report.symbols, symbols);
     const positions = new Map<string, typeof report.fills[number]>();
+    const closesByDay = new Map<number, Market>();
     const trades: number[] = [];
     let cash = 10000, fees = 0, idx = 0, delayed = 0;
 
     for (const { open, start: at, close, intermediate, warming } of replay(symbols, group.startsWith('recent'))) {
       if (warming) continue;
+      closesByDay.set(at, close);
       let rising = 0, stressed = 0;
       for (const s of symbols) {
         const bars = open[s]!.bars!;
@@ -274,6 +331,19 @@ test('all V7 fills reconcile across all 9 scenarios including breakout level, ca
     assert.equal(idx, report.fills.length);
     assert.equal(positions.size, 0);
     assert.equal(delayed, result.delayed);
+    // Reconstruct the diagnostic after replay, even for trades already closed.
+    let examined = 0, failed = 0;
+    for (const f of report.fills) {
+      if (f.action !== 'BUY' || f.plan !== 'breakout') continue;
+      const bought = Math.floor(Date.parse(f.at) / day) * day;
+      const prices = [0, 1, 2].map(i => closesByDay.get(bought + i * day)?.[f.symbol as PaperSymbol]?.price);
+      if (prices.some(price => price == null)) continue;
+      examined++;
+      if (prices.some(price => price! <= f.level!)) failed++;
+    }
+    assert.equal(result.examined, examined);
+    assert.equal(result.failed, failed);
+    assert.equal(result.failurePct, examined ? +(failed * 100 / examined).toFixed(2) : null);
     near(+cash.toFixed(2), result.curve.at(-1)!);
     near(+fees.toFixed(2), result.costs);
     const wins = trades.filter(p => p > 0).sort((a, b) => b - a);

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ArrowDownToLine, ShieldCheck } from 'lucide-react';
 import { HeadToHead, Concentration } from './HeadToHead';
 import { saveCsv } from './trialExport';
-import { comparisonRows } from './v7Csv';
+import { comparisonRows, fillRows } from './v7Csv';
 import { Activity, Table, names, button, card, inactive, toggle, fmt, signed, pct, color } from './ReportParts';
 import reports from './v7Results.json';
 
@@ -22,6 +22,56 @@ const scenarios: Record<string, string> = {
 };
 const engines = ['fixed', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'];
 const rules = ['v6', 'breakout', 'trend', 'cap', 'edge', 'v7'];
+
+function ScenarioTable({ target }: { target: string }) {
+  const rows = reports.map(r => ({
+    scenario: r.scenario,
+    current: r.results.find(x => x.id === 'v7')!,
+    reference: r.results.find(x => x.id === target)!,
+  }));
+  const higher = rows.filter(x => x.current.total > x.reference.total).length;
+  const lower = rows.filter(x => x.current.maxDrawdown < x.reference.maxDrawdown).length;
+  const uncertain = rows.filter(({ reference: { range } }) => range.low <= 0 && range.high >= 0).length;
+  const headers = ['السيناريو', 'عائد V7', 'عائد ' + names[target], 'فرق العائد', 'نطاق الفرق 95%', 'تراجع V7', 'تراجع ' + names[target]];
+  return (
+    <div className="space-y-3 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="font-bold text-sm">V7 مقابل {names[target]} عبر جميع السيناريوهات</h3>
+        <button className={button + inactive} onClick={() => saveCsv('v7-all-fills.csv', fillRows(reports))}>
+          <ArrowDownToLine size={16} />تنزيل جميع تنفيذات V7 CSV
+        </button>
+      </div>
+      <p aria-live="polite" className="leading-6">
+        حقق V7 عائدًا أعلى في {higher} من {rows.length} وتراجعًا أقل في {lower} من {rows.length}.
+        شمل نطاق فرق العائد الصفر في {uncertain} من {rows.length}.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-right whitespace-nowrap">
+          <thead className="text-slate-400"><tr>{headers.map(h => <th key={h} className="pb-2 pl-3">{h}</th>)}</tr></thead>
+          <tbody>{rows.map(({ scenario, current, reference }) => {
+            const delta = current.total - reference.total;
+            const { low, high } = reference.range;
+            return (
+              <tr key={scenario} className="border-t border-slate-800">
+                <th scope="row" className="py-3 pl-3">{scenarios[scenario]}</th>
+                <td className="pl-3"><bdi dir="ltr">{pct(current.total)}</bdi></td>
+                <td className="pl-3"><bdi dir="ltr">{pct(reference.total)}</bdi></td>
+                <td className={'pl-3 ' + color(delta)}><bdi dir="ltr">{signed(delta)}</bdi></td>
+                <td className="pl-3"><bdi dir="ltr">[{signed(low)}, {signed(high)}]</bdi></td>
+                <td className={'pl-3 ' + color(reference.maxDrawdown - current.maxDrawdown)}><bdi dir="ltr">{pct(current.maxDrawdown)}</bdi></td>
+                <td><bdi dir="ltr">{pct(reference.maxDrawdown)}</bdi></td>
+              </tr>
+            );
+          })}</tbody>
+        </table>
+      </div>
+      <p className="text-slate-400 leading-6">
+        الفروق بالنقاط المئوية. تغطي الصفوف الخمسة الأولى 2022–2025، والبقية من 1 يناير حتى 25 ديسمبر 2026.
+        تتداخل الفترات وتستخدم تجربة التكلفة المضاعفة أسعار المجموعة الأساسية نفسها، لذلك لا تمثل الأعداد احتمالًا للربح.
+      </p>
+    </div>
+  );
+}
 
 function DiagnosticsSummary({ v6, v7 }: { v6: Row; v7: Row }) {
   const items = [
@@ -120,7 +170,7 @@ export function V7Panel() {
           <h2 className="text-2xl sm:text-3xl font-bold mt-2">أداء مرشحات الدخول وتوزيع المخاطر</h2>
         </div>
         <button className={button + inactive} onClick={() => saveCsv('v7-comparison.csv', comparisonRows(reports))}>
-          <ArrowDownToLine size={16} />تنزيل المقارنات الـ108 CSV
+          <ArrowDownToLine size={16} />تنزيل المقارنات الـ{reports.reduce((n, x) => n + x.results.length, 0)} CSV
         </button>
       </header>
       <div className="flex flex-wrap gap-2">
@@ -134,7 +184,7 @@ export function V7Panel() {
         <DiagnosticsSummary v6={v6} v7={v7} />
       </HeadToHead>
       <div className="flex flex-wrap gap-2">
-        {['المحركات الثمانية', 'أثر كل قاعدة', 'سجل V7', 'تركيز الأرباح'].map((label, i) => (
+        {['المحركات الثمانية', 'أثر كل قاعدة', 'سجل V7', 'تركيز الأرباح', 'مقارنة السيناريوهات'].map((label, i) => (
           <button key={i} aria-pressed={tab === i} className={toggle(tab === i)} onClick={() => show(i)}>{label}</button>
         ))}
       </div>
@@ -152,6 +202,7 @@ export function V7Panel() {
         )}
         {tab === 2 && <Activity r={r} key={scenario} engine={v7} />}
         {tab === 3 && <Concentration r={r} key={scenario} />}
+        {tab === 4 && <ScenarioTable target={target} />}
       </div>
       <footer className="text-xs leading-6 text-slate-400">
         محاكاة تاريخية دون أوامر حقيقية. شارب محسوب من عوائد الإغلاق اليومية على أساس سنوي. قُيّمت المراكز المفتوحة بسعر السوق دون رسوم تصفية.
