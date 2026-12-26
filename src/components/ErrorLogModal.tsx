@@ -197,7 +197,7 @@ export function ErrorLogModal({ isOpen, onClose, defaultTab = 'sources' }: Error
                 </h2>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                  Sentry v8 Active
+                  {sentryStatus.transportEnabled ? 'Sentry v8 Active' : 'Sentry Transport Off'}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -550,7 +550,7 @@ export function ErrorLogModal({ isOpen, onClose, defaultTab = 'sources' }: Error
                     <h3 className="font-bold text-white text-sm">حالة تكامل Sentry SDK</h3>
                   </div>
                   <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                    STATUS: INITIALIZED & READY
+                    {sentryStatus.transportEnabled ? 'STATUS: INITIALIZED & READY' : 'STATUS: LOCAL ONLY — DSN غير مُعد'}
                   </span>
                 </div>
 

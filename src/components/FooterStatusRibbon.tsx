@@ -12,6 +12,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { errorLogger, DataSourceHealth, LogEntry } from '../services/errorLogger';
+import { getSentryStatus } from '../services/sentry';
 
 interface FooterStatusRibbonProps {
   onOpenErrorModal: (tab?: 'sources' | 'logs' | 'sentry') => void;
@@ -24,6 +25,7 @@ export function FooterStatusRibbon({ onOpenErrorModal }: FooterStatusRibbonProps
   const [errorCount, setErrorCount] = useState<number>(() => errorLogger.getErrorCount());
   const [warningCount, setWarningCount] = useState<number>(() => errorLogger.getWarningCount());
   const [isPinging, setIsPinging] = useState(false);
+  const sentryStatus = getSentryStatus();
 
   useEffect(() => {
     const unsubscribe = errorLogger.subscribe(() => {
@@ -138,10 +140,10 @@ export function FooterStatusRibbon({ onOpenErrorModal }: FooterStatusRibbonProps
           <div
             onClick={() => onOpenErrorModal('sentry')}
             className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-300 text-[11px] font-mono cursor-pointer hover:bg-purple-500/20 transition-colors"
-            title="تتبع Sentry نشط"
+            title={sentryStatus.transportEnabled ? 'تتبع Sentry نشط' : 'Sentry غير مُعد — النقل الشبكي معطّل'}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
-            <span>Sentry Live</span>
+            <span className={`w-1.5 h-1.5 rounded-full ${sentryStatus.transportEnabled ? 'bg-purple-400' : 'bg-slate-500'}`} />
+            <span>{sentryStatus.transportEnabled ? 'Sentry Live' : 'Sentry Off'}</span>
           </div>
         </div>
       </div>

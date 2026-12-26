@@ -29,6 +29,8 @@ import {
   Brain,
   Star,
   Users,
+  BarChart3,
+  FlaskConical,
 } from 'lucide-react';
 import { Currency } from '../utils/formatters';
 
@@ -316,6 +318,8 @@ export const Header: React.FC<HeaderProps> = ({
             { id: 'jane-street', label: 'مهارات Jane Street والمدرب السقراطي', icon: HelpCircle },
             { id: 'trading-agents', label: 'وكلاء التداول (TradingAgents)', icon: Users },
             { id: 'dashboard', label: 'اللوحة التحليلية', icon: Activity },
+            { id: 'performance-analytics', label: 'اختبار الحقيقة والأداء (Random Replay & Walk-Forward)', icon: BarChart3 },
+            { id: 'quant-lab', label: 'مختبر المكتبات الكمية (Quant Lab)', icon: FlaskConical },
             { id: 'smart-dca', label: 'محاكي التراكم الذكي (Smart DCA)', icon: TrendingUp },
             { id: 'stress-test', label: 'اختبار ضغط المحفظة (Stress Test)', icon: ShieldAlert },
             { id: 'one-click-analysis', label: 'التحليل الشامل بضغطة واحدة', icon: Sparkles },

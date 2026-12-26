@@ -772,7 +772,7 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
               الإعادة التاريخية العشوائية التلقائية (Random Replay — 20 فترة + تقرير النجاة)
             </h4>
             <p className="text-[11px] text-slate-400">
-              يختار 20 فترة عشوائية (14–30 يوماً) موزعة على أنظمة السوق الأربعة مع عمولة 0.1% والوقف قبل الهدف عند تعارض OHLC، ويحفظ النتيجة في SQLite.
+              يختار 20 فترة عشوائية (14–30 يوماً) من الأرشيف التاريخي اليومي متعدد السنوات، موزعة على أنظمة السوق، مع سبوت 1x وعمولة 0.1% والوقف قبل الهدف عند تعارض OHLC.
             </p>
           </div>
           <div className="flex items-center gap-2">

@@ -1,5 +1,9 @@
 // Walk-Forward Out-of-Sample & Seeded Monte Carlo Simulation Service
 // Prevents overfitting by optimizing strictly on In-Sample windows and testing on unseen OOS windows.
+// Simulation uses the shared Spot-Only 1x strategy: next-bar fills, fees, slippage, ATR stops,
+// and OHLC stop-before-target conservatism.
+
+import { simulateSpotOnlyStrategy } from '../../shared/spotQuantStrategy';
 
 export interface WfCandle {
   time: number | string;
@@ -94,45 +98,13 @@ export function createSeededRng(seed = 42): () => number {
   };
 }
 
-function computeEma(closes: number[], period: number): number[] {
-  if (closes.length === 0) return [];
-  const k = 2 / (period + 1);
-  const out = [closes[0]];
-  for (let i = 1; i < closes.length; i++) {
-    out.push(closes[i] * k + out[i - 1] * (1 - k));
-  }
-  return out;
-}
-
-function computeRsi(closes: number[], period = 14): number[] {
-  const out = new Array(closes.length).fill(50);
-  if (closes.length < period + 1) return out;
-  let gainSum = 0;
-  let lossSum = 0;
-  for (let i = 1; i <= period; i++) {
-    const diff = closes[i] - closes[i - 1];
-    if (diff >= 0) gainSum += diff;
-    else lossSum += Math.abs(diff);
-  }
-  let avgGain = gainSum / period;
-  let avgLoss = lossSum / period;
-  out[period] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
-
-  for (let i = period + 1; i < closes.length; i++) {
-    const diff = closes[i] - closes[i - 1];
-    const gain = diff > 0 ? diff : 0;
-    const loss = diff < 0 ? Math.abs(diff) : 0;
-    avgGain = (avgGain * (period - 1) + gain) / period;
-    avgLoss = (avgLoss * (period - 1) + loss) / period;
-    out[i] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
-  }
-  return out;
-}
-
 function simulateWindowStrategy(
   candles: WfCandle[],
   params: { fastEma: number; slowEma: number; rsiMax: number },
-  feePctPerSide: number
+  feePctPerSide: number,
+  slippagePct = 0.05,
+  symbol = 'BTC',
+  timeframe = '4h'
 ): {
   totalReturnPct: number;
   maxDrawdownPct: number;
@@ -143,63 +115,25 @@ function simulateWindowStrategy(
     return { totalReturnPct: 0, maxDrawdownPct: 0, sharpe: 0, tradeReturnsPct: [] };
   }
 
-  const closes = candles.map((c) => c.close);
-  const fast = computeEma(closes, params.fastEma);
-  const slow = computeEma(closes, params.slowEma);
-  const rsi = computeRsi(closes, 14);
-  const roundTripFee = (feePctPerSide * 2) / 100;
-
-  let inPos = false;
-  let entryPrice = 0;
-  let equity = 100;
-  let peak = 100;
-  let maxDd = 0;
-  const tradeReturnsPct: number[] = [];
-
-  for (let i = params.slowEma; i < candles.length - 1; i++) {
-    const nextOpen = candles[i + 1].open || candles[i].close;
-    const crossUp = fast[i] > slow[i] && fast[i - 1] <= slow[i - 1];
-    const crossDown = fast[i] < slow[i] || rsi[i] >= 78;
-
-    if (!inPos && crossUp && rsi[i] <= params.rsiMax) {
-      inPos = true;
-      entryPrice = nextOpen;
-    } else if (inPos && crossDown) {
-      const rawRet = entryPrice > 0 ? (nextOpen - entryPrice) / entryPrice : 0;
-      const netRet = rawRet - roundTripFee;
-      tradeReturnsPct.push(round(netRet * 100, 3));
-      equity *= 1 + netRet;
-      if (equity > peak) peak = equity;
-      const dd = peak > 0 ? ((peak - equity) / peak) * 100 : 0;
-      if (dd > maxDd) maxDd = dd;
-      inPos = false;
-    }
-  }
-
-  if (inPos && entryPrice > 0) {
-    const lastClose = candles[candles.length - 1].close;
-    const netRet = (lastClose - entryPrice) / entryPrice - roundTripFee;
-    tradeReturnsPct.push(round(netRet * 100, 3));
-    equity *= 1 + netRet;
-    if (equity > peak) peak = equity;
-    const dd = peak > 0 ? ((peak - equity) / peak) * 100 : 0;
-    if (dd > maxDd) maxDd = dd;
-  }
-
-  let sharpe = 0;
-  if (tradeReturnsPct.length >= 2) {
-    const mean = tradeReturnsPct.reduce((s, r) => s + r, 0) / tradeReturnsPct.length;
-    const variance =
-      tradeReturnsPct.reduce((s, r) => s + Math.pow(r - mean, 2), 0) / (tradeReturnsPct.length - 1);
-    const std = Math.sqrt(variance);
-    sharpe = std > 0 ? round((mean / std) * Math.sqrt(tradeReturnsPct.length), 2) : 0;
-  }
+  const sim = simulateSpotOnlyStrategy(candles, {
+    symbol,
+    timeframe,
+    feePctPerSide,
+    slippagePct,
+    initialCapitalUsdt: 10000,
+    params: {
+      fastEma: params.fastEma,
+      slowEma: params.slowEma,
+      rsiMin: 42,
+      rsiMax: params.rsiMax,
+    },
+  });
 
   return {
-    totalReturnPct: round(equity - 100, 2),
-    maxDrawdownPct: round(maxDd, 2),
-    sharpe,
-    tradeReturnsPct,
+    totalReturnPct: sim.totalReturnPct,
+    maxDrawdownPct: sim.maxDrawdownPct,
+    sharpe: sim.sharpe,
+    tradeReturnsPct: sim.tradeReturnsPct,
   };
 }
 
@@ -337,6 +271,7 @@ export function runWalkForwardAnalysis(
     timeframe?: string;
     windowsCount?: number;
     feePctPerSide?: number;
+    slippagePct?: number;
     monteCarloIterations?: number;
     seed?: number;
     dataSource?: 'live' | 'fallback';
@@ -346,6 +281,7 @@ export function runWalkForwardAnalysis(
   const timeframe = options.timeframe || '4h';
   const windowsCount = Math.max(4, Math.min(6, Math.floor(options.windowsCount ?? 5)));
   const feePctPerSide = Math.max(0.02, Math.min(0.5, options.feePctPerSide ?? 0.1));
+  const slippagePct = Math.max(0, Math.min(0.5, options.slippagePct ?? 0.05));
   const dataSource = options.dataSource || 'live';
 
   const clean = (candles || []).filter(
@@ -374,10 +310,10 @@ export function runWalkForwardAnalysis(
     // 1. Optimize strictly on In-Sample
     let bestParams = PARAM_GRID[0];
     let bestScore = -Infinity;
-    let bestIsStats = simulateWindowStrategy(isSlice, bestParams, feePctPerSide);
+    let bestIsStats = simulateWindowStrategy(isSlice, bestParams, feePctPerSide, slippagePct, symbol, timeframe);
 
     for (const candidate of PARAM_GRID) {
-      const stats = simulateWindowStrategy(isSlice, candidate, feePctPerSide);
+      const stats = simulateWindowStrategy(isSlice, candidate, feePctPerSide, slippagePct, symbol, timeframe);
       // Balanced objective: return minus drawdown penalty
       const score = stats.totalReturnPct - stats.maxDrawdownPct * 0.4;
       if (score > bestScore) {
@@ -388,7 +324,7 @@ export function runWalkForwardAnalysis(
     }
 
     // 2. Evaluate strictly untouched on Out-of-Sample
-    const oosStats = simulateWindowStrategy(oosSlice, bestParams, feePctPerSide);
+    const oosStats = simulateWindowStrategy(oosSlice, bestParams, feePctPerSide, slippagePct, symbol, timeframe);
     allOosTradeReturns.push(...oosStats.tradeReturnsPct);
 
     // Annualize-equivalent ratio per bar for fair IS vs OOS WFE
