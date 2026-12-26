@@ -1,3 +1,8 @@
+import { V3Panel } from './V3Panel';
+import { WalkForwardPanel } from './WalkForwardPanel';
+import { StrategyComparison } from './StrategyComparison';
+import { PaperMonitor } from './PaperMonitor';
+import { StrategyLab } from './StrategyLab';
 import React, { useState, useEffect } from 'react';
 import {
   ExecutionSystemState,
@@ -38,6 +43,10 @@ interface LiveExecutionDashboardProps {
   isOpen: boolean;
   onClose: () => void;
 }
+
+const V6Panel = React.lazy(() => import('./V6Panel').then(m => ({default:m.V6Panel})));
+const V5Panel = React.lazy(() => import('./V5Panel').then(m => ({default:m.V5Panel})));
+const V4Panel = React.lazy(() => import('./V4Panel').then(m => ({default:m.V4Panel})));
 
 export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
   isOpen,
@@ -151,7 +160,8 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
   const [showCloseAllConfirm, setShowCloseAllConfirm] = useState(false);
 
   // Active sub-tab in dashboard
-  const [activeTab, setActiveTab] = useState<'overview' | 'intents' | 'orders' | 'rollout' | 'audit' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'paper' | 'v6' | 'v5' | 'v4' | 'v3' | 'walk' | 'compare' | 'research' | 'overview' | 'intents' | 'orders' | 'rollout' | 'audit' | 'settings'>('paper');
+  const localDemo = activeTab !== 'paper' && activeTab !== 'v6' && activeTab !== 'v5' && activeTab !== 'v4' && activeTab !== 'v3' && activeTab !== 'walk' && activeTab !== 'compare' && activeTab !== 'research';
 
   useEffect(() => {
     // Generate initial digest
@@ -180,7 +190,7 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
     await auditLogger.append(
       'KILL_SWITCH_PRESSED',
       'USER',
-      'تم تفعيل زر الإيقاف الطارئ (Kill Switch) يدوياً. إلغاء جميع أوامر الدخول المعلقة وإبقاء أوامر وقف الخسارة على المنصة.'
+      'تم تفعيل زر الإيقاف الطارئ (Kill Switch) يدوياً. تغيّرت حالة العرض المحلي فقط.'
     );
     setAuditLogs(auditLogger.getEntries());
   };
@@ -202,7 +212,7 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
     await auditLogger.append(
       'HALT_TRIGGERED',
       'USER',
-      'تم إغلاق جميع المراكز المفتوحة فوراً بأوامر سوقية بتأكيد المستخدم المزدوج.'
+      'مُسحت المراكز من المحاكاة المحلية فقط.'
     );
     setAuditLogs(auditLogger.getEntries());
   };
@@ -229,30 +239,30 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-lg font-bold text-slate-100">
-                  محرك التنفيذ الآلي وطبقة المخاطر (Execution Engine)
+                  التداول الورقي وإدارة المخاطر
                 </h3>
-                <span
+                {localDemo && <span
                   className={`px-3 py-0.5 rounded-full text-xs font-bold border ${stateColors[systemState].bg} ${stateColors[systemState].text} ${stateColors[systemState].border}`}
                 >
-                  الحالة: {systemState}
-                </span>
+                  العرض المحلي: {systemState}
+                </span>}
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                10 حواجز سلوكية محلية يمكن تجاوزها للاستراتيجيات المعتمدة فقط | مراكز محمية بأوامر وقف على المنصة
+                المحفظة على الخادم منفصلة عن أمثلة المحاكاة المحلية.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            {/* BIG RED KILL SWITCH BUTTON */}
+            {localDemo && <>
             {systemState !== 'HALT' ? (
               <button
                 onClick={handleKillSwitch}
                 className="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-rose-600/30 active:scale-95 transition-all flex items-center gap-2 animate-pulse"
-                title="إيقاف طارئ فوري: إلغاء جميع أوامر الدخول المعلقة وإبقاء الحماية"
+                title="إيقاف العرض المحلي فقط"
               >
                 <Power className="w-4 h-4" />
-                KILL SWITCH (إيقاف طارئ)
+                إيقاف العرض المحلي
               </button>
             ) : (
               <button
@@ -268,11 +278,12 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
               onClick={() => setShowCloseAllConfirm(true)}
               className="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-rose-300 text-xs rounded-xl border border-rose-500/30 transition-colors font-medium"
             >
-              أغلق كل المراكز الآن
+              مسح المراكز التجريبية
             </button>
+            </>}
 
             <button
-              onClick={onClose}
+              aria-label="إغلاق" onClick={onClose}
               className="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors"
             >
               <X className="w-5 h-5" />
@@ -280,7 +291,10 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
           </div>
         </div>
 
-        {/* Live Warning Banner if in LIVE */}
+        {localDemo && <>
+        <div className="bg-amber-950 text-amber-200 text-xs text-center p-2">
+          محاكاة محلية ببيانات توضيحية. أزرار هذه اللوحة لا توقف الخادم ولا تنفذ أو تلغي أوامر في البورصة.
+        </div>
         {systemState === 'LIVE' && (
           <div className="bg-rose-500/20 border-b border-rose-500/40 px-4 py-2 text-xs text-rose-200 text-center font-bold">
             ⚠️ تحذير: التداول الحي بأموال حقيقية مفعّل. المخاطرة خاضعة لطبقة الحماية الحتمية.
@@ -293,16 +307,25 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
             <div className="flex items-center gap-2">
               <ShieldAlert className="w-5 h-5 text-rose-400 shrink-0" />
               <span>
-                <strong>النظام متوقف طارئاً (HALT):</strong> {haltReason || 'تم تعليق فتح الصفقات الجديدة تلقائياً لحماية رأس المال.'} المراكز المفتوحة محمية بأوامر وقف خسارة فعالة على المنصة.
+                <strong>النظام متوقف طارئاً (HALT):</strong> {haltReason || 'تم تعليق فتح الصفقات الجديدة تلقائياً لحماية رأس المال.'}
               </span>
             </div>
           </div>
         )}
 
+        </>}
         {/* Navigation Tabs */}
         <div className="flex border-b border-slate-800 bg-slate-950/50 px-4 overflow-x-auto gap-1 text-xs font-medium">
           {[
-            { id: 'overview', label: 'اللوحة المباشرة والمراكز', icon: Activity },
+            { id: 'paper', label: 'محفظة الخادم', icon: Power },
+            { id: 'v6', label: 'تقييم الإصدار السادس', icon: TrendingUp },
+            { id: 'v5', label: 'تقييم الإصدار الخامس', icon: TrendingUp },
+            { id: 'v4', label: 'تقييم الإصدار الرابع', icon: Activity },
+            { id: 'v3', label: 'تقييم الإصدار الثالث', icon: TrendingUp },
+            { id: 'walk', label: 'اختبار المحركات الثلاثة', icon: Activity },
+            { id: 'compare', label: 'مقارنة الإصدار الأول', icon: TrendingUp },
+            { id: 'research', label: 'مختبر الاستراتيجيات', icon: Layers },
+            { id: 'overview', label: 'مثال محلي', icon: Activity },
             { id: 'intents', label: 'نوايا التداول وفحص المخاطر', icon: SlidersHorizontal },
             { id: 'rollout', label: 'مراحل التفعيل (Rollout Gates)', icon: Layers },
             { id: 'audit', label: 'سجل التدقيق وسلسلة التجزئة', icon: FileText },
@@ -330,6 +353,14 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
         {/* Modal Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
 
+          {activeTab === 'paper' && <PaperMonitor />}
+          {activeTab === 'v6' && <React.Suspense fallback={<p>تحميل نتائج المقارنة…</p>}><V6Panel /></React.Suspense>}
+          {activeTab === 'v5' && <React.Suspense fallback={<p>تحميل نتائج المقارنة…</p>}><V5Panel /></React.Suspense>}
+          {activeTab === 'v4' && <React.Suspense fallback={<p>تحميل نتائج المقارنة…</p>}><V4Panel /></React.Suspense>}
+          {activeTab === 'v3' && <V3Panel />}
+          {activeTab === 'walk' && <WalkForwardPanel />}
+          {activeTab === 'compare' && <StrategyComparison />}
+          {activeTab === 'research' && <StrategyLab />}
           {/* TAB 1: OVERVIEW & POSITIONS */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
@@ -757,10 +788,10 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
           <div className="bg-slate-900 border border-rose-500/50 rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl">
             <div className="flex items-center gap-3 text-rose-400">
               <AlertTriangle className="w-6 h-6" />
-              <h4 className="text-base font-bold text-slate-100">تأكيد إغلاق جميع المراكز المفتوحة</h4>
+              <h4 className="text-base font-bold text-slate-100">تأكيد مسح المراكز التجريبية</h4>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">
-              هل أنت متأكد تماماً من رغبتك في إغلاق جميع المراكز المفتوحة فوراً بأوامر سوقية؟ سيتم إيقاف فتح الصفقات وإلغاء الأوامر المفتوحة.
+              هل تريد مسح قائمة المراكز من هذه المحاكاة المحلية؟
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
@@ -773,7 +804,7 @@ export const LiveExecutionDashboard: React.FC<LiveExecutionDashboardProps> = ({
                 onClick={handleCloseAllPositions}
                 className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-rose-600/30"
               >
-                نعم، أغلق كل المراكز فوراً
+                نعم، امسح المراكز التجريبية
               </button>
             </div>
           </div>

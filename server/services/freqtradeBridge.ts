@@ -204,7 +204,7 @@ export class FreqtradeBridgeService {
       const bal: any = balanceRes.ok ? await balanceRes.json() : {};
       const openList: any[] = statusRes.ok ? await statusRes.json() : [];
 
-      const dryRun = cfg?.dry_run !== false;
+      const dryRun = cfg?.dry_run === true;
       return {
         connected: true,
         mode: 'live_api',
@@ -215,7 +215,7 @@ export class FreqtradeBridgeService {
         openTradesCount: Array.isArray(openList) ? openList.length : 0,
         messageAr: dryRun
           ? 'متصل بخادم Freqtrade في وضع المحاكاة الآمن (dry_run: true).'
-          : 'تحذير: الخادم المتصل ليس في وضع dry_run — المنصة لا تسمح بإرسال أوامر حقيقية.',
+          : 'تحذير: لم يتم تأكيد وضع dry_run — المنصة لا تسمح بإرسال أوامر حقيقية.',
         localRunCommand: LOCAL_RUN_COMMAND,
         checkedAt,
       };

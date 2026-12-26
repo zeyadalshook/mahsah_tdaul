@@ -1,0 +1,221 @@
+import type { MarketRegimeType } from './regimeDetector';
+// One isolated research portfolio. All timestamps are milliseconds UTC.
+export const PAPER_SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'LTCUSDT', 'ADAUSDT', 'XRPUSDT'] as const;
+// The alternate universe is confined to offline replays.
+export const REPLAY_SYMBOLS = ['AVAXUSDT','BCHUSDT','DOTUSDT','ETCUSDT','LINKUSDT','TRXUSDT','XLMUSDT'] as const;
+export const V6_REPLAY_SYMBOLS = ['DOGEUSDT','ATOMUSDT','VETUSDT','ALGOUSDT','XTZUSDT','UNIUSDT','ZECUSDT'] as const;
+export type PaperSymbol = typeof PAPER_SYMBOLS[number] | typeof REPLAY_SYMBOLS[number] | typeof V6_REPLAY_SYMBOLS[number];
+export const PAPER_BUDGET = 10_000;
+export const PAPER_POLL_MS = 60_000;
+export const PAPER_DAY_MS = 86_400_000;
+export const FOUR_HOURS = PAPER_DAY_MS / 6;
+export const PAPER_MAX_AGE_MS = 90_000;
+export const PAPER_ENTRY_MS = 15 * 60_000;
+export const PAPER_COST = 0.0015;
+export const PAPER_SIZE = 0.2;
+export const PAPER_STOP = 0.05;
+
+export type DailyRoute = {
+  day:string;
+  route:'defense'|'v1'|'v3';
+  rising:number;
+  stressed:number;
+  total:number;
+};
+export type EntryPlan = 'trend' | 'reversion' | 'breakout';
+export type Selection = {
+  regime: MarketRegimeType;
+  strategy: EntryPlan | 'cash';
+  adx: number;
+  atrRank: number;
+  atrPct: number;
+  reason: string;
+  signal: 'BUY' | 'EXIT' | 'HOLD' | 'WAIT';
+};
+export type Outcome = { at: number; plan: EntryPlan; regime: MarketRegimeType; net: number };
+export const rejectionLabels = {
+  defense: 'توقّف الشراء لاتساع الهبوط أو التقلب الحاد',
+  plan: 'استُنفدت ميزانية الخطة',
+  cooldown: 'مهلة انتظار بعد الخروج',
+  volume: 'حجم مفقود أو ضعيف',
+  liquidity: 'حجم الصفقة كبير بالنسبة إلى التداول اليومي',
+  sample: 'عدد صفقات الارتداد غير كافٍ',
+  expectancy: 'متوسط عائد الخطة بعد التكاليف غير موجب',
+};
+
+export type PlanBudget = {
+  plan: EntryPlan;
+  count: number;
+  share: number;
+  limit: number;
+  invested: number;
+  scale: number;
+};
+export type Confirmation = { end: number; open: number; close: number };
+export type EntryTiming = {
+  plan: EntryPlan;
+  reference: number;
+  status: 'waiting' | 'filled' | 'cancelled' | 'expired';
+  lastWindow?: number;
+  reason?: 'missing' | 'candle' | 'distance';
+};
+
+export type Allocation = {
+  timing?: EntryTiming;
+  planScale?: number;
+  day: string;
+  count: number;
+  mean: number | null;
+  fraction: number;
+  volumeRatio: number | null;
+  correlated: boolean;
+  // V3 multipliers, not probabilities of success.
+  quality?: number;
+  adjustedMean?: number;
+  budgetScale?: number;
+  rejection?: keyof typeof rejectionLabels;
+};
+export type Strength = {
+  day: string;
+  momentum: number;
+  weeklyGap: number;
+  rank: number;
+  momentumFactor: number;
+  weeklyFactor: number;
+};
+export type PaperPosition = {
+  entryRoute?: DailyRoute;
+  trailingStop?: number;
+  highWater?: number;
+  partial?: { at: number; cost: number; pnl: number };
+  entryRegime?: MarketRegimeType;
+  plan?: EntryPlan;
+  quantity: number;
+  cost: number;
+  entry: number;
+  openedAt: number;
+};
+export type PaperAsset = {
+  symbol: PaperSymbol;
+  cash: number;
+  position: PaperPosition | null;
+  price: number | null;
+  priceAt: number | null;
+  referenceEntry: number | null;
+  lastExitDay: string | null;
+  signal: Selection['signal'] | null;
+  selection?: Selection;
+  strength?: Strength;
+  allocation?: Allocation;
+};
+export type PaperEvent = {
+  entryRoute?: DailyRoute;
+  at: number;
+  action: 'BUY' | 'SELL' | 'PARTIAL' | 'CONTROL' | 'RISK' | 'FEED' | 'SKIP';
+  message: string;
+  symbol?: PaperSymbol;
+  price?: number;
+  quantity?: number;
+  costUsdt?: number;
+  // pnl belongs to this fill. tradePnl includes all legs on final exit.
+  pnl?: number;
+  tradePnl?: number;
+  trailing?: boolean;
+  outcome?: Outcome;
+  allocation?: Allocation;
+  plan?: EntryPlan;
+};
+export type PaperAccount = {
+  dailyRoute?: DailyRoute;
+  haltEpoch?: number;
+  planBudgets?: PlanBudget[];
+  systemState: 'OFF' | 'PAPER' | 'HALT';
+  haltReason: string | null;
+  lastHeartbeatTime: number | null;
+  lastPoll: number | null;
+  lastComplete: number | null;
+  unavailable: PaperSymbol[];
+  decisionDay: string | null;
+  assets: PaperAsset[];
+  realized: number;
+  costs: number;
+  closed: number;
+  peak: number;
+  maxDrawdownPct: number;
+  day: string;
+  week: string;
+  dayBase: number;
+  weekBase: number;
+  dailyLock: boolean;
+  weeklyLock: boolean;
+};
+export type PaperMark = { at: number; equity: number; reference: number; cash: number };
+export type PaperSnapshot = PaperAccount & {
+  comparison?: PaperComparison;
+  timestamp: number;
+  equity: number;
+  cash: number;
+  referenceEquity: number | null;
+  events: PaperEvent[];
+  history: PaperMark[];
+};
+
+export type TrialStats = {
+  equity: number;
+  maxDrawdownPct: number;
+  closed: number;
+  costs: number;
+  locked: boolean;
+  positions: number;
+};
+export type TrialMark = {
+  at: number;
+  fixed: number;
+  adaptive: number;
+  v2: number;
+  v3: number;
+  v4: number;
+  v5: number;
+  v6: number;
+  route: DailyRoute['route'];
+  mode: PaperAccount['systemState'];
+};
+
+export type PaperComparison = {
+  marks: TrialMark[];
+  startedAt: number;
+  asOf: number;
+  fixed: TrialStats;
+  adaptive: TrialStats;
+  v2: TrialStats;
+  v3: TrialStats;
+  v4: TrialStats;
+  v5: TrialStats;
+  v6: TrialStats;
+  dailyRoute?: DailyRoute;
+  planBudgets: PlanBudget[];
+  trainingCount: number;
+  decisions: {
+    symbol: PaperSymbol;
+    selection?: Selection;
+    openPlan?: EntryPlan;
+    v2Signal: PaperAsset['signal'];
+    v2Allocation?: Allocation;
+    v2Position?: EntryPlan;
+    v3Signal: PaperAsset['signal'];
+    v3Allocation?: Allocation;
+    v3Position?: EntryPlan;
+    v4Signal: PaperAsset['signal'];
+    v4Position?: PaperPosition;
+    v4Allocation?: Allocation;
+    strength?: Strength;
+    v5Signal: PaperAsset['signal'];
+    v5Position?: PaperPosition;
+    v5Allocation?: Allocation;
+    v6Signal: PaperAsset['signal'];
+    v6Position?: PaperPosition;
+    v6Allocation?: Allocation;
+    fixedSignal: PaperAsset['signal'];
+  }[];
+  recent: (PaperEvent & { engine: 'fixed' | 'adaptive' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' })[];
+};

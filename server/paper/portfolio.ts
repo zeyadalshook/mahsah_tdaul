@@ -1,0 +1,223 @@
+import {
+  PAPER_BUDGET, PAPER_COST, PAPER_DAY_MS, PAPER_ENTRY_MS, PAPER_SIZE, PAPER_STOP,
+  PAPER_SYMBOLS, rejectionLabels, type PaperAccount, type PaperAsset, type PaperEvent, type PaperSymbol, type Outcome,
+} from '../../shared/paperAccount';
+import {
+  DEFAULT_DAILY_LOSS_CAP_PCT, DEFAULT_WEEKLY_LOSS_CAP_PCT, getUtcDayKey, getUtcWeekKey,
+} from '../../shared/lossCapCircuitBreaker';
+import { wantsPosition } from '../../shared/spotReplay';
+import { allocate, type Omission, type SizingMode } from './allocation';
+import { chooseRoute, type V6Rules } from './v6';
+import { selectStrategy } from './selector';
+import { adaptiveStop, cancelEntries, confirmEntry, type V5Rules } from './v5';
+import { PROFIT_TRIGGER, trailHit, type V4Rules } from './v4';
+import { fresh, type Market } from './market';
+
+type Log = (event: PaperEvent) => void;
+export type Policy = { adaptive?: boolean; cost?: number; evidence?: Outcome[]; diagnosticOmission?: Omission; sizingMode?: SizingMode; v4?: V4Rules; v5?: V5Rules; v6?: V6Rules };
+
+export function initialAccount(symbols: readonly PaperSymbol[] = PAPER_SYMBOLS): PaperAccount {
+  const sleeve = PAPER_BUDGET / symbols.length;
+  return {
+    systemState: 'OFF', haltReason: null, lastHeartbeatTime: null,
+    lastPoll: null, lastComplete: null, unavailable: [], decisionDay: null,
+    assets: symbols.map(symbol => ({
+      symbol, cash: sleeve, price: null, priceAt: null, referenceEntry: null, lastExitDay: null, position: null, signal: null,
+    })),
+    realized: 0, costs: 0, closed: 0, peak: PAPER_BUDGET, maxDrawdownPct: 0,
+    day: '', week: '', dayBase: PAPER_BUDGET, weekBase: PAPER_BUDGET, dailyLock: false, weeklyLock: false,
+  };
+}
+
+export function totals(account: PaperAccount, cost = PAPER_COST) {
+  const sleeve = PAPER_BUDGET / account.assets.length;
+  let cash = 0, invested = 0, reference = 0;
+  for (const a of account.assets) {
+    cash += a.cash;
+    if (a.position) invested += a.position.quantity * a.price!;
+    if (a.referenceEntry) {
+      reference += sleeve * (1 - PAPER_SIZE + PAPER_SIZE * a.price! / a.referenceEntry / (1 + cost));
+    }
+  }
+  return { cash, equity: cash + invested, referenceEquity: account.lastComplete ? reference : null };
+}
+
+export function expire(account: PaperAccount, now: number, log: Log) {
+  if (account.systemState === 'PAPER' && now - (account.lastHeartbeatTime ?? 0) >= PAPER_DAY_MS) {
+    account.systemState = 'HALT';
+    account.haltEpoch=(account.haltEpoch??0)+1;
+    account.haltReason = 'انتهت مهلة تأكيد المشغّل بعد 24 ساعة';
+    log({ at: now, action: 'CONTROL', message: account.haltReason });
+  }
+}
+
+// Include unrealized losses. A recovery or manual resume cannot clear a period lock.
+function checkRisk(account: PaperAccount, now: number, log: Log) {
+  const { equity } = totals(account);
+  if (!Number.isFinite(equity) || equity <= 0) throw Error('Invalid portfolio valuation');
+  account.peak = Math.max(account.peak, equity);
+  account.maxDrawdownPct = Math.max(account.maxDrawdownPct, (1 - equity / account.peak) * 100);
+  if (!account.dailyLock && equity <= account.dayBase * (1 - DEFAULT_DAILY_LOSS_CAP_PCT / 100)) {
+    account.dailyLock = true;
+    log({ at: now, action: 'RISK', message: 'بلغت الخسارة الحد اليومي. عُلّق الدخول حتى بداية يوم UTC التالي.' });
+  }
+  if (!account.weeklyLock && equity <= account.weekBase * (1 - DEFAULT_WEEKLY_LOSS_CAP_PCT / 100)) {
+    account.weeklyLock = true;
+    log({ at: now, action: 'RISK', message: 'بلغت الخسارة الحد الأسبوعي. عُلّق الدخول حتى بداية أسبوع UTC التالي.' });
+  }
+}
+
+function sell(account: PaperAccount, a: PaperAsset, now: number, message: string, log: Log, rate: number,
+              kind: 'full' | 'partial' | 'trailing' = 'full') {
+  const position = a.position!;
+  const { plan, entryRegime } = position;
+  const partial = kind === 'partial';
+  const quantity = partial ? position.quantity / 3 : position.quantity;
+  const cost = partial ? position.cost / 3 : position.cost;
+  const gross = a.price! * quantity;
+  const costUsdt = gross * rate;
+  const pnl = gross - costUsdt - cost;
+  a.cash += gross - costUsdt;
+  account.costs += costUsdt;
+  account.realized += pnl;
+  const fill = { entryRoute:position.entryRoute, at:now, symbol:a.symbol, price:a.price!, quantity, costUsdt, pnl, message, plan };
+  if (partial) {
+    position.partial = { at:now, cost, pnl };
+    position.quantity -= quantity;
+    position.cost -= cost;
+    log({ ...fill, action:'PARTIAL' });
+    return;
+  }
+  const tradePnl = pnl + (position.partial?.pnl ?? 0);
+  const originalCost = cost + (position.partial?.cost ?? 0);
+  a.position = null;
+  a.lastExitDay = account.day;
+  account.closed++;
+  log({ ...fill, action:'SELL', tradePnl, trailing:kind === 'trailing' || undefined,
+    outcome: entryRegime && plan ? { at: now, plan, regime: entryRegime, net: tradePnl/originalCost } : undefined });
+}
+
+// Only the latest closed day can trigger an entry. A restart never fills missed trades in the past.
+export function observe(account: PaperAccount, market: Market, now: number, log: Log, policy: Policy = {}) {
+  if (policy.v6 && (policy.v4 || policy.v5 || policy.sizingMode!=='v3')) throw Error('V6 requires the V3 base alone');
+  const timed=policy.v5?.timing || policy.v6?.timing;
+  if (policy.v5 && (policy.v4 || policy.sizingMode!=='v3')) throw Error('V5 requires the V3 base without V4 rules');
+  if (policy.v4 && policy.sizingMode !== 'v3') throw Error('V4 requires V3 sizing');
+  if (policy.sizingMode && !policy.evidence) throw Error('Sizing requires an evidence ledger');
+  const rate = policy.cost ?? PAPER_COST;
+  if (account.systemState === 'OFF' || now <= (account.lastPoll ?? 0)) return;
+  const day = getUtcDayKey(now), week = getUtcWeekKey(now);
+  const midnight = now - now % PAPER_DAY_MS;
+  const previousEquity = totals(account).equity;
+  if (day !== account.day) {
+    if (policy.v5 || policy.v6) {
+      account.dailyRoute=undefined;
+      cancelEntries(account);
+      account.planBudgets=undefined;
+    }
+    account.day = day;
+    account.dayBase = previousEquity;
+    account.dailyLock = false;
+  }
+  if (week !== account.week) {
+    account.week = week;
+    account.weekBase = previousEquity;
+    account.weeklyLock = false;
+  }
+  const unavailable: PaperAccount['unavailable'] = [];
+  for (const a of account.assets) {
+    const sample = market[a.symbol];
+    const valid = fresh(sample, now) && sample.at >= midnight && sample.at >= (a.priceAt ?? 0);
+    const history = sample?.bars;
+    const ready = valid && history?.length === 100 && history[99].time * 1000 === midnight - PAPER_DAY_MS;
+    if (!ready) unavailable.push(a.symbol);
+    a.signal = null;
+    a.selection = undefined;
+    if (!valid) continue;
+    a.price = sample.price;
+    a.priceAt = sample.at;
+    if (ready && (policy.adaptive || policy.evidence)) {
+      a.selection = selectStrategy(history, a.position, now);
+      a.signal = a.selection.signal;
+    } else if (ready) {
+      const hold = wantsPosition(history, 'limited', !!a.position);
+      a.signal = a.position ? (hold ? 'HOLD' : 'EXIT') : (hold ? 'BUY' : 'WAIT');
+    }
+    // Exits continue even when entries are suspended or another market is missing.
+    if (a.position && a.price <= a.position.entry * (1 - PAPER_STOP)) {
+      const reason = 'وقف خسارة محاكى بسعر الرصد';
+      sell(account, a, now, reason, log, rate);
+      if (a.selection) a.selection = { ...a.selection, reason, signal: 'EXIT' };
+      a.signal = 'EXIT';
+    } else if (a.signal === 'EXIT') {
+      sell(account, a, now, a.selection?.reason ?? 'إغلاق تحت أدنى سعر لعشرة أيام', log, rate);
+    } else if (a.position && ((policy.v4?.trailing && trailHit(a.position, a.price)) ||
+      (policy.v5?.exit && adaptiveStop(a.position,a.price,a.selection)))) {
+      const reason = 'تفعيل الوقف المتحرك بسعر الرصد';
+      sell(account, a, now, reason, log, rate, 'trailing');
+      if (a.selection) a.selection = { ...a.selection, reason, signal:'EXIT' };
+      a.signal = 'EXIT';
+    } else if (a.position && policy.v4?.partial && !a.position.partial && a.price / a.position.entry >= PROFIT_TRIGGER) {
+      sell(account, a, now, 'جني ربح على ثلث الكمية', log, rate, 'partial');
+    }
+  }
+
+  if (account.unavailable.join() !== unavailable.join()) {
+    log({ at: now, action: 'FEED', message: unavailable.length
+      ? 'تعليق الدخول لعدم اكتمال البيانات: ' + unavailable.join(', ') : 'عادت بيانات جميع العملات' });
+  }
+  account.unavailable = unavailable;
+  account.lastPoll = now;
+  checkRisk(account, now, log);
+  if (timed && (account.systemState==='HALT' || account.dailyLock || account.weeklyLock))
+    cancelEntries(account);
+  if (unavailable.length) return;
+  account.lastComplete = now;
+  for (const a of account.assets) a.referenceEntry ??= a.price;
+  const first = account.decisionDay !== day;
+  if (first) {
+    account.decisionDay = day;
+    if (policy.v6) account.dailyRoute=chooseRoute(account,market,policy.v6);
+    if (policy.evidence) allocate(account, market, policy.evidence, now, policy.diagnosticOmission,
+      policy.sizingMode, policy.v4, policy.v5?.budgets);
+  } else if (!timed) return;
+  for (const a of account.assets) {
+    const timing=a.allocation?.timing;
+    if (!first && (!timing || timing.status!=='waiting' || a.allocation?.day!==day)) continue;
+    if (a.position || a.signal!=='BUY' || (timing && a.selection?.strategy!==timing.plan)) {
+      if (timing?.status==='waiting') timing.status='cancelled';
+      continue;
+    }
+    const blocked = a.lastExitDay === day ? 'منع إعادة الدخول في يوم الخروج'
+      : account.systemState === 'HALT' ? 'الدخول موقوف'
+      : account.dailyLock || account.weeklyLock ? 'حد الخسارة'
+      : first && now - midnight >= PAPER_ENTRY_MS ? 'انتهت نافذة الدخول' : null;
+    if (blocked) {
+      if (timing) timing.status='cancelled';
+      log({ at: now, action: 'SKIP', symbol: a.symbol, message: blocked });
+      continue;
+    }
+    const sizing = policy.evidence ? a.allocation : undefined;
+    if (sizing?.rejection) {
+      log({ at: now, action: 'SKIP', symbol: a.symbol, message: rejectionLabels[sizing.rejection] });
+      continue;
+    }
+    const plan = a.selection?.strategy;
+    if (plan === 'cash') continue;
+    if (timed) {
+      if (!plan || !sizing || !sizing.fraction) continue;
+      const sample=market[a.symbol]!;
+      if (first) sizing.timing={plan,status:'waiting',reference:sample.bars!.at(-1)!.close};
+      if (!sizing.timing || !confirmEntry(sizing.timing,sample.confirmation,now,sample.at,sample.price)) continue;
+    }
+    const cost = a.cash * (sizing?.fraction ?? PAPER_SIZE);
+    const gross = cost / (1 + rate);
+    const quantity = gross / a.price!;
+    a.position = { cost, quantity, entry: a.price!, openedAt: now, plan, entryRoute:account.dailyRoute, entryRegime: a.selection?.regime };
+    a.cash -= cost;
+    account.costs += cost - gross;
+    log({ at: now, action: 'BUY', entryRoute:account.dailyRoute, symbol: a.symbol, price: a.price!, quantity,
+      costUsdt: cost - gross, plan, allocation: sizing, message: a.selection?.reason ?? 'اختراق أعلى سعر لعشرين يومًا' });
+    checkRisk(account, now, log);
+  }
+}

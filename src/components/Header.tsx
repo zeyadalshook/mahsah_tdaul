@@ -319,7 +319,7 @@ export const Header: React.FC<HeaderProps> = ({
             { id: 'smart-dca', label: 'محاكي التراكم الذكي (Smart DCA)', icon: TrendingUp },
             { id: 'stress-test', label: 'اختبار ضغط المحفظة (Stress Test)', icon: ShieldAlert },
             { id: 'one-click-analysis', label: 'التحليل الشامل بضغطة واحدة', icon: Sparkles },
-            { id: 'live-execution', label: 'محرك التنفيذ الآلي (Kill Switch)', icon: Power },
+            { id: 'live-execution', label: 'محفظة التداول الورقي ومختبر الاستراتيجيات', icon: Power },
             { id: 'execution-liquidity', label: 'جودة التنفيذ والسيولة', icon: Zap },
             { id: 'evidence-gate', label: 'بوابة اعتماد الاستراتيجية', icon: ShieldCheck },
             { id: 'journal', label: 'دفتر التداول', icon: BookOpen },

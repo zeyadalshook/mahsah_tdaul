@@ -1,5 +1,5 @@
 // Shared Market Regime Detector (كاشف نظام السوق)
-// Classifies market state using ADX(14), ATR Percentile (90d), and EMA 20/50/200 alignment.
+// Classifies market state using ADX(14), ATR Percentile (90d), and EMA 20/50/slow alignment (slow spans up to 200 candles).
 // Used identically by Express server (/api/regime/:symbol), AutoTraderEngine, and React UI.
 
 export type MarketRegimeType =
@@ -148,8 +148,9 @@ export function computeAdx14(candles: RegimeCandle[], period = 14): {
   let lastPlusDi = 0;
   let lastMinusDi = 0;
 
-  for (let i = period; i < trList.length; i++) {
-    if (i > period) {
+  // The seed covers transitions 0..period-1. Smooth every subsequent transition exactly once.
+  for (let i = period - 1; i < trList.length; i++) {
+    if (i >= period) {
       smoothTr = smoothTr - smoothTr / period + trList[i];
       smoothPlus = smoothPlus - smoothPlus / period + plusDmList[i];
       smoothMinus = smoothMinus - smoothMinus / period + minusDmList[i];
@@ -238,7 +239,8 @@ export function detectMarketRegime(
   const lastClose = closes[closes.length - 1];
   const ema20Arr = computeEmaSeries(closes, 20);
   const ema50Arr = computeEmaSeries(closes, 50);
-  const ema200Arr = computeEmaSeries(closes, Math.min(200, Math.max(50, closes.length)));
+  const slowPeriod = Math.min(200, Math.max(50, closes.length));
+  const ema200Arr = computeEmaSeries(closes, slowPeriod);
   const ema20 = ema20Arr[ema20Arr.length - 1];
   const ema50 = ema50Arr[ema50Arr.length - 1];
   const ema200 = ema200Arr[ema200Arr.length - 1];
@@ -313,7 +315,7 @@ export function detectMarketRegime(
       regime: 'TRENDING_BULL',
       labelAr: 'اتجاه صاعد واضح (TRENDING_BULL)',
       shortLabelAr: 'اتجاه صاعد',
-      descriptionAr: `ADX(14) = ${adx} (≥ 25) مع محاذاة صاعدة كاملة للمتوسطات EMA 20 > 50 > 200. البيئة مناسبة لاستراتيجيات الاختراق والمتابعة.`,
+      descriptionAr: `ADX(14) = ${adx} (≥ 25) مع محاذاة صاعدة كاملة للمتوسطات EMA 20 > 50 ≥ ${slowPeriod}. البيئة مناسبة لاستراتيجيات الاختراق والمتابعة.`,
       badgeColor: 'emerald',
       adx14: adx,
       plusDi14: plusDi,
@@ -341,7 +343,7 @@ export function detectMarketRegime(
       regime: 'TRENDING_BEAR',
       labelAr: 'اتجاه هابط واضح (TRENDING_BEAR)',
       shortLabelAr: 'اتجاه هابط',
-      descriptionAr: `ADX(14) = ${adx} (≥ 25) مع محاذاة هابطة للمتوسطات EMA 20 < 50 < 200. اتجاه هابط نشط يتطلب حذراً مع صفقات الشراء.`,
+      descriptionAr: `ADX(14) = ${adx} (≥ 25) مع محاذاة هابطة للمتوسطات EMA 20 < 50 ≤ ${slowPeriod}. اتجاه هابط نشط يتطلب حذراً مع صفقات الشراء.`,
       badgeColor: 'rose',
       adx14: adx,
       plusDi14: plusDi,

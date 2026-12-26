@@ -1,14 +1,7 @@
 import { createRoot } from 'react-dom/client';
-import App from './App.tsx';
 import './index.css';
 import { initSentry, Sentry } from './services/sentry';
 import { errorLogger } from './services/errorLogger';
-
-// Initialize Sentry SDK immediately
-initSentry();
-
-// Start background health checking for data sources
-errorLogger.startBackgroundHealthMonitoring();
 
 // Fallback UI for Sentry Error Boundary in Arabic
 function FallbackComponent({ error, resetError }: { error: any; resetError: () => void }) {
@@ -46,8 +39,50 @@ function FallbackComponent({ error, resetError }: { error: any; resetError: () =
   );
 }
 
-createRoot(document.getElementById('root')!).render(
-  <Sentry.ErrorBoundary fallback={FallbackComponent} showDialog={false}>
-    <App />
-  </Sentry.ErrorBoundary>
-);
+const root = createRoot(document.getElementById('root')!);
+if (/^\/paper\/?$/.test(window.location.pathname)) {
+  document.title = 'محفظة التداول الورقي';
+  void import('./components/live/PaperMonitor').then(({ PaperMonitor }) => {
+    root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><PaperMonitor /></main>);
+  });
+} else if (/^\/compare\/?$/.test(window.location.pathname)) {
+  document.title = 'مقارنة محركي التداول الورقي';
+  void import('./components/live/StrategyComparison').then(({ StrategyComparison }) => {
+    root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><StrategyComparison /></main>);
+  });
+} else if (/^\/v6\/?$/.test(window.location.pathname)) {
+  document.title = 'تقييم الإصدار السادس للتداول الورقي';
+  void import('./components/live/V6Panel').then(({ V6Panel }) => {
+    root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><V6Panel /></main>);
+  });
+} else if (/^\/v5\/?$/.test(window.location.pathname)) {
+  document.title = 'تقييم الإصدار الخامس للتداول الورقي';
+  void import('./components/live/V5Panel').then(({ V5Panel }) => {
+    root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><V5Panel /></main>);
+  });
+} else if (/^\/v4\/?$/.test(window.location.pathname)) {
+  document.title = 'تقييم الإصدار الرابع للتداول الورقي';
+  void import('./components/live/V4Panel').then(({ V4Panel }) => {
+    root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><V4Panel /></main>);
+  });
+} else if (/^\/v3\/?$/.test(window.location.pathname)) {
+  document.title = 'تقييم الإصدار الثالث للتداول الورقي';
+  void import('./components/live/V3Panel').then(({ V3Panel }) => {
+    root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><V3Panel /></main>);
+  });
+} else if (/^\/walk-forward\/?$/.test(window.location.pathname)) {
+  document.title = 'الاختبار الزمني لمحركات التداول الورقي';
+  void import('./components/live/WalkForwardPanel').then(({ WalkForwardPanel }) => {
+    root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><WalkForwardPanel /></main>);
+  });
+} else {
+  initSentry();
+  errorLogger.startBackgroundHealthMonitoring();
+  void import('./App').then(({ default: App }) => {
+    root.render(
+      <Sentry.ErrorBoundary fallback={FallbackComponent} showDialog={false}>
+        <App />
+      </Sentry.ErrorBoundary>
+    );
+  });
+}

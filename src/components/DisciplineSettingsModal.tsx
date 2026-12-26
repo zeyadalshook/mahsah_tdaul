@@ -59,12 +59,6 @@ export const DisciplineSettingsModal: React.FC<DisciplineSettingsModalProps> = (
   const [customRules, setCustomRules] = useState<DisciplineCustomRule[]>(settings.customRules || []);
   const [newRuleText, setNewRuleText] = useState('');
 
-  // Binance Read-Only state
-  const [binanceKey, setBinanceKey] = useState(settings.binanceReadOnlyKey || '');
-  const [binanceSecret, setBinanceSecret] = useState('');
-  const [isVerifyingBinance, setIsVerifyingBinance] = useState(false);
-  const [binanceStatus, setBinanceStatus] = useState<string | null>(null);
-
   // Notification / Pending state
   const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
   const [showConfirmPurge, setShowConfirmPurge] = useState(false);
@@ -91,7 +85,6 @@ export const DisciplineSettingsModal: React.FC<DisciplineSettingsModalProps> = (
       coolOffHours,
       timezone,
       customRules,
-      binanceReadOnlyKey: binanceKey.trim() || undefined,
     };
 
     const result = requestSettingsUpdateWithAntiRage(settings, proposed, isRelaxingLimits);
@@ -131,30 +124,6 @@ export const DisciplineSettingsModal: React.FC<DisciplineSettingsModalProps> = (
   // Delete rule
   const handleDeleteRule = (id: string) => {
     setCustomRules(customRules.filter((r) => r.id !== id));
-  };
-
-  // Test Binance Read-Only Key
-  const handleTestBinance = async () => {
-    if (!binanceKey.trim()) return;
-    setIsVerifyingBinance(true);
-    setBinanceStatus(null);
-    try {
-      const resp = await fetch('/api/binance/verify-readonly', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ apiKey: binanceKey, apiSecret: binanceSecret }),
-      });
-      const data = await resp.json();
-      if (!resp.ok) {
-        setBinanceStatus(`❌ ${data.error || 'فشل التحقق من المفتاح'}`);
-      } else {
-        setBinanceStatus(`✓ ${data.message || 'المفتاح مؤكد بصلاحية القراءة فقط حصراً.'}`);
-      }
-    } catch {
-      setBinanceStatus('❌ تعذر الاتصال بخادم التحقق من المفاتيح.');
-    } finally {
-      setIsVerifyingBinance(false);
-    }
   };
 
   // Purge all data
@@ -240,7 +209,7 @@ export const DisciplineSettingsModal: React.FC<DisciplineSettingsModalProps> = (
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            ربط Binance (قراءة فقط)
+            حالة ربط Binance
           </button>
           <button
             onClick={() => setActiveTab('danger')}
@@ -542,52 +511,11 @@ export const DisciplineSettingsModal: React.FC<DisciplineSettingsModalProps> = (
             <div className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
               <div className="flex items-center gap-2 text-amber-400 font-bold">
                 <Key className="w-4 h-4" />
-                <span>ربط اختياري مع حساب Binance (صلاحية قراءة فقط حصراً):</span>
+                <span>مزامنة صفقات Binance غير متاحة حالياً</span>
               </div>
               <p className="text-slate-300 leading-relaxed text-[11px]">
-                يمكنك إدخال مفتاح API بصلاحية <strong>Read-Only</strong> حصراً لمزامنة صفقاتك تلقائياً في دفتر التداول. يرفض التطبيق تماماً أي مفتاح يحتوي على صلاحيات سحب أو تداول لضمان الأمان المطلق.
+                لا يدعم دفتر التداول التحقق من صلاحيات مفاتيح Binance بعد. يمكنك تسجيل صفقاتك يدوياً دون إدخال مفتاح أو سر.
               </p>
-            </div>
-
-            <div className="space-y-3">
-              <div>
-                <label className="block text-slate-400 mb-1 font-semibold">Binance API Key (Read-Only):</label>
-                <input
-                  type="text"
-                  value={binanceKey}
-                  onChange={(e) => setBinanceKey(e.target.value)}
-                  placeholder="vmPU... أو مفتاحك بصلاحية القراءة فقط"
-                  className="w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-white font-mono text-xs focus:border-emerald-500 outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-slate-400 mb-1 font-semibold">Binance API Secret (اختياري للتحقق):</label>
-                <input
-                  type="password"
-                  value={binanceSecret}
-                  onChange={(e) => setBinanceSecret(e.target.value)}
-                  placeholder="••••••••••••••••••••••••"
-                  className="w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-white font-mono text-xs focus:border-emerald-500 outline-none"
-                />
-              </div>
-
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={handleTestBinance}
-                  disabled={isVerifyingBinance || !binanceKey.trim()}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition-colors disabled:opacity-40"
-                >
-                  {isVerifyingBinance ? 'جاري التحقق الأمني...' : 'فحص الاتصال وتأكيد القراءة فقط'}
-                </button>
-              </div>
-
-              {binanceStatus && (
-                <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs">
-                  {binanceStatus}
-                </div>
-              )}
             </div>
           </div>
         )}

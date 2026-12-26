@@ -1,3 +1,5 @@
+import { PaperEngine } from './server/paper/engine';
+import { paperRouter } from './server/paper/routes';
 import express, { Request, Response } from 'express';
 import http from 'http';
 import dotenv from 'dotenv';
@@ -1625,77 +1627,10 @@ app.get('/api/trades/large/:symbol', async (req: Request, res: Response) => {
   }
 });
 
-// 6.46) Automated Execution Service Endpoints & Safety Systems
-let serverExecutionState: 'OFF' | 'PAPER' | 'TESTNET' | 'LIVE_SMALL' | 'LIVE' | 'HALT' = 'PAPER';
-let serverHaltReason: string | null = null;
-let lastServerHeartbeat = Date.now();
-let serverPendingOrders: any[] = [];
-
-// Kill Switch
-app.post('/api/execution/kill-switch', (req: Request, res: Response) => {
-  serverExecutionState = 'HALT';
-  serverHaltReason = req.body?.reason || 'تم تفعيل زر الإيقاف الطارئ (Kill Switch)';
-  serverPendingOrders = [];
-  return res.json({
-    status: 'HALT',
-    message: 'تم تفعيل الإيقاف الطارئ بنجاح وإلغاء جميع الأوامر المعلقة.',
-    timestamp: Date.now(),
-  });
-});
-
-// Resume from HALT
-app.post('/api/execution/resume', (req: Request, res: Response) => {
-  const targetPhase = req.body?.phase || 'PAPER';
-  serverExecutionState = targetPhase;
-  serverHaltReason = null;
-  lastServerHeartbeat = Date.now();
-  return res.json({
-    status: serverExecutionState,
-    message: `تم استئناف التداول في وضع ${serverExecutionState}`,
-    timestamp: Date.now(),
-  });
-});
-
-// Get state & heartbeat
-app.get('/api/execution/state', (req: Request, res: Response) => {
-  if (Date.now() - lastServerHeartbeat > 24 * 3600 * 1000 && serverExecutionState !== 'HALT') {
-    serverExecutionState = 'HALT';
-    serverHaltReason = 'توقف نبض الحياة (Dead-Man Switch Heartbeat Expired)';
-  }
-
-  return res.json({
-    systemState: serverExecutionState,
-    haltReason: serverHaltReason,
-    lastHeartbeatTime: lastServerHeartbeat,
-    pendingOrdersCount: serverPendingOrders.length,
-    timestamp: Date.now(),
-  });
-});
-
-// Heartbeat acknowledge
-app.post('/api/execution/heartbeat', (req: Request, res: Response) => {
-  lastServerHeartbeat = Date.now();
-  return res.json({ success: true, timestamp: lastServerHeartbeat });
-});
-
-
-// Telegram Bot Webhook / Command Handler (/halt, /status, /positions, /pnl, /heartbeat)
-app.post('/api/execution/telegram/webhook', (req: Request, res: Response) => {
-  const text = (req.body?.message?.text || '').trim().toLowerCase();
-  if (text.startsWith('/halt')) {
-    serverExecutionState = 'HALT';
-    serverHaltReason = 'أمر إيقاف طارئ من بوت Telegram (/halt)';
-    return res.json({ text: '🚨 تم تفعيل الإيقاف الطارئ فوراً (HALT). جميع أوامر الدخول أُلغيت.' });
-  }
-  if (text.startsWith('/status')) {
-    return res.json({ text: `حالة المحرك: ${serverExecutionState}\nآخر نبض: قبل ${Math.round((Date.now() - lastServerHeartbeat)/1000)} ثانية` });
-  }
-  if (text.startsWith('/heartbeat')) {
-    lastServerHeartbeat = Date.now();
-    return res.json({ text: '❤️ تم تأكيد نبض الحياة بنجاح.' });
-  }
-  return res.json({ ok: true });
-});
+// Dedicated paper account tables. No shared mutable browser simulation state.
+const paper = new PaperEngine(sqliteDb.dbPath);
+const paperApi = paperRouter(paper, process.env);
+app.use('/api/execution', paperApi.router);
 
 // 6.5) Correlation Matrix Endpoint (Current Coin vs Top 5 Cryptos)
 app.get('/api/correlation/:symbol', async (req: Request, res: Response) => {
@@ -5254,7 +5189,9 @@ async function startServer() {
     });
   }
 
+  httpServer.once('close', () => paper.close());
   httpServer.listen(PORT, HOST, () => {
+    if (paperApi.enabled) paper.start();
     console.log(`🚀 خادم القراءة الفنية والأساسية يعمل على المنفذ ${PORT}`);
   });
 }

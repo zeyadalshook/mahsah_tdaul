@@ -146,7 +146,7 @@ export class OrderManager {
       const exitSide = pos.side === 'long' ? 'sell' : 'buy';
       const clientOrderId = `close_${pos.id}_${Date.now()}`;
 
-      await this.adapter.createOrder({
+      const exit = await this.adapter.createOrder({
         clientOrderId,
         symbol: pos.symbol,
         side: exitSide,
@@ -155,7 +155,15 @@ export class OrderManager {
         quantity: pos.quantity,
       });
 
+      if (exit.clientOrderId !== clientOrderId || exit.symbol !== pos.symbol || exit.side !== exitSide) {
+        throw new Error('Mismatched exit confirmation');
+      }
+      this.orders.set(clientOrderId, exit);
+      if (exit.state !== 'FILLED' || exit.executedQuantity !== pos.quantity) {
+        throw new Error('Exit incomplete. Reconcile remaining quantity before retrying.');
+      }
       this.openPositions.delete(pos.id);
+      this.saveState();
       closedCount++;
     }
 

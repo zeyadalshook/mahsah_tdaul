@@ -87,9 +87,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       {
         id: 'tool-live-exec',
         category: 'tool',
-        titleAr: 'محرك التنفيذ الآلي ومفتاح الطوارئ (Kill Switch)',
-        subtitleAr: 'مراقبة الحواجز السلوكية الـ 10 وإغلاق الطوارئ',
-        keywords: 'kill switch execution طوارئ تنفيذ حواجز',
+        titleAr: 'محفظة التداول الورقي ومختبر الاستراتيجيات',
+        subtitleAr: 'متابعة محفظة الخادم وإيقاف الدخول ومقارنة الاستراتيجيات',
+        keywords: 'paper kill switch execution طوارئ تنفيذ حواجز محرك',
         action: () => onNavigateTool('live-execution'),
       },
       {
