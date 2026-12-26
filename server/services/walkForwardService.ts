@@ -104,7 +104,9 @@ function simulateWindowStrategy(
   feePctPerSide: number,
   slippagePct = 0.05,
   symbol = 'BTC',
-  timeframe = '4h'
+  timeframe = '4h',
+  antiBlowoffGuard = false,
+  antiBlowoffMaxAtrAboveEma20 = 2.5
 ): {
   totalReturnPct: number;
   maxDrawdownPct: number;
@@ -127,6 +129,8 @@ function simulateWindowStrategy(
       rsiMin: 42,
       rsiMax: params.rsiMax,
     },
+    antiBlowoffGuard,
+    antiBlowoffMaxAtrAboveEma20,
   });
 
   return {
@@ -275,6 +279,8 @@ export function runWalkForwardAnalysis(
     monteCarloIterations?: number;
     seed?: number;
     dataSource?: 'live' | 'fallback';
+    antiBlowoffGuard?: boolean;
+    antiBlowoffMaxAtrAboveEma20?: number;
   } = {}
 ): WalkForwardFullReport {
   const symbol = (options.symbol || 'BTC').toUpperCase();
@@ -310,10 +316,10 @@ export function runWalkForwardAnalysis(
     // 1. Optimize strictly on In-Sample
     let bestParams = PARAM_GRID[0];
     let bestScore = -Infinity;
-    let bestIsStats = simulateWindowStrategy(isSlice, bestParams, feePctPerSide, slippagePct, symbol, timeframe);
+    let bestIsStats = simulateWindowStrategy(isSlice, bestParams, feePctPerSide, slippagePct, symbol, timeframe, Boolean(options.antiBlowoffGuard), options.antiBlowoffMaxAtrAboveEma20 ?? 2.5);
 
     for (const candidate of PARAM_GRID) {
-      const stats = simulateWindowStrategy(isSlice, candidate, feePctPerSide, slippagePct, symbol, timeframe);
+      const stats = simulateWindowStrategy(isSlice, candidate, feePctPerSide, slippagePct, symbol, timeframe, Boolean(options.antiBlowoffGuard), options.antiBlowoffMaxAtrAboveEma20 ?? 2.5);
       // Balanced objective: return minus drawdown penalty
       const score = stats.totalReturnPct - stats.maxDrawdownPct * 0.4;
       if (score > bestScore) {
@@ -324,7 +330,7 @@ export function runWalkForwardAnalysis(
     }
 
     // 2. Evaluate strictly untouched on Out-of-Sample
-    const oosStats = simulateWindowStrategy(oosSlice, bestParams, feePctPerSide, slippagePct, symbol, timeframe);
+    const oosStats = simulateWindowStrategy(oosSlice, bestParams, feePctPerSide, slippagePct, symbol, timeframe, Boolean(options.antiBlowoffGuard), options.antiBlowoffMaxAtrAboveEma20 ?? 2.5);
     allOosTradeReturns.push(...oosStats.tradeReturnsPct);
 
     // Annualize-equivalent ratio per bar for fair IS vs OOS WFE

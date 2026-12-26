@@ -75,7 +75,7 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
       const res = await fetch('/api/backtest/multi-coin-audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ seed: replaySeed }),
+        body: JSON.stringify({ seed: replaySeed, persistGraduation: true }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || 'فشل ماسح اختبار الحقيقة متعدد العملات.');
@@ -536,10 +536,10 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h4 className="text-sm font-bold text-slate-100">
-              ماسح اختبار الحقيقة متعدد العملات (BTC / ETH / SOL)
+              ماسح اختبار الحقيقة متعدد العملات (كل أرشيف السبوت المحلي)
             </h4>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              يشغّل الإعادة العشوائية القصيرة والسوينغ + Walk-Forward + حالة بوابة الترقية لكل عملة، ويعرض مقارنة جاهزية صادقة بعد عمولة 0.1% والانزلاق.
+              يفحص كل عملات الأرشيف المحلي، ثم يبني محفظة سبوت متنوعة خارج العينة مع سقف الارتباط وتحجيم ATR وعمولة 0.1% والانزلاق.
             </p>
           </div>
           <button
@@ -548,18 +548,42 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
             disabled={isRunningAudit}
             className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
           >
-            {isRunningAudit ? 'جارٍ الفحص...' : 'تشغيل فحص BTC / ETH / SOL'}
+            {isRunningAudit ? 'جارٍ الفحص...' : 'تشغيل فحص كل العملات والمحفظة'}
           </button>
         </div>
         {auditError && (
           <div className="p-2 rounded bg-rose-950/35 border border-rose-500/40 text-xs text-rose-200">{auditError}</div>
         )}
         {auditReport && (
+          <>
+          <div
+            data-testid="portfolio-truth-verdict"
+            className="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2"
+          >
+            <div className="text-xs font-bold text-slate-100">ملخص المحفظة المتنوعة (Portfolio Truth Verdict)</div>
+            <p className="text-[11px] text-slate-300 leading-relaxed">{auditReport.portfolio.verdictAr}</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono">
+              <div>صفقات OOS: <span className="text-slate-100">{auditReport.portfolio.oosTrades}</span></div>
+              <div>PF: <span className="text-sky-300">{auditReport.portfolio.profitFactor}</span></div>
+              <div>Sharpe/Sortino: <span className="text-slate-100">{auditReport.portfolio.sharpeRatio} / {auditReport.portfolio.sortinoRatio}</span></div>
+              <div>DD: <span className="text-rose-300">-{auditReport.portfolio.maxDrawdownPct}%</span></div>
+              <div>WFE: <span className="text-slate-100">{auditReport.portfolio.walkForwardEfficiencyPct}%</span></div>
+              <div>عائد: <span className={auditReport.portfolio.totalReturnPct >= 0 ? 'text-emerald-300' : 'text-rose-300'}>{auditReport.portfolio.totalReturnPct}%</span></div>
+              <div>الترقية: <span className="text-amber-200">{auditReport.portfolio.graduation.eligible ? 'مؤهلة' : 'مقفولة'}</span></div>
+              <div>تخطي ارتباط: <span className="text-slate-100">{auditReport.portfolio.skippedByCorrelationCap}</span></div>
+            </div>
+            <div className="text-[11px] text-slate-300">
+              مؤهلة للمحاكاة الحية: <span className="text-emerald-300">{auditReport.qualifiedSymbols.join('، ') || 'لا يوجد'}</span>
+              {' · '}
+              محجوبة: <span className="text-rose-300">{auditReport.filteredOutSymbols.join('، ') || 'لا يوجد'}</span>
+            </div>
+          </div>
           <div className="overflow-x-auto border border-slate-800 rounded-lg">
             <table className="w-full text-[11px] text-right">
               <thead className="bg-slate-900 text-slate-400">
                 <tr>
                   <th className="py-1.5 px-2">العملة</th>
+                  <th className="py-1.5 px-2">الأهلية</th>
                   <th className="py-1.5 px-2">إعادة قصيرة</th>
                   <th className="py-1.5 px-2">إعادة سوينغ</th>
                   <th className="py-1.5 px-2">Walk-Forward</th>
@@ -572,6 +596,7 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
                 {auditReport.rows.map((row) => (
                   <tr key={row.symbol}>
                     <td className="py-1.5 px-2 font-mono font-bold text-slate-100">{row.symbol}</td>
+                    <td className={`py-1.5 px-2 ${row.qualified ? 'text-emerald-300' : 'text-rose-300'}`}>{row.qualificationLabelAr}</td>
                     <td className="py-1.5 px-2 font-mono">
                       <span className={row.shortReplay.verdict === 'PASS' ? 'text-emerald-300' : 'text-rose-300'}>
                         {row.shortReplay.verdict}
@@ -597,6 +622,7 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 

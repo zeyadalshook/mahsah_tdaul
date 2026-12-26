@@ -36,6 +36,8 @@ export interface SpotStrategySimOptions {
   slippagePct?: number;
   initialCapitalUsdt?: number;
   params?: Partial<SpotStrategyParams>;
+  antiBlowoffGuard?: boolean;
+  antiBlowoffMaxAtrAboveEma20?: number;
 }
 
 export interface SpotStrategyTrade {
@@ -119,6 +121,40 @@ export function simonsSizeMultiplier(statConfidenceScore: number): number {
   return 0.4;
 }
 
+export interface AntiBlowoffGuardInput {
+  close: number;
+  high: number;
+  low: number;
+  ema20: number;
+  atr: number;
+  atrPercentile90d: number;
+  maxAtrAboveEma20?: number;
+  maxAtrPercentile?: number;
+  maxRangeAtrMult?: number;
+}
+
+/** Universal entry guard: skip blowoff extensions and panic/volatility spikes. */
+export function evaluateAntiBlowoffGuard(input: AntiBlowoffGuardInput): {
+  blocked: boolean;
+  reason: 'none' | 'ema_extension' | 'atr_percentile' | 'range_spike';
+} {
+  const atr = Math.max(0, Number(input.atr) || 0);
+  const maxExt = input.maxAtrAboveEma20 ?? 2.5;
+  const maxPct = input.maxAtrPercentile ?? 92;
+  const maxRange = input.maxRangeAtrMult ?? 2.5;
+  if (atr > 0 && input.close > input.ema20 + maxExt * atr) {
+    return { blocked: true, reason: 'ema_extension' };
+  }
+  if (Number(input.atrPercentile90d) >= maxPct) {
+    return { blocked: true, reason: 'atr_percentile' };
+  }
+  const range = Math.max(0, input.high - input.low);
+  if (atr > 0 && range > maxRange * atr) {
+    return { blocked: true, reason: 'range_spike' };
+  }
+  return { blocked: false, reason: 'none' };
+}
+
 export function isSpotLongRegimeAllowed(
   regime: MarketRegimeType,
   _emaAlignment?: 'BULLISH' | 'BEARISH' | 'MIXED'
@@ -151,6 +187,8 @@ export function simulateSpotOnlyStrategy(
   const initialCapital = Math.max(1, options.initialCapitalUsdt ?? 10000);
   const params: SpotStrategyParams = { ...DEFAULT_SPOT_STRATEGY_PARAMS, ...(options.params || {}) };
   const activeStart = Math.max(0, Math.floor(options.activeStartIndex ?? 0));
+  const antiBlowoffGuard = Boolean(options.antiBlowoffGuard);
+  const antiBlowoffMaxAtrAboveEma20 = options.antiBlowoffMaxAtrAboveEma20 ?? 2.5;
 
   const empty: SpotStrategySimResult = {
     totalReturnPct: 0,
@@ -171,6 +209,7 @@ export function simulateSpotOnlyStrategy(
   const closes = candles.map((c) => c.close);
   const emaFast = computeEmaSeries(closes, params.fastEma);
   const emaSlow = computeEmaSeries(closes, params.slowEma);
+  const ema20 = computeEmaSeries(closes, 20);
   const rsi = computeRsiSeries(closes, 14);
   const atr = computeWilderAtrSeries(candles, 14);
 
@@ -312,6 +351,18 @@ export function simulateSpotOnlyStrategy(
     if (signal.open > 0 && signal.close < signal.open * 0.985) continue;
     if (!(emaFast[s] > emaSlow[s] && closes[s] > emaSlow[s])) continue;
     if (!(rsi[s] >= params.rsiMin && rsi[s] <= params.rsiMax)) continue;
+    if (antiBlowoffGuard) {
+      const guard = evaluateAntiBlowoffGuard({
+        close: closes[s],
+        high: candles[s].high,
+        low: candles[s].low,
+        ema20: ema20[s] ?? closes[s],
+        atr: atr[s] || 0,
+        atrPercentile90d: regime.atrPercentile90d,
+        maxAtrAboveEma20: antiBlowoffMaxAtrAboveEma20,
+      });
+      if (guard.blocked) continue;
+    }
 
     const simons = evaluateStatisticalSignalFilter({
       candles: window,

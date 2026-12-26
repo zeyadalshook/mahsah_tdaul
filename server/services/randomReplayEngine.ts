@@ -19,6 +19,8 @@ export interface RandomReplayOptions {
   initialCapitalUsdt?: number; // default 10000
   dataSource?: 'live' | 'fallback';
   horizonPreset?: 'short' | 'swing';
+  antiBlowoffGuard?: boolean;
+  antiBlowoffMaxAtrAboveEma20?: number;
 }
 
 export const REPLAY_HORIZON_PRESETS = {
@@ -150,6 +152,8 @@ function simulateSingleReplayPeriod(
     feePctPerSide: number;
     slippagePct: number;
     initialCapitalUsdt: number;
+    antiBlowoffGuard?: boolean;
+    antiBlowoffMaxAtrAboveEma20?: number;
   }
 ): {
   regime: MarketRegimeType;
@@ -180,6 +184,8 @@ function simulateSingleReplayPeriod(
     slippagePct: options.slippagePct,
     initialCapitalUsdt: options.initialCapitalUsdt,
     activeStartIndex: activeOffset,
+    antiBlowoffGuard: options.antiBlowoffGuard,
+    antiBlowoffMaxAtrAboveEma20: options.antiBlowoffMaxAtrAboveEma20,
   });
 
   const blockedByRegime =
@@ -298,6 +304,8 @@ export function runRandomHistoricalReplay(
         feePctPerSide,
         slippagePct,
         initialCapitalUsdt,
+        antiBlowoffGuard: options.antiBlowoffGuard,
+        antiBlowoffMaxAtrAboveEma20: options.antiBlowoffMaxAtrAboveEma20,
       });
 
       const periodResult: ReplayPeriodResult = {

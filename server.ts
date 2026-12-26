@@ -4879,12 +4879,31 @@ app.post('/api/backtest/random-replay', async (req: Request, res: Response) => {
   }
 });
 
-// 1b) Multi-coin truth-test scanner (BTC / ETH / SOL)
+function listLocalArchiveSymbols(): string[] {
+  try {
+    const dataDir = path.resolve(process.cwd(), 'data');
+    return fs
+      .readdirSync(dataDir)
+      .filter((name) => /^[A-Z0-9]+USDT\.json$/i.test(name))
+      .map((name) => name.replace(/USDT\.json$/i, '').toUpperCase())
+      .filter((sym) => {
+        const candles = loadLocalDailyHistory(sym);
+        return Boolean(candles && candles.length >= 400);
+      })
+      .sort();
+  } catch {
+    return ['BTC', 'ETH', 'SOL'];
+  }
+}
+
+// 1b) Multi-coin truth-test scanner for every local Spot archive + diversified portfolio
 app.post('/api/backtest/multi-coin-audit', async (req: Request, res: Response) => {
   try {
     const seed = Number(req.body?.seed ?? 2026);
+    const persistGraduation = Boolean(req.body?.persistGraduation);
+    const symbols = listLocalArchiveSymbols();
     const candlesBySymbol: Record<string, { candles: WfCandle[]; dataSource: 'live' | 'fallback'; timeframe: string }> = {};
-    for (const symbol of ['BTC', 'ETH', 'SOL'] as const) {
+    for (const symbol of symbols) {
       const loaded = await loadHistoricalReplayCandles(symbol, '1d');
       candlesBySymbol[symbol] = {
         candles: loaded.candles.map((c, i) => ({
@@ -4904,7 +4923,10 @@ app.post('/api/backtest/multi-coin-audit', async (req: Request, res: Response) =
       feePctPerSide: 0.1,
       slippagePct: 0.05,
     });
-    return res.json(report);
+    if (persistGraduation) {
+      sqliteDb.saveStrategyGraduation(report.portfolio.graduation);
+    }
+    return res.json({ ...report, graduationPersisted: persistGraduation });
   } catch (err: any) {
     return res.status(500).json({ error: err?.message || 'تعذر تشغيل ماسح اختبار الحقيقة متعدد العملات.' });
   }
