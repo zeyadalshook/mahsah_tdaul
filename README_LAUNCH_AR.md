@@ -53,11 +53,17 @@ npx tsx scripts/backupSqlite.ts
   ```env
   DRY_RUN=true
   TESTNET_ENABLED=true
+  TESTNET_AUTO_BRIDGE=true
+  TESTNET_MAX_SLIPPAGE_ALERT_BPS=100
   BINANCE_TESTNET_API_KEY=<مفتاح_تيستنت_فقط>
   BINANCE_TESTNET_API_SECRET=<سر_تيستنت_فقط>
   ```
-- جميع أوامر الشراء تتطلب `clientOrderId` (لمنع التكرار)، وترفق تلقائياً أمر وقف خسارة حقيقي `STOP_LOSS_LIMIT` في Testnet. شغّل المطابقة الدورية عبر:
-  `POST /api/execution/testnet/reconcile` (توقف الدخول تلقائياً عند أي فرق أرصدة يتجاوز `1%`).
+- عند تفعيل `TESTNET_AUTO_BRIDGE=true` يُمرَّر كل تنفيذ `BUY/SELL` ملتزم في `PaperEngine` تلقائياً إلى `Binance Spot Testnet` عبر [`PaperToTestnetBridge`](server/execution/paperTestnetBridge.ts) بعد تقريب الكمية والأسعار حسب فلاتر البورصة (`LOT_SIZE`، `STEP_SIZE`، `PRICE_FILTER`، `MIN_NOTIONAL`)، مع تسجيل الانزلاق والفجوة الفورية بين الورقي وTestnet في جدول `testnet_drift_v1`.
+- المسارات المتاحة (كلها مقفلة برمز المشغّل):
+  - `POST /api/execution/testnet/sync-filters` لمزامنة فلاتر `exchangeInfo` من `testnet.binance.vision`.
+  - `GET /api/execution/testnet/drift` لمراجعة ملخص الانزلاق الفعلي (`avgSlippageBps`, `maxAbsSlippageBps`, `totalDriftUsdt`).
+  - `POST /api/execution/testnet/reconcile` للمطابقة الدورية للأرصدة والأوامر المعلّقة (توقف الدخول تلقائياً عند أي فرق يتجاوز `1%`).
+- جميع أوامر الشراء تتطلب `clientOrderId` (لمنع التكرار)، وترفق تلقائياً أمر وقف خسارة حقيقي `STOP_LOSS_LIMIT` في Testnet. ولا يؤدي أي فشل في Testnet إلى تعطيل أو التراجع عن خروج وقائي في `PaperEngine`.
 
 ---
 

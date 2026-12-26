@@ -1,6 +1,7 @@
 import { PAPER_DAY_MS, PAPER_SIZE, type DailyRoute, type Allocation, type Outcome, type PaperAccount, type PaperAsset } from '../../shared/paperAccount';
 import type { Bar } from '../../shared/spotReplay';
-import { assessOpportunity, sizeOpportunities, type V9Rules } from './v9';
+import { sizeV10Opportunities, type V10Rules } from './v10';
+import { assessOpportunity, sizeOpportunities, V9, type V9Rules } from './v9';
 import { participationWeight } from './v8';
 import { capEntry, refineEntry, type V7Rules } from './v7';
 import { applyPlanLimits, planWeights } from './v5';
@@ -116,16 +117,18 @@ function screen(asset: PaperAsset, bars: Bar[], outcomes: Outcome[], at: number,
 }
 
 // Screen all candidates before sizing so symbol iteration order does not decide the correlation penalty.
-export function allocate(account: PaperAccount, market: Market, outcomes: Outcome[], at: number, omit?: Omission, mode: SizingMode = 'v2', v4?: V4Rules, budgets = false, v7?: V7Rules, blend = false, v9?: V9Rules, depth = 1) {
+export function allocate(account: PaperAccount, market: Market, outcomes: Outcome[], at: number, omit?: Omission, mode: SizingMode = 'v2', v4?: V4Rules, budgets = false, v7?: V7Rules, blend = false, v9?: V9Rules, depth = 1, v10?: V10Rules) {
   if (mode !== 'v2' && omit) throw Error('Only V2 supports diagnostic omissions');
   if (v4) {
     if (mode !== 'v3') throw Error('V4 requires V3 sizing');
     rankMarket(account, market, v4);
   }
+  const effectiveV9 = v10 ? V9 : v9;
+  const effectiveBlend = v10 ? true : blend;
   const all = account.assets;
   for (const asset of all) {
     asset.allocation = !asset.position && asset.signal === 'BUY'
-      ? screen(asset,market[asset.symbol]!.bars!,outcomes,at,account.day,mode,omit,v4,account.dailyRoute,v7,blend,v9) : undefined;
+      ? screen(asset,market[asset.symbol]!.bars!,outcomes,at,account.day,mode,omit,v4,account.dailyRoute,v7,effectiveBlend,effectiveV9) : undefined;
   }
   if (omit === 'sizing') return;
   const peers = all.filter(a => a.position || a.allocation?.fraction);
@@ -145,9 +148,14 @@ export function allocate(account: PaperAccount, market: Market, outcomes: Outcom
     if (a.allocation?.fraction) capEntry(a.allocation, a.cash, equity);
   }
   if (budgets) applyPlanLimits(account,equity,planWeights(outcomes,trainingWindow(at)));
-  const room = v9 ? sizeOpportunities(account, market, equity, v9, depth) : Infinity;
+  const room = v10
+    ? sizeV10Opportunities(account, market, equity, v10, depth)
+    : v9
+    ? sizeOpportunities(account, market, equity, v9, depth)
+    : Infinity;
+  const dailyBudget = v10 ? v10.dailyBudget : DAILY_ENTRY_BUDGET;
   const requested = all.reduce((sum, a) => sum + a.cash * (a.allocation?.fraction ?? 0), 0);
-  const scale = requested > 0 ? Math.min(1, Math.min(room, DAILY_ENTRY_BUDGET * equity) / requested) : 1;
+  const scale = requested > 0 ? Math.min(1, Math.min(room, dailyBudget * equity) / requested) : 1;
   for (const a of all) {
     if (!a.allocation?.fraction) continue;
     a.allocation.budgetScale = scale;

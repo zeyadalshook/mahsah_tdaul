@@ -14,7 +14,12 @@ export class PaperEngine {
   private polling = false;
   private closed = false;
 
-  constructor(path: string, private read: MarketReader = publicSpotReader(), private clock = Date.now) {
+  constructor(
+    path: string,
+    private read: MarketReader = publicSpotReader(),
+    private clock = Date.now,
+    private onEvent?: (event: PaperEvent) => void,
+  ) {
     this.db = new Database(path);
     this.db.pragma('journal_mode = WAL');
     this.comparison = new PaperComparisonStore(this.db);
@@ -36,13 +41,15 @@ export class PaperEngine {
 
   // Always re-read under a write lock after async I/O. State and its fills commit together.
   private transaction(change?: Update, withSnapshot = false) {
-    return this.db.transaction(() => {
+    const emitted: PaperEvent[] = [];
+    const result = this.db.transaction(() => {
       const now = this.clock();
       const { state } = this.db.prepare('SELECT state FROM paper_account_v1 WHERE id=1').get() as { state: string };
       const account: PaperAccount = JSON.parse(state);
       const log = (event: PaperEvent) => {
         this.db.prepare('INSERT INTO paper_events_v1(recorded_at,event) VALUES (?,?)')
           .run(event.at, JSON.stringify(event));
+        emitted.push(event);
       };
       const previous = account.lastComplete;
       expire(account, now, log);
@@ -69,6 +76,13 @@ export class PaperEngine {
       }
       return { ...account, comparison, timestamp: now, ...balances, history, events: events.map(row => JSON.parse(row.event) as PaperEvent) };
     }).immediate();
+    if (this.onEvent && emitted.length > 0) {
+      for (const e of emitted) {
+        try { this.onEvent(e); }
+        catch { console.error('Paper event listener failed; committed paper state preserved.'); }
+      }
+    }
+    return result;
   }
 
   snapshot(): PaperSnapshot {

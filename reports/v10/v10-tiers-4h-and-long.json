@@ -1,0 +1,2991 @@
+{
+  "generatedAt": "2026-12-26T22:28:28.865Z",
+  "baskets4h": [
+    {
+      "scenario": "core_2022_2025",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT",
+        "LTCUSDT",
+        "ADAUSDT",
+        "XRPUSDT"
+      ],
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": 1446.87,
+          "total": 14.47,
+          "cagr": 3.44,
+          "maxDrawdown": 3.49,
+          "sharpe": 0.96,
+          "calmar": 0.99,
+          "closed": 215,
+          "winPct": 36.28,
+          "profitFactor": 2.279,
+          "costs": 91.43,
+          "slippage": 0,
+          "exposure": 3.22,
+          "locks": 0,
+          "topCoin": "SOLUSDT",
+          "loco": 993.51,
+          "annual": {
+            "2022": -2.35,
+            "2023": 7.23,
+            "2024": 7.91,
+            "2025": 1.31
+          },
+          "v10BalMinusEngine95": {
+            "low": 0.49,
+            "high": 89.99
+          }
+        },
+        {
+          "id": "v9",
+          "net": 2255.59,
+          "total": 22.56,
+          "cagr": 5.22,
+          "maxDrawdown": 4.91,
+          "sharpe": 1.1,
+          "calmar": 1.06,
+          "closed": 200,
+          "winPct": 38.5,
+          "profitFactor": 2.601,
+          "costs": 121,
+          "slippage": 0,
+          "exposure": 3.75,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1309.47,
+          "annual": {
+            "2022": -3.11,
+            "2023": 11.08,
+            "2024": 11.57,
+            "2025": 2.07
+          },
+          "v10BalMinusEngine95": {
+            "low": -1.01,
+            "high": 69.47
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 2452.05,
+          "total": 24.52,
+          "cagr": 5.64,
+          "maxDrawdown": 4.82,
+          "sharpe": 1.13,
+          "calmar": 1.17,
+          "closed": 194,
+          "winPct": 38.66,
+          "profitFactor": 2.764,
+          "costs": 118.36,
+          "slippage": 0,
+          "exposure": 4.21,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1566.88,
+          "annual": {
+            "2022": -3.18,
+            "2023": 10.92,
+            "2024": 13.3,
+            "2025": 2.34
+          },
+          "v10BalMinusEngine95": {
+            "low": -0.98,
+            "high": 64.22
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 2362.89,
+          "total": 23.63,
+          "cagr": 5.45,
+          "maxDrawdown": 4.51,
+          "sharpe": 1.12,
+          "calmar": 1.21,
+          "closed": 194,
+          "winPct": 38.66,
+          "profitFactor": 2.77,
+          "costs": 114.03,
+          "slippage": 0,
+          "exposure": 4.13,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1498.06,
+          "annual": {
+            "2022": -2.93,
+            "2023": 9.79,
+            "2024": 13.27,
+            "2025": 2.41
+          },
+          "v10BalMinusEngine95": {
+            "low": -0.88,
+            "high": 66.36
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 4339.98,
+          "total": 43.4,
+          "cagr": 9.43,
+          "maxDrawdown": 8.07,
+          "sharpe": 1.12,
+          "calmar": 1.17,
+          "closed": 195,
+          "winPct": 38.46,
+          "profitFactor": 2.694,
+          "costs": 219.67,
+          "slippage": 0,
+          "exposure": 7.26,
+          "locks": 8,
+          "topCoin": "XRPUSDT",
+          "loco": 2689.95,
+          "annual": {
+            "2022": -5.28,
+            "2023": 18.35,
+            "2024": 22.74,
+            "2025": 4.22
+          },
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 6036.43,
+          "total": 60.36,
+          "cagr": 12.53,
+          "maxDrawdown": 11.36,
+          "sharpe": 1.1,
+          "calmar": 1.1,
+          "closed": 196,
+          "winPct": 38.78,
+          "profitFactor": 2.607,
+          "costs": 324.55,
+          "slippage": 0,
+          "exposure": 9.99,
+          "locks": 19,
+          "topCoin": "XRPUSDT",
+          "loco": 3771.75,
+          "annual": {
+            "2022": -7.43,
+            "2023": 25.53,
+            "2024": 30.56,
+            "2025": 5.7
+          },
+          "v10BalMinusEngine95": {
+            "low": -69.67,
+            "high": 1.41
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "core_cost30",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT",
+        "LTCUSDT",
+        "ADAUSDT",
+        "XRPUSDT"
+      ],
+      "costBps": 30,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": 1336.83,
+          "total": 13.37,
+          "cagr": 3.19,
+          "maxDrawdown": 3.73,
+          "sharpe": 0.9,
+          "calmar": 0.86,
+          "closed": 215,
+          "winPct": 35.35,
+          "profitFactor": 2.137,
+          "costs": 180.87,
+          "slippage": 0,
+          "exposure": 3.2,
+          "locks": 0,
+          "topCoin": "SOLUSDT",
+          "loco": 903.15,
+          "annual": {
+            "2022": -2.5,
+            "2023": 6.93,
+            "2024": 7.57,
+            "2025": 1.09
+          },
+          "v10BalMinusEngine95": {
+            "low": -0.53,
+            "high": 86.06
+          }
+        },
+        {
+          "id": "v9",
+          "net": 2120.77,
+          "total": 21.21,
+          "cagr": 4.93,
+          "maxDrawdown": 5.25,
+          "sharpe": 1.04,
+          "calmar": 0.94,
+          "closed": 200,
+          "winPct": 37.5,
+          "profitFactor": 2.449,
+          "costs": 239.53,
+          "slippage": 0,
+          "exposure": 3.74,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1196.64,
+          "annual": {
+            "2022": -3.31,
+            "2023": 10.68,
+            "2024": 11.23,
+            "2025": 1.83
+          },
+          "v10BalMinusEngine95": {
+            "low": -1.82,
+            "high": 65.83
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 2321.47,
+          "total": 23.21,
+          "cagr": 5.36,
+          "maxDrawdown": 5.14,
+          "sharpe": 1.07,
+          "calmar": 1.04,
+          "closed": 194,
+          "winPct": 37.63,
+          "profitFactor": 2.607,
+          "costs": 234.35,
+          "slippage": 0,
+          "exposure": 4.21,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1457.22,
+          "annual": {
+            "2022": -3.38,
+            "2023": 10.54,
+            "2024": 12.99,
+            "2025": 2.1
+          },
+          "v10BalMinusEngine95": {
+            "low": -1.79,
+            "high": 60.5
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 2242.12,
+          "total": 22.42,
+          "cagr": 5.19,
+          "maxDrawdown": 4.77,
+          "sharpe": 1.07,
+          "calmar": 1.09,
+          "closed": 194,
+          "winPct": 37.63,
+          "profitFactor": 2.613,
+          "costs": 226.09,
+          "slippage": 0,
+          "exposure": 4.13,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1393.62,
+          "annual": {
+            "2022": -3.13,
+            "2023": 9.5,
+            "2024": 12.96,
+            "2025": 2.17
+          },
+          "v10BalMinusEngine95": {
+            "low": -1.71,
+            "high": 62.47
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 4033.37,
+          "total": 40.33,
+          "cagr": 8.84,
+          "maxDrawdown": 8.6,
+          "sharpe": 1.05,
+          "calmar": 1.03,
+          "closed": 195,
+          "winPct": 37.44,
+          "profitFactor": 2.521,
+          "costs": 432.2,
+          "slippage": 0,
+          "exposure": 7.22,
+          "locks": 8,
+          "topCoin": "XRPUSDT",
+          "loco": 2463.29,
+          "annual": {
+            "2022": -5.62,
+            "2023": 17.61,
+            "2024": 21.89,
+            "2025": 3.72
+          },
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 5561.07,
+          "total": 55.61,
+          "cagr": 11.69,
+          "maxDrawdown": 12.08,
+          "sharpe": 1.04,
+          "calmar": 0.97,
+          "closed": 196,
+          "winPct": 37.76,
+          "profitFactor": 2.437,
+          "costs": 635.37,
+          "slippage": 0,
+          "exposure": 9.95,
+          "locks": 19,
+          "topCoin": "XRPUSDT",
+          "loco": 3426.9,
+          "annual": {
+            "2022": -7.89,
+            "2023": 24.44,
+            "2024": 29.3,
+            "2025": 5
+          },
+          "v10BalMinusEngine95": {
+            "low": -65.32,
+            "high": 2.12
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "core_cost50",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT",
+        "LTCUSDT",
+        "ADAUSDT",
+        "XRPUSDT"
+      ],
+      "costBps": 50,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": 1193.96,
+          "total": 11.94,
+          "cagr": 2.86,
+          "maxDrawdown": 4.05,
+          "sharpe": 0.81,
+          "calmar": 0.71,
+          "closed": 215,
+          "winPct": 34.42,
+          "profitFactor": 1.966,
+          "costs": 297.14,
+          "slippage": 0,
+          "exposure": 3.17,
+          "locks": 0,
+          "topCoin": "SOLUSDT",
+          "loco": 785.71,
+          "annual": {
+            "2022": -2.69,
+            "2023": 6.53,
+            "2024": 7.12,
+            "2025": 0.81
+          },
+          "v10BalMinusEngine95": {
+            "low": -2.46,
+            "high": 75.95
+          }
+        },
+        {
+          "id": "v9",
+          "net": 1843.58,
+          "total": 18.44,
+          "cagr": 4.32,
+          "maxDrawdown": 5.72,
+          "sharpe": 0.94,
+          "calmar": 0.76,
+          "closed": 200,
+          "winPct": 36.5,
+          "profitFactor": 2.2,
+          "costs": 392.01,
+          "slippage": 0,
+          "exposure": 3.73,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1062.07,
+          "annual": {
+            "2022": -3.58,
+            "2023": 9.51,
+            "2024": 10.6,
+            "2025": 1.42
+          },
+          "v10BalMinusEngine95": {
+            "low": -2.87,
+            "high": 56.55
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 2039.27,
+          "total": 20.39,
+          "cagr": 4.75,
+          "maxDrawdown": 5.59,
+          "sharpe": 0.97,
+          "calmar": 0.85,
+          "closed": 194,
+          "winPct": 36.6,
+          "profitFactor": 2.345,
+          "costs": 383.28,
+          "slippage": 0,
+          "exposure": 4.2,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1315.36,
+          "annual": {
+            "2022": -3.64,
+            "2023": 9.32,
+            "2024": 12.4,
+            "2025": 1.69
+          },
+          "v10BalMinusEngine95": {
+            "low": -3.19,
+            "high": 51.85
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 2002.75,
+          "total": 20.03,
+          "cagr": 4.67,
+          "maxDrawdown": 5.2,
+          "sharpe": 0.98,
+          "calmar": 0.9,
+          "closed": 194,
+          "winPct": 36.6,
+          "profitFactor": 2.37,
+          "costs": 370.86,
+          "slippage": 0,
+          "exposure": 4.12,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1251.63,
+          "annual": {
+            "2022": -3.39,
+            "2023": 8.54,
+            "2024": 12.43,
+            "2025": 1.81
+          },
+          "v10BalMinusEngine95": {
+            "low": -3.24,
+            "high": 53.77
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 3418.24,
+          "total": 34.18,
+          "cagr": 7.63,
+          "maxDrawdown": 9.32,
+          "sharpe": 0.95,
+          "calmar": 0.82,
+          "closed": 195,
+          "winPct": 36.41,
+          "profitFactor": 2.244,
+          "costs": 696.56,
+          "slippage": 0,
+          "exposure": 7.17,
+          "locks": 9,
+          "topCoin": "XRPUSDT",
+          "loco": 2189.54,
+          "annual": {
+            "2022": -6.06,
+            "2023": 15.53,
+            "2024": 20.16,
+            "2025": 2.9
+          },
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 4628.7,
+          "total": 46.29,
+          "cagr": 9.98,
+          "maxDrawdown": 13.09,
+          "sharpe": 0.93,
+          "calmar": 0.76,
+          "closed": 196,
+          "winPct": 36.73,
+          "profitFactor": 2.165,
+          "costs": 1014.25,
+          "slippage": 0,
+          "exposure": 9.88,
+          "locks": 19,
+          "topCoin": "XRPUSDT",
+          "loco": 3018.07,
+          "annual": {
+            "2022": -8.5,
+            "2023": 21.65,
+            "2024": 26.6,
+            "2025": 3.8
+          },
+          "v10BalMinusEngine95": {
+            "low": -55.56,
+            "high": 3.14
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "core_impact_1x",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT",
+        "LTCUSDT",
+        "ADAUSDT",
+        "XRPUSDT"
+      ],
+      "costBps": 15,
+      "depth": 1,
+      "results": [
+        {
+          "id": "v8",
+          "net": 1439.87,
+          "total": 14.4,
+          "cagr": 3.42,
+          "maxDrawdown": 3.28,
+          "sharpe": 0.96,
+          "calmar": 1.04,
+          "closed": 215,
+          "winPct": 36.74,
+          "profitFactor": 2.273,
+          "costs": 91.38,
+          "slippage": 57.42,
+          "exposure": 3.21,
+          "locks": 0,
+          "topCoin": "XRPUSDT",
+          "loco": 967.06,
+          "annual": {
+            "2022": -2.12,
+            "2023": 7.11,
+            "2024": 7.8,
+            "2025": 1.23
+          },
+          "v10BalMinusEngine95": {
+            "low": -0.56,
+            "high": 83.25
+          }
+        },
+        {
+          "id": "v9",
+          "net": 2184.97,
+          "total": 21.85,
+          "cagr": 5.06,
+          "maxDrawdown": 4.53,
+          "sharpe": 1.09,
+          "calmar": 1.12,
+          "closed": 200,
+          "winPct": 39,
+          "profitFactor": 2.557,
+          "costs": 120.56,
+          "slippage": 82.21,
+          "exposure": 3.73,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1269.74,
+          "annual": {
+            "2022": -2.65,
+            "2023": 10.24,
+            "2024": 11.37,
+            "2025": 1.95
+          },
+          "v10BalMinusEngine95": {
+            "low": -1.68,
+            "high": 63.83
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 2349.71,
+          "total": 23.5,
+          "cagr": 5.42,
+          "maxDrawdown": 4.54,
+          "sharpe": 1.1,
+          "calmar": 1.19,
+          "closed": 194,
+          "winPct": 39.18,
+          "profitFactor": 2.697,
+          "costs": 117.7,
+          "slippage": 80.56,
+          "exposure": 4.21,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1517.91,
+          "annual": {
+            "2022": -2.83,
+            "2023": 10,
+            "2024": 13.06,
+            "2025": 2.19
+          },
+          "v10BalMinusEngine95": {
+            "low": -1.59,
+            "high": 59.81
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 2293.29,
+          "total": 22.93,
+          "cagr": 5.3,
+          "maxDrawdown": 4.54,
+          "sharpe": 1.1,
+          "calmar": 1.17,
+          "closed": 194,
+          "winPct": 39.18,
+          "profitFactor": 2.722,
+          "costs": 113.51,
+          "slippage": 76.6,
+          "exposure": 4.13,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1446.24,
+          "annual": {
+            "2022": -2.65,
+            "2023": 9.13,
+            "2024": 13.11,
+            "2025": 2.31
+          },
+          "v10BalMinusEngine95": {
+            "low": -1.53,
+            "high": 61.48
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 4078.77,
+          "total": 40.79,
+          "cagr": 8.93,
+          "maxDrawdown": 7.67,
+          "sharpe": 1.08,
+          "calmar": 1.16,
+          "closed": 195,
+          "winPct": 38.97,
+          "profitFactor": 2.593,
+          "costs": 217.08,
+          "slippage": 173.13,
+          "exposure": 7.25,
+          "locks": 8,
+          "topCoin": "XRPUSDT",
+          "loco": 2563.96,
+          "annual": {
+            "2022": -4.76,
+            "2023": 16.72,
+            "2024": 21.93,
+            "2025": 3.87
+          },
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 5428.53,
+          "total": 54.29,
+          "cagr": 11.45,
+          "maxDrawdown": 11.53,
+          "sharpe": 1.04,
+          "calmar": 0.99,
+          "closed": 196,
+          "winPct": 38.27,
+          "profitFactor": 2.434,
+          "costs": 317.77,
+          "slippage": 280.83,
+          "exposure": 9.95,
+          "locks": 19,
+          "topCoin": "XRPUSDT",
+          "loco": 3527.39,
+          "annual": {
+            "2022": -7.39,
+            "2023": 23.31,
+            "2024": 28.79,
+            "2025": 4.9
+          },
+          "v10BalMinusEngine95": {
+            "low": -60.2,
+            "high": 3
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "core_thin_1pct",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT",
+        "LTCUSDT",
+        "ADAUSDT",
+        "XRPUSDT"
+      ],
+      "costBps": 15,
+      "depth": 0.01,
+      "results": [
+        {
+          "id": "v8",
+          "net": 1089.61,
+          "total": 10.9,
+          "cagr": 2.62,
+          "maxDrawdown": 3.93,
+          "sharpe": 0.78,
+          "calmar": 0.67,
+          "closed": 218,
+          "winPct": 33.49,
+          "profitFactor": 1.86,
+          "costs": 90.13,
+          "slippage": 281.63,
+          "exposure": 3.02,
+          "locks": 0,
+          "topCoin": "XRPUSDT",
+          "loco": 695.59,
+          "annual": {
+            "2022": -2.59,
+            "2023": 6.26,
+            "2024": 6.41,
+            "2025": 0.68
+          },
+          "v10BalMinusEngine95": {
+            "low": -5.07,
+            "high": 66.81
+          }
+        },
+        {
+          "id": "v9",
+          "net": 1722.8,
+          "total": 17.23,
+          "cagr": 4.05,
+          "maxDrawdown": 5.85,
+          "sharpe": 0.88,
+          "calmar": 0.69,
+          "closed": 204,
+          "winPct": 35.29,
+          "profitFactor": 2.091,
+          "costs": 118.18,
+          "slippage": 411.74,
+          "exposure": 3.61,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 908.52,
+          "annual": {
+            "2022": -3.47,
+            "2023": 9.02,
+            "2024": 10.22,
+            "2025": 1.06
+          },
+          "v10BalMinusEngine95": {
+            "low": -4.81,
+            "high": 47.07
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 1919.5,
+          "total": 19.2,
+          "cagr": 4.49,
+          "maxDrawdown": 5.68,
+          "sharpe": 0.94,
+          "calmar": 0.79,
+          "closed": 198,
+          "winPct": 35.35,
+          "profitFactor": 2.227,
+          "costs": 115.85,
+          "slippage": 403.29,
+          "exposure": 4.08,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1165.44,
+          "annual": {
+            "2022": -3.51,
+            "2023": 8.85,
+            "2024": 11.66,
+            "2025": 1.65
+          },
+          "v10BalMinusEngine95": {
+            "low": -5.51,
+            "high": 43.44
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 1906.31,
+          "total": 19.06,
+          "cagr": 4.46,
+          "maxDrawdown": 5.28,
+          "sharpe": 0.95,
+          "calmar": 0.84,
+          "closed": 197,
+          "winPct": 35.53,
+          "profitFactor": 2.271,
+          "costs": 112.02,
+          "slippage": 385,
+          "exposure": 4.02,
+          "locks": 1,
+          "topCoin": "XRPUSDT",
+          "loco": 1124.87,
+          "annual": {
+            "2022": -3.26,
+            "2023": 8.14,
+            "2024": 11.84,
+            "2025": 1.77
+          },
+          "v10BalMinusEngine95": {
+            "low": -5.65,
+            "high": 44.61
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 2868.53,
+          "total": 28.69,
+          "cagr": 6.51,
+          "maxDrawdown": 10.19,
+          "sharpe": 0.84,
+          "calmar": 0.64,
+          "closed": 202,
+          "winPct": 33.66,
+          "profitFactor": 1.994,
+          "costs": 206.41,
+          "slippage": 845.66,
+          "exposure": 6.89,
+          "locks": 6,
+          "topCoin": "XRPUSDT",
+          "loco": 1692.2,
+          "annual": {
+            "2022": -6.31,
+            "2023": 13.7,
+            "2024": 18.3,
+            "2025": 2.12
+          },
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 3710.76,
+          "total": 37.11,
+          "cagr": 8.21,
+          "maxDrawdown": 13.7,
+          "sharpe": 0.8,
+          "calmar": 0.6,
+          "closed": 203,
+          "winPct": 32.51,
+          "profitFactor": 1.9,
+          "costs": 294.22,
+          "slippage": 1315.73,
+          "exposure": 9.35,
+          "locks": 17,
+          "topCoin": "XRPUSDT",
+          "loco": 2175.11,
+          "annual": {
+            "2022": -8.49,
+            "2023": 19.14,
+            "2024": 22.87,
+            "2025": 2.35
+          },
+          "v10BalMinusEngine95": {
+            "low": -43.61,
+            "high": 4.16
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "alternate_2022_2025",
+      "symbols": [
+        "AVAXUSDT",
+        "BCHUSDT",
+        "DOTUSDT",
+        "ETCUSDT",
+        "LINKUSDT",
+        "TRXUSDT",
+        "XLMUSDT"
+      ],
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": 614.41,
+          "total": 6.14,
+          "cagr": 1.5,
+          "maxDrawdown": 3.87,
+          "sharpe": 0.47,
+          "calmar": 0.39,
+          "closed": 192,
+          "winPct": 30.21,
+          "profitFactor": 1.567,
+          "costs": 85.69,
+          "slippage": 0,
+          "exposure": 2.31,
+          "locks": 0,
+          "topCoin": "XLMUSDT",
+          "loco": 261.17,
+          "annual": {
+            "2022": -0.82,
+            "2023": 3.89,
+            "2024": 2.54,
+            "2025": 0.46
+          },
+          "v10BalMinusEngine95": {
+            "low": -6.02,
+            "high": 34.99
+          }
+        },
+        {
+          "id": "v9",
+          "net": 559.59,
+          "total": 5.6,
+          "cagr": 1.37,
+          "maxDrawdown": 4.87,
+          "sharpe": 0.4,
+          "calmar": 0.28,
+          "closed": 178,
+          "winPct": 33.15,
+          "profitFactor": 1.406,
+          "costs": 109.45,
+          "slippage": 0,
+          "exposure": 2.58,
+          "locks": 1,
+          "topCoin": "AVAXUSDT",
+          "loco": 235.21,
+          "annual": {
+            "2022": -1.09,
+            "2023": 6.5,
+            "2024": -0.41,
+            "2025": 0.65
+          },
+          "v10BalMinusEngine95": {
+            "low": -7.07,
+            "high": 41.26
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 1022.2,
+          "total": 10.22,
+          "cagr": 2.46,
+          "maxDrawdown": 4.71,
+          "sharpe": 0.58,
+          "calmar": 0.52,
+          "closed": 174,
+          "winPct": 33.33,
+          "profitFactor": 1.757,
+          "costs": 108.12,
+          "slippage": 0,
+          "exposure": 2.89,
+          "locks": 1,
+          "topCoin": "XLMUSDT",
+          "loco": 480.72,
+          "annual": {
+            "2022": -1.28,
+            "2023": 6.97,
+            "2024": 3.69,
+            "2025": 0.66
+          },
+          "v10BalMinusEngine95": {
+            "low": -4.74,
+            "high": 22.58
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 1008.85,
+          "total": 10.09,
+          "cagr": 2.43,
+          "maxDrawdown": 4.58,
+          "sharpe": 0.59,
+          "calmar": 0.53,
+          "closed": 174,
+          "winPct": 33.33,
+          "profitFactor": 1.791,
+          "costs": 103.38,
+          "slippage": 0,
+          "exposure": 2.81,
+          "locks": 0,
+          "topCoin": "XLMUSDT",
+          "loco": 479.7,
+          "annual": {
+            "2022": -1.27,
+            "2023": 6.54,
+            "2024": 3.97,
+            "2025": 0.67
+          },
+          "v10BalMinusEngine95": {
+            "low": -5.27,
+            "high": 23.73
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 1541.94,
+          "total": 15.42,
+          "cagr": 3.65,
+          "maxDrawdown": 7.36,
+          "sharpe": 0.55,
+          "calmar": 0.5,
+          "closed": 175,
+          "winPct": 33.14,
+          "profitFactor": 1.649,
+          "costs": 189.61,
+          "slippage": 0,
+          "exposure": 4.98,
+          "locks": 4,
+          "topCoin": "XLMUSDT",
+          "loco": 732.09,
+          "annual": {
+            "2022": -1.99,
+            "2023": 10.25,
+            "2024": 5.28,
+            "2025": 1.46
+          },
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 2013.01,
+          "total": 20.13,
+          "cagr": 4.69,
+          "maxDrawdown": 10.13,
+          "sharpe": 0.53,
+          "calmar": 0.46,
+          "closed": 175,
+          "winPct": 33.14,
+          "profitFactor": 1.592,
+          "costs": 269.92,
+          "slippage": 0,
+          "exposure": 6.93,
+          "locks": 10,
+          "topCoin": "XLMUSDT",
+          "loco": 933.23,
+          "annual": {
+            "2022": -2.7,
+            "2023": 13.63,
+            "2024": 6.31,
+            "2025": 2.2
+          },
+          "v10BalMinusEngine95": {
+            "low": -24.1,
+            "high": 4.55
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "third_2022_2025",
+      "symbols": [
+        "DOGEUSDT",
+        "ATOMUSDT",
+        "VETUSDT",
+        "ALGOUSDT",
+        "XTZUSDT",
+        "UNIUSDT",
+        "ZECUSDT"
+      ],
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": 2203.83,
+          "total": 22.04,
+          "cagr": 5.11,
+          "maxDrawdown": 6.1,
+          "sharpe": 0.92,
+          "calmar": 0.84,
+          "closed": 207,
+          "winPct": 36.23,
+          "profitFactor": 3.472,
+          "costs": 73.99,
+          "slippage": 0,
+          "exposure": 2.24,
+          "locks": 7,
+          "topCoin": "ZECUSDT",
+          "loco": 868.6,
+          "annual": {
+            "2022": -1.44,
+            "2023": 2.7,
+            "2024": 8.13,
+            "2025": 11.5
+          },
+          "v10BalMinusEngine95": {
+            "low": -1.12,
+            "high": 124.42
+          }
+        },
+        {
+          "id": "v9",
+          "net": 609.05,
+          "total": 6.09,
+          "cagr": 1.49,
+          "maxDrawdown": 4.32,
+          "sharpe": 0.46,
+          "calmar": 0.34,
+          "closed": 191,
+          "winPct": 38.74,
+          "profitFactor": 1.503,
+          "costs": 97.51,
+          "slippage": 0,
+          "exposure": 1.8,
+          "locks": 1,
+          "topCoin": "DOGEUSDT",
+          "loco": 4.53,
+          "annual": {
+            "2022": -0.98,
+            "2023": -0.72,
+            "2024": 6.26,
+            "2025": 1.56
+          },
+          "v10BalMinusEngine95": {
+            "low": -4.47,
+            "high": 168.82
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 3337.96,
+          "total": 33.38,
+          "cagr": 7.47,
+          "maxDrawdown": 8.24,
+          "sharpe": 0.99,
+          "calmar": 0.91,
+          "closed": 180,
+          "winPct": 39.44,
+          "profitFactor": 3.896,
+          "costs": 97.28,
+          "slippage": 0,
+          "exposure": 3.04,
+          "locks": 10,
+          "topCoin": "ZECUSDT",
+          "loco": 1341.84,
+          "annual": {
+            "2022": -1.92,
+            "2023": 3.6,
+            "2024": 11.78,
+            "2025": 17.44
+          },
+          "v10BalMinusEngine95": {
+            "low": -1.09,
+            "high": 89.05
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 3140.91,
+          "total": 31.41,
+          "cagr": 7.07,
+          "maxDrawdown": 8.07,
+          "sharpe": 0.98,
+          "calmar": 0.88,
+          "closed": 182,
+          "winPct": 39.56,
+          "profitFactor": 3.934,
+          "costs": 92.27,
+          "slippage": 0,
+          "exposure": 2.88,
+          "locks": 9,
+          "topCoin": "ZECUSDT",
+          "loco": 1228.08,
+          "annual": {
+            "2022": -1.53,
+            "2023": 3.74,
+            "2024": 9.85,
+            "2025": 17.1
+          },
+          "v10BalMinusEngine95": {
+            "low": -1.89,
+            "high": 98.4
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 5775.29,
+          "total": 57.75,
+          "cagr": 12.07,
+          "maxDrawdown": 11.62,
+          "sharpe": 1.04,
+          "calmar": 1.04,
+          "closed": 182,
+          "winPct": 39.56,
+          "profitFactor": 4.009,
+          "costs": 165.29,
+          "slippage": 0,
+          "exposure": 4.89,
+          "locks": 20,
+          "topCoin": "ZECUSDT",
+          "loco": 2309.85,
+          "annual": {
+            "2022": -2.8,
+            "2023": 7.08,
+            "2024": 18.43,
+            "2025": 27.98
+          },
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 8434.78,
+          "total": 84.35,
+          "cagr": 16.52,
+          "maxDrawdown": 15.24,
+          "sharpe": 1.08,
+          "calmar": 1.08,
+          "closed": 182,
+          "winPct": 39.56,
+          "profitFactor": 4.054,
+          "costs": 237.9,
+          "slippage": 0,
+          "exposure": 6.66,
+          "locks": 41,
+          "topCoin": "ZECUSDT",
+          "loco": 3368.97,
+          "annual": {
+            "2022": -4.03,
+            "2023": 9.66,
+            "2024": 27.31,
+            "2025": 37.59
+          },
+          "v10BalMinusEngine95": {
+            "low": -124.58,
+            "high": 1.65
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "fourth_2022_2025",
+      "symbols": [
+        "SANDUSDT",
+        "MANAUSDT",
+        "SUSHIUSDT",
+        "EGLDUSDT",
+        "FETUSDT",
+        "RUNEUSDT",
+        "DASHUSDT"
+      ],
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": 797.61,
+          "total": 7.98,
+          "cagr": 1.94,
+          "maxDrawdown": 4.07,
+          "sharpe": 0.61,
+          "calmar": 0.48,
+          "closed": 191,
+          "winPct": 26.18,
+          "profitFactor": 1.841,
+          "costs": 64.17,
+          "slippage": 0,
+          "exposure": 1.68,
+          "locks": 0,
+          "topCoin": "FETUSDT",
+          "loco": 370.15,
+          "annual": {
+            "2022": -1.71,
+            "2023": 9.49,
+            "2024": 1.61,
+            "2025": -1.26
+          },
+          "v10BalMinusEngine95": {
+            "low": -6.99,
+            "high": 31.61
+          }
+        },
+        {
+          "id": "v9",
+          "net": 556.5,
+          "total": 5.56,
+          "cagr": 1.36,
+          "maxDrawdown": 4.88,
+          "sharpe": 0.41,
+          "calmar": 0.28,
+          "closed": 189,
+          "winPct": 25.4,
+          "profitFactor": 1.404,
+          "costs": 89.39,
+          "slippage": 0,
+          "exposure": 1.72,
+          "locks": 0,
+          "topCoin": "FETUSDT",
+          "loco": 145.64,
+          "annual": {
+            "2022": -2.82,
+            "2023": 8.03,
+            "2024": 1.43,
+            "2025": -0.87
+          },
+          "v10BalMinusEngine95": {
+            "low": -4.84,
+            "high": 34.49
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 812.2,
+          "total": 8.12,
+          "cagr": 1.97,
+          "maxDrawdown": 4.8,
+          "sharpe": 0.5,
+          "calmar": 0.41,
+          "closed": 181,
+          "winPct": 25.97,
+          "profitFactor": 1.617,
+          "costs": 86.7,
+          "slippage": 0,
+          "exposure": 2.15,
+          "locks": 1,
+          "topCoin": "FETUSDT",
+          "loco": 445.2,
+          "annual": {
+            "2022": -2.51,
+            "2023": 9.96,
+            "2024": 2.23,
+            "2025": -1.33
+          },
+          "v10BalMinusEngine95": {
+            "low": -4.35,
+            "high": 28.07
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 862.68,
+          "total": 8.63,
+          "cagr": 2.09,
+          "maxDrawdown": 4.08,
+          "sharpe": 0.55,
+          "calmar": 0.51,
+          "closed": 181,
+          "winPct": 25.97,
+          "profitFactor": 1.719,
+          "costs": 80.75,
+          "slippage": 0,
+          "exposure": 2.07,
+          "locks": 0,
+          "topCoin": "FETUSDT",
+          "loco": 478.36,
+          "annual": {
+            "2022": -2.33,
+            "2023": 9.53,
+            "2024": 2.65,
+            "2025": -1.09
+          },
+          "v10BalMinusEngine95": {
+            "low": -5.15,
+            "high": 28.07
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 1537.64,
+          "total": 15.38,
+          "cagr": 3.64,
+          "maxDrawdown": 7.61,
+          "sharpe": 0.55,
+          "calmar": 0.48,
+          "closed": 182,
+          "winPct": 26.37,
+          "profitFactor": 1.685,
+          "costs": 149.74,
+          "slippage": 0,
+          "exposure": 3.62,
+          "locks": 5,
+          "topCoin": "FETUSDT",
+          "loco": 787.78,
+          "annual": {
+            "2022": -4.07,
+            "2023": 17.98,
+            "2024": 4.02,
+            "2025": -2
+          },
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 2238.05,
+          "total": 22.38,
+          "cagr": 5.18,
+          "maxDrawdown": 11.1,
+          "sharpe": 0.57,
+          "calmar": 0.47,
+          "closed": 182,
+          "winPct": 26.37,
+          "profitFactor": 1.677,
+          "costs": 219.3,
+          "slippage": 0,
+          "exposure": 5.04,
+          "locks": 13,
+          "topCoin": "FETUSDT",
+          "loco": 1089.61,
+          "annual": {
+            "2022": -5.73,
+            "2023": 26.67,
+            "2024": 5.65,
+            "2025": -2.99
+          },
+          "v10BalMinusEngine95": {
+            "low": -33.63,
+            "high": 4.58
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "fifth_2022_2025",
+      "symbols": [
+        "ZILUSDT",
+        "IOTAUSDT",
+        "KAVAUSDT",
+        "COMPUSDT",
+        "CRVUSDT",
+        "SNXUSDT",
+        "ONTUSDT"
+      ],
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": -2.16,
+          "total": -0.02,
+          "cagr": -0.01,
+          "maxDrawdown": 4.02,
+          "sharpe": 0.01,
+          "calmar": 0,
+          "closed": 201,
+          "winPct": 28.36,
+          "profitFactor": 0.998,
+          "costs": 62.93,
+          "slippage": 0,
+          "exposure": 1.1,
+          "locks": 0,
+          "topCoin": "ZILUSDT",
+          "loco": -99.38,
+          "annual": {
+            "2022": -0.74,
+            "2023": 1,
+            "2024": 0.32,
+            "2025": -0.59
+          },
+          "v10BalMinusEngine95": {
+            "low": -7.86,
+            "high": 16.55
+          }
+        },
+        {
+          "id": "v9",
+          "net": -2.82,
+          "total": -0.03,
+          "cagr": -0.01,
+          "maxDrawdown": 4.95,
+          "sharpe": 0.01,
+          "calmar": 0,
+          "closed": 191,
+          "winPct": 29.32,
+          "profitFactor": 0.998,
+          "costs": 84.9,
+          "slippage": 0,
+          "exposure": 1.21,
+          "locks": 0,
+          "topCoin": "ZILUSDT",
+          "loco": -174.03,
+          "annual": {
+            "2022": -0.76,
+            "2023": 0.11,
+            "2024": 0.45,
+            "2025": 0.18
+          },
+          "v10BalMinusEngine95": {
+            "low": -7.09,
+            "high": 15.01
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 119.31,
+          "total": 1.19,
+          "cagr": 0.3,
+          "maxDrawdown": 5.04,
+          "sharpe": 0.12,
+          "calmar": 0.06,
+          "closed": 181,
+          "winPct": 30.94,
+          "profitFactor": 1.1,
+          "costs": 82.23,
+          "slippage": 0,
+          "exposure": 1.5,
+          "locks": 1,
+          "topCoin": "ZILUSDT",
+          "loco": -5.13,
+          "annual": {
+            "2022": -1.14,
+            "2023": 1.6,
+            "2024": 0.69,
+            "2025": 0.05
+          },
+          "v10BalMinusEngine95": {
+            "low": -6.28,
+            "high": 11.12
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 163.15,
+          "total": 1.63,
+          "cagr": 0.41,
+          "maxDrawdown": 4.8,
+          "sharpe": 0.15,
+          "calmar": 0.09,
+          "closed": 181,
+          "winPct": 30.94,
+          "profitFactor": 1.147,
+          "costs": 77.48,
+          "slippage": 0,
+          "exposure": 1.46,
+          "locks": 1,
+          "topCoin": "ZILUSDT",
+          "loco": 29.24,
+          "annual": {
+            "2022": -1.04,
+            "2023": 1.69,
+            "2024": 0.97,
+            "2025": 0.03
+          },
+          "v10BalMinusEngine95": {
+            "low": -6.74,
+            "high": 10.73
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 155.68,
+          "total": 1.56,
+          "cagr": 0.39,
+          "maxDrawdown": 8.61,
+          "sharpe": 0.1,
+          "calmar": 0.05,
+          "closed": 182,
+          "winPct": 30.77,
+          "profitFactor": 1.077,
+          "costs": 140.04,
+          "slippage": 0,
+          "exposure": 2.52,
+          "locks": 2,
+          "topCoin": "ZILUSDT",
+          "loco": -53.05,
+          "annual": {
+            "2022": -1.94,
+            "2023": 2.35,
+            "2024": 1.17,
+            "2025": 0.02
+          },
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 125.73,
+          "total": 1.26,
+          "cagr": 0.31,
+          "maxDrawdown": 12.07,
+          "sharpe": 0.08,
+          "calmar": 0.03,
+          "closed": 182,
+          "winPct": 30.77,
+          "profitFactor": 1.043,
+          "costs": 200.79,
+          "slippage": 0,
+          "exposure": 3.53,
+          "locks": 7,
+          "topCoin": "ZILUSDT",
+          "loco": -157.74,
+          "annual": {
+            "2022": -2.75,
+            "2023": 3.09,
+            "2024": 0.98,
+            "2025": 0.02
+          },
+          "v10BalMinusEngine95": {
+            "low": -10.68,
+            "high": 6.01
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "sixth_2022_2025",
+      "symbols": [
+        "THETAUSDT",
+        "QTUMUSDT",
+        "BATUSDT",
+        "ZRXUSDT",
+        "ENJUSDT",
+        "KSMUSDT",
+        "YFIUSDT"
+      ],
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": -59.81,
+          "total": -0.6,
+          "cagr": -0.15,
+          "maxDrawdown": 3.64,
+          "sharpe": -0.05,
+          "calmar": -0.04,
+          "closed": 195,
+          "winPct": 33.85,
+          "profitFactor": 0.93,
+          "costs": 62.13,
+          "slippage": 0,
+          "exposure": 1.13,
+          "locks": 0,
+          "topCoin": "YFIUSDT",
+          "loco": -120.44,
+          "annual": {
+            "2022": -1,
+            "2023": 0.91,
+            "2024": -0.18,
+            "2025": -0.32
+          },
+          "v10BalMinusEngine95": {
+            "low": -8.19,
+            "high": 12.84
+          }
+        },
+        {
+          "id": "v9",
+          "net": 7.63,
+          "total": 0.08,
+          "cagr": 0.02,
+          "maxDrawdown": 4.04,
+          "sharpe": 0.02,
+          "calmar": 0,
+          "closed": 184,
+          "winPct": 35.33,
+          "profitFactor": 1.006,
+          "costs": 86.97,
+          "slippage": 0,
+          "exposure": 1.26,
+          "locks": 1,
+          "topCoin": "YFIUSDT",
+          "loco": -174.93,
+          "annual": {
+            "2022": -0.83,
+            "2023": 0.76,
+            "2024": 0.02,
+            "2025": 0.14
+          },
+          "v10BalMinusEngine95": {
+            "low": -8.21,
+            "high": 10.55
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": -65.96,
+          "total": -0.66,
+          "cagr": -0.17,
+          "maxDrawdown": 5,
+          "sharpe": -0.04,
+          "calmar": -0.03,
+          "closed": 179,
+          "winPct": 35.75,
+          "profitFactor": 0.941,
+          "costs": 82.93,
+          "slippage": 0,
+          "exposure": 1.49,
+          "locks": 1,
+          "topCoin": "YFIUSDT",
+          "loco": -186.49,
+          "annual": {
+            "2022": -1.36,
+            "2023": 1.17,
+            "2024": -0.38,
+            "2025": -0.08
+          },
+          "v10BalMinusEngine95": {
+            "low": -6.03,
+            "high": 9.65
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": -22.59,
+          "total": -0.23,
+          "cagr": -0.06,
+          "maxDrawdown": 4.29,
+          "sharpe": -0.01,
+          "calmar": -0.01,
+          "closed": 179,
+          "winPct": 35.75,
+          "profitFactor": 0.978,
+          "costs": 77.82,
+          "slippage": 0,
+          "exposure": 1.42,
+          "locks": 1,
+          "topCoin": "YFIUSDT",
+          "loco": -127.45,
+          "annual": {
+            "2022": -1.23,
+            "2023": 1.17,
+            "2024": -0.14,
+            "2025": -0.01
+          },
+          "v10BalMinusEngine95": {
+            "low": -6.96,
+            "high": 9.8
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": -49.3,
+          "total": -0.49,
+          "cagr": -0.12,
+          "maxDrawdown": 7.78,
+          "sharpe": 0,
+          "calmar": -0.02,
+          "closed": 179,
+          "winPct": 35.75,
+          "profitFactor": 0.974,
+          "costs": 139.09,
+          "slippage": 0,
+          "exposure": 2.52,
+          "locks": 3,
+          "topCoin": "YFIUSDT",
+          "loco": -255.15,
+          "annual": {
+            "2022": -2.18,
+            "2023": 2.21,
+            "2024": -0.41,
+            "2025": -0.07
+          },
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": -79.54,
+          "total": -0.8,
+          "cagr": -0.2,
+          "maxDrawdown": 10.63,
+          "sharpe": 0.01,
+          "calmar": -0.02,
+          "closed": 179,
+          "winPct": 35.75,
+          "profitFactor": 0.97,
+          "costs": 197.18,
+          "slippage": 0,
+          "exposure": 3.56,
+          "locks": 6,
+          "topCoin": "YFIUSDT",
+          "loco": -366.78,
+          "annual": {
+            "2022": -3.13,
+            "2023": 3.15,
+            "2024": -0.57,
+            "2025": -0.15
+          },
+          "v10BalMinusEngine95": {
+            "low": -10,
+            "high": 6.02
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "core_2026",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT",
+        "LTCUSDT",
+        "ADAUSDT",
+        "XRPUSDT"
+      ],
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": -9.76,
+          "total": -0.1,
+          "cagr": -0.1,
+          "maxDrawdown": 1.33,
+          "sharpe": -0.05,
+          "calmar": -0.08,
+          "closed": 48,
+          "winPct": 33.33,
+          "profitFactor": 0.944,
+          "costs": 16.98,
+          "slippage": 0,
+          "exposure": 2.22,
+          "locks": 0,
+          "topCoin": "BNBUSDT",
+          "loco": -53.65,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -3.35,
+            "high": 3.03
+          }
+        },
+        {
+          "id": "v9",
+          "net": -20.01,
+          "total": -0.2,
+          "cagr": -0.2,
+          "maxDrawdown": 1.99,
+          "sharpe": -0.09,
+          "calmar": -0.1,
+          "closed": 44,
+          "winPct": 31.82,
+          "profitFactor": 0.918,
+          "costs": 22.38,
+          "slippage": 0,
+          "exposure": 2.85,
+          "locks": 0,
+          "topCoin": "BNBUSDT",
+          "loco": -85.73,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.34,
+            "high": 2.12
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": -42.84,
+          "total": -0.43,
+          "cagr": -0.44,
+          "maxDrawdown": 2.02,
+          "sharpe": -0.2,
+          "calmar": -0.22,
+          "closed": 45,
+          "winPct": 31.11,
+          "profitFactor": 0.834,
+          "costs": 22.74,
+          "slippage": 0,
+          "exposure": 2.84,
+          "locks": 0,
+          "topCoin": "BNBUSDT",
+          "loco": -104.87,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.2,
+            "high": 2.44
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": -42.31,
+          "total": -0.42,
+          "cagr": -0.43,
+          "maxDrawdown": 2.01,
+          "sharpe": -0.2,
+          "calmar": -0.21,
+          "closed": 45,
+          "winPct": 31.11,
+          "profitFactor": 0.834,
+          "costs": 22.37,
+          "slippage": 0,
+          "exposure": 2.82,
+          "locks": 0,
+          "topCoin": "BNBUSDT",
+          "loco": -104.34,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.2,
+            "high": 2.47
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": -64.83,
+          "total": -0.65,
+          "cagr": -0.66,
+          "maxDrawdown": 3.43,
+          "sharpe": -0.16,
+          "calmar": -0.19,
+          "closed": 45,
+          "winPct": 31.11,
+          "profitFactor": 0.852,
+          "costs": 38.78,
+          "slippage": 0,
+          "exposure": 4.95,
+          "locks": 0,
+          "topCoin": "BNBUSDT",
+          "loco": -170.4,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": -85.51,
+          "total": -0.86,
+          "cagr": -0.87,
+          "maxDrawdown": 4.79,
+          "sharpe": -0.14,
+          "calmar": -0.18,
+          "closed": 45,
+          "winPct": 31.11,
+          "profitFactor": 0.86,
+          "costs": 54.34,
+          "slippage": 0,
+          "exposure": 7.02,
+          "locks": 0,
+          "topCoin": "BNBUSDT",
+          "loco": -235.18,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.46,
+            "high": 2.1
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "alternate_2026",
+      "symbols": [
+        "AVAXUSDT",
+        "BCHUSDT",
+        "DOTUSDT",
+        "ETCUSDT",
+        "LINKUSDT",
+        "TRXUSDT",
+        "XLMUSDT"
+      ],
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": 69.39,
+          "total": 0.69,
+          "cagr": 0.71,
+          "maxDrawdown": 1.43,
+          "sharpe": 0.34,
+          "calmar": 0.5,
+          "closed": 42,
+          "winPct": 38.1,
+          "profitFactor": 1.351,
+          "costs": 17.98,
+          "slippage": 0,
+          "exposure": 2.24,
+          "locks": 0,
+          "topCoin": "AVAXUSDT",
+          "loco": 2.9,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.01,
+            "high": 6.41
+          }
+        },
+        {
+          "id": "v9",
+          "net": 144.44,
+          "total": 1.44,
+          "cagr": 1.47,
+          "maxDrawdown": 1.48,
+          "sharpe": 0.6,
+          "calmar": 0.99,
+          "closed": 37,
+          "winPct": 43.24,
+          "profitFactor": 1.622,
+          "costs": 22.62,
+          "slippage": 0,
+          "exposure": 2.91,
+          "locks": 0,
+          "topCoin": "LINKUSDT",
+          "loco": 49.87,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.4,
+            "high": 4.76
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 106.21,
+          "total": 1.06,
+          "cagr": 1.08,
+          "maxDrawdown": 1.56,
+          "sharpe": 0.44,
+          "calmar": 0.69,
+          "closed": 37,
+          "winPct": 43.24,
+          "profitFactor": 1.458,
+          "costs": 22.56,
+          "slippage": 0,
+          "exposure": 3.04,
+          "locks": 0,
+          "topCoin": "LINKUSDT",
+          "loco": 14.45,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -1.85,
+            "high": 5.27
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 109.2,
+          "total": 1.09,
+          "cagr": 1.11,
+          "maxDrawdown": 1.53,
+          "sharpe": 0.47,
+          "calmar": 0.73,
+          "closed": 37,
+          "winPct": 43.24,
+          "profitFactor": 1.5,
+          "costs": 21.76,
+          "slippage": 0,
+          "exposure": 2.96,
+          "locks": 0,
+          "topCoin": "LINKUSDT",
+          "loco": 23.67,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.01,
+            "high": 5.39
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 222.5,
+          "total": 2.23,
+          "cagr": 2.26,
+          "maxDrawdown": 2.84,
+          "sharpe": 0.51,
+          "calmar": 0.8,
+          "closed": 37,
+          "winPct": 43.24,
+          "profitFactor": 1.576,
+          "costs": 38.82,
+          "slippage": 0,
+          "exposure": 5.34,
+          "locks": 0,
+          "topCoin": "LINKUSDT",
+          "loco": 69.69,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 338.08,
+          "total": 3.38,
+          "cagr": 3.44,
+          "maxDrawdown": 4.05,
+          "sharpe": 0.55,
+          "calmar": 0.85,
+          "closed": 37,
+          "winPct": 43.24,
+          "profitFactor": 1.622,
+          "costs": 54.88,
+          "slippage": 0,
+          "exposure": 7.61,
+          "locks": 1,
+          "topCoin": "AVAXUSDT",
+          "loco": 103.9,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -5.5,
+            "high": 1.81
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "third_2026",
+      "symbols": [
+        "DOGEUSDT",
+        "ATOMUSDT",
+        "VETUSDT",
+        "ALGOUSDT",
+        "XTZUSDT",
+        "UNIUSDT",
+        "ZECUSDT"
+      ],
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": 224.2,
+          "total": 2.24,
+          "cagr": 2.28,
+          "maxDrawdown": 1.86,
+          "sharpe": 0.85,
+          "calmar": 1.23,
+          "closed": 46,
+          "winPct": 34.78,
+          "profitFactor": 1.864,
+          "costs": 21.54,
+          "slippage": 0,
+          "exposure": 1.88,
+          "locks": 0,
+          "topCoin": "ZECUSDT",
+          "loco": -37.44,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.28,
+            "high": 6.49
+          }
+        },
+        {
+          "id": "v9",
+          "net": 254.86,
+          "total": 2.55,
+          "cagr": 2.59,
+          "maxDrawdown": 1.52,
+          "sharpe": 0.89,
+          "calmar": 1.7,
+          "closed": 41,
+          "winPct": 36.59,
+          "profitFactor": 1.814,
+          "costs": 26.82,
+          "slippage": 0,
+          "exposure": 2.07,
+          "locks": 0,
+          "topCoin": "ZECUSDT",
+          "loco": -86.14,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.56,
+            "high": 6.59
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 195.14,
+          "total": 1.95,
+          "cagr": 1.99,
+          "maxDrawdown": 1.52,
+          "sharpe": 0.67,
+          "calmar": 1.31,
+          "closed": 41,
+          "winPct": 36.59,
+          "profitFactor": 1.624,
+          "costs": 26.7,
+          "slippage": 0,
+          "exposure": 2.23,
+          "locks": 0,
+          "topCoin": "ZECUSDT",
+          "loco": -140.78,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -1.89,
+            "high": 7.24
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 148.47,
+          "total": 1.48,
+          "cagr": 1.51,
+          "maxDrawdown": 1.5,
+          "sharpe": 0.57,
+          "calmar": 1.01,
+          "closed": 41,
+          "winPct": 36.59,
+          "profitFactor": 1.492,
+          "costs": 25.22,
+          "slippage": 0,
+          "exposure": 2.06,
+          "locks": 0,
+          "topCoin": "ZECUSDT",
+          "loco": -138.25,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2,
+            "high": 8.47
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 372.82,
+          "total": 3.73,
+          "cagr": 3.79,
+          "maxDrawdown": 2.78,
+          "sharpe": 0.72,
+          "calmar": 1.36,
+          "closed": 41,
+          "winPct": 36.59,
+          "profitFactor": 1.683,
+          "costs": 46.74,
+          "slippage": 0,
+          "exposure": 3.91,
+          "locks": 0,
+          "topCoin": "ZECUSDT",
+          "loco": -237.14,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 590.02,
+          "total": 5.9,
+          "cagr": 6.01,
+          "maxDrawdown": 3.89,
+          "sharpe": 0.78,
+          "calmar": 1.54,
+          "closed": 41,
+          "winPct": 36.59,
+          "profitFactor": 1.765,
+          "costs": 65.28,
+          "slippage": 0,
+          "exposure": 5.51,
+          "locks": 0,
+          "topCoin": "ZECUSDT",
+          "loco": -349.93,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -8.92,
+            "high": 1.76
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "fourth_2026",
+      "symbols": [
+        "SANDUSDT",
+        "MANAUSDT",
+        "SUSHIUSDT",
+        "EGLDUSDT",
+        "FETUSDT",
+        "RUNEUSDT",
+        "DASHUSDT"
+      ],
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": 159.99,
+          "total": 1.6,
+          "cagr": 1.63,
+          "maxDrawdown": 1.89,
+          "sharpe": 0.58,
+          "calmar": 0.86,
+          "closed": 56,
+          "winPct": 35.71,
+          "profitFactor": 1.568,
+          "costs": 21.13,
+          "slippage": 0,
+          "exposure": 1.79,
+          "locks": 0,
+          "topCoin": "DASHUSDT",
+          "loco": 77.88,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -1.82,
+            "high": 7.32
+          }
+        },
+        {
+          "id": "v9",
+          "net": 225.09,
+          "total": 2.25,
+          "cagr": 2.29,
+          "maxDrawdown": 1.71,
+          "sharpe": 0.77,
+          "calmar": 1.34,
+          "closed": 49,
+          "winPct": 40.82,
+          "profitFactor": 1.716,
+          "costs": 25.84,
+          "slippage": 0,
+          "exposure": 1.7,
+          "locks": 0,
+          "topCoin": "SANDUSDT",
+          "loco": 109.16,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.86,
+            "high": 7.4
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 196.46,
+          "total": 1.96,
+          "cagr": 2,
+          "maxDrawdown": 2.01,
+          "sharpe": 0.63,
+          "calmar": 1,
+          "closed": 50,
+          "winPct": 40,
+          "profitFactor": 1.596,
+          "costs": 26.11,
+          "slippage": 0,
+          "exposure": 2.04,
+          "locks": 0,
+          "topCoin": "SANDUSDT",
+          "loco": 123.15,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -1.78,
+            "high": 6.52
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 198.11,
+          "total": 1.98,
+          "cagr": 2.02,
+          "maxDrawdown": 2.01,
+          "sharpe": 0.66,
+          "calmar": 1,
+          "closed": 50,
+          "winPct": 40,
+          "profitFactor": 1.657,
+          "costs": 24.08,
+          "slippage": 0,
+          "exposure": 1.94,
+          "locks": 0,
+          "topCoin": "SANDUSDT",
+          "loco": 125.84,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -1.8,
+            "high": 6.4
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 376.69,
+          "total": 3.77,
+          "cagr": 3.83,
+          "maxDrawdown": 3.46,
+          "sharpe": 0.7,
+          "calmar": 1.11,
+          "closed": 50,
+          "winPct": 40,
+          "profitFactor": 1.681,
+          "costs": 44.37,
+          "slippage": 0,
+          "exposure": 3.59,
+          "locks": 0,
+          "topCoin": "DASHUSDT",
+          "loco": 241.83,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 568.93,
+          "total": 5.69,
+          "cagr": 5.79,
+          "maxDrawdown": 4.68,
+          "sharpe": 0.74,
+          "calmar": 1.24,
+          "closed": 50,
+          "winPct": 40,
+          "profitFactor": 1.719,
+          "costs": 62.62,
+          "slippage": 0,
+          "exposure": 5.07,
+          "locks": 2,
+          "topCoin": "DASHUSDT",
+          "loco": 317.86,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -7.32,
+            "high": 1.66
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "fifth_2026",
+      "symbols": [
+        "ZILUSDT",
+        "IOTAUSDT",
+        "KAVAUSDT",
+        "COMPUSDT",
+        "CRVUSDT",
+        "SNXUSDT",
+        "ONTUSDT"
+      ],
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": -107.7,
+          "total": -1.08,
+          "cagr": -1.1,
+          "maxDrawdown": 1.89,
+          "sharpe": -0.63,
+          "calmar": -0.58,
+          "closed": 59,
+          "winPct": 28.81,
+          "profitFactor": 0.646,
+          "costs": 22.61,
+          "slippage": 0,
+          "exposure": 1.54,
+          "locks": 0,
+          "topCoin": "KAVAUSDT",
+          "loco": -144.37,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -3.64,
+            "high": 2.73
+          }
+        },
+        {
+          "id": "v9",
+          "net": -88.99,
+          "total": -0.89,
+          "cagr": -0.91,
+          "maxDrawdown": 2.48,
+          "sharpe": -0.42,
+          "calmar": -0.37,
+          "closed": 51,
+          "winPct": 33.33,
+          "profitFactor": 0.765,
+          "costs": 30.66,
+          "slippage": 0,
+          "exposure": 1.57,
+          "locks": 0,
+          "topCoin": "COMPUSDT",
+          "loco": -115.58,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -3.21,
+            "high": 1.89
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": -100.99,
+          "total": -1.01,
+          "cagr": -1.03,
+          "maxDrawdown": 2.51,
+          "sharpe": -0.43,
+          "calmar": -0.41,
+          "closed": 50,
+          "winPct": 34,
+          "profitFactor": 0.725,
+          "costs": 29.29,
+          "slippage": 0,
+          "exposure": 1.99,
+          "locks": 0,
+          "topCoin": "KAVAUSDT",
+          "loco": -146.51,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.81,
+            "high": 1.47
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": -88.7,
+          "total": -0.89,
+          "cagr": -0.9,
+          "maxDrawdown": 2.19,
+          "sharpe": -0.41,
+          "calmar": -0.41,
+          "closed": 50,
+          "winPct": 34,
+          "profitFactor": 0.735,
+          "costs": 27,
+          "slippage": 0,
+          "exposure": 1.85,
+          "locks": 0,
+          "topCoin": "KAVAUSDT",
+          "loco": -132.42,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -3.22,
+            "high": 1.7
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": -184.7,
+          "total": -1.85,
+          "cagr": -1.88,
+          "maxDrawdown": 4.06,
+          "sharpe": -0.48,
+          "calmar": -0.46,
+          "closed": 50,
+          "winPct": 34,
+          "profitFactor": 0.696,
+          "costs": 48.02,
+          "slippage": 0,
+          "exposure": 3.2,
+          "locks": 0,
+          "topCoin": "KAVAUSDT",
+          "loco": -247.22,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": -317.84,
+          "total": -3.18,
+          "cagr": -3.23,
+          "maxDrawdown": 5.78,
+          "sharpe": -0.6,
+          "calmar": -0.56,
+          "closed": 50,
+          "winPct": 34,
+          "profitFactor": 0.631,
+          "costs": 66.75,
+          "slippage": 0,
+          "exposure": 4.15,
+          "locks": 0,
+          "topCoin": "IOTAUSDT",
+          "loco": -370.34,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -0.82,
+            "high": 3.24
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "sixth_2026",
+      "symbols": [
+        "THETAUSDT",
+        "QTUMUSDT",
+        "BATUSDT",
+        "ZRXUSDT",
+        "ENJUSDT",
+        "KSMUSDT",
+        "YFIUSDT"
+      ],
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v8",
+          "net": -12.55,
+          "total": -0.13,
+          "cagr": -0.13,
+          "maxDrawdown": 1.46,
+          "sharpe": -0.05,
+          "calmar": -0.09,
+          "closed": 40,
+          "winPct": 20,
+          "profitFactor": 0.945,
+          "costs": 15.87,
+          "slippage": 0,
+          "exposure": 1.3,
+          "locks": 0,
+          "topCoin": "BATUSDT",
+          "loco": -119.5,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.29,
+            "high": 5.68
+          }
+        },
+        {
+          "id": "v9",
+          "net": -147.26,
+          "total": -1.47,
+          "cagr": -1.5,
+          "maxDrawdown": 2.05,
+          "sharpe": -0.79,
+          "calmar": -0.73,
+          "closed": 36,
+          "winPct": 22.22,
+          "profitFactor": 0.509,
+          "costs": 20.85,
+          "slippage": 0,
+          "exposure": 1.29,
+          "locks": 0,
+          "topCoin": "THETAUSDT",
+          "loco": -218.27,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.64,
+            "high": 10.39
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 46.4,
+          "total": 0.46,
+          "cagr": 0.47,
+          "maxDrawdown": 1.69,
+          "sharpe": 0.17,
+          "calmar": 0.28,
+          "closed": 35,
+          "winPct": 22.86,
+          "profitFactor": 1.169,
+          "costs": 19.98,
+          "slippage": 0,
+          "exposure": 1.74,
+          "locks": 0,
+          "topCoin": "BATUSDT",
+          "loco": -119.97,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -1.79,
+            "high": 3.42
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 59.23,
+          "total": 0.59,
+          "cagr": 0.6,
+          "maxDrawdown": 1.64,
+          "sharpe": 0.21,
+          "calmar": 0.37,
+          "closed": 35,
+          "winPct": 22.86,
+          "profitFactor": 1.231,
+          "costs": 18.85,
+          "slippage": 0,
+          "exposure": 1.71,
+          "locks": 0,
+          "topCoin": "BATUSDT",
+          "loco": -107.85,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -1.89,
+            "high": 3.24
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 83.63,
+          "total": 0.84,
+          "cagr": 0.85,
+          "maxDrawdown": 3.02,
+          "sharpe": 0.19,
+          "calmar": 0.28,
+          "closed": 35,
+          "winPct": 22.86,
+          "profitFactor": 1.183,
+          "costs": 33.79,
+          "slippage": 0,
+          "exposure": 3.04,
+          "locks": 0,
+          "topCoin": "BATUSDT",
+          "loco": -187.47,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 88.03,
+          "total": 0.88,
+          "cagr": 0.9,
+          "maxDrawdown": 3.91,
+          "sharpe": 0.16,
+          "calmar": 0.23,
+          "closed": 35,
+          "winPct": 22.86,
+          "profitFactor": 1.142,
+          "costs": 45.08,
+          "slippage": 0,
+          "exposure": 3.83,
+          "locks": 0,
+          "topCoin": "BATUSDT",
+          "loco": -280.31,
+          "annual": {},
+          "v10BalMinusEngine95": {
+            "low": -2.82,
+            "high": 1.57
+          }
+        }
+      ]
+    }
+  ],
+  "longHistory": [
+    {
+      "scenario": "bitstamp_btc_14_6y",
+      "years": 14.65,
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v10_cons",
+          "total": 80.47,
+          "cagr": 4.11,
+          "maxDrawdown": 9.5,
+          "sharpe": 0.93,
+          "calmar": 0.43,
+          "closed": 80,
+          "winPct": 46.25,
+          "profitFactor": 4.729,
+          "exposure": 2.19
+        },
+        {
+          "id": "v10_bal",
+          "total": 204.08,
+          "cagr": 7.89,
+          "maxDrawdown": 15.21,
+          "sharpe": 1,
+          "calmar": 0.52,
+          "closed": 80,
+          "winPct": 46.25,
+          "profitFactor": 4.095,
+          "exposure": 4.19
+        },
+        {
+          "id": "v10_act",
+          "total": 392.07,
+          "cagr": 11.49,
+          "maxDrawdown": 18.86,
+          "sharpe": 1.06,
+          "calmar": 0.61,
+          "closed": 79,
+          "winPct": 46.84,
+          "profitFactor": 3.721,
+          "exposure": 6.05
+        }
+      ]
+    },
+    {
+      "scenario": "coinbase_trio_10y",
+      "years": 10.07,
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v10_cons",
+          "total": 225.96,
+          "cagr": 12.45,
+          "maxDrawdown": 11.11,
+          "sharpe": 1.2,
+          "calmar": 1.12,
+          "closed": 194,
+          "winPct": 40.21,
+          "profitFactor": 4.231,
+          "exposure": 4.14
+        },
+        {
+          "id": "v10_bal",
+          "total": 571.8,
+          "cagr": 20.83,
+          "maxDrawdown": 13.92,
+          "sharpe": 1.3,
+          "calmar": 1.5,
+          "closed": 195,
+          "winPct": 40.51,
+          "profitFactor": 3.613,
+          "exposure": 6.95
+        },
+        {
+          "id": "v10_act",
+          "total": 950.24,
+          "cagr": 26.31,
+          "maxDrawdown": 18.99,
+          "sharpe": 1.35,
+          "calmar": 1.39,
+          "closed": 195,
+          "winPct": 40.51,
+          "profitFactor": 3.053,
+          "exposure": 9.46
+        }
+      ]
+    },
+    {
+      "scenario": "coinbase_trio_10y_slippage",
+      "years": 10.07,
+      "costBps": 15,
+      "depth": 1,
+      "results": [
+        {
+          "id": "v10_cons",
+          "total": 214,
+          "cagr": 12.04,
+          "maxDrawdown": 11.11,
+          "sharpe": 1.17,
+          "calmar": 1.08,
+          "closed": 195,
+          "winPct": 38.97,
+          "profitFactor": 3.96,
+          "exposure": 4.1
+        },
+        {
+          "id": "v10_bal",
+          "total": 519.75,
+          "cagr": 19.87,
+          "maxDrawdown": 14.8,
+          "sharpe": 1.26,
+          "calmar": 1.34,
+          "closed": 196,
+          "winPct": 38.78,
+          "profitFactor": 3.32,
+          "exposure": 6.83
+        },
+        {
+          "id": "v10_act",
+          "total": 810.02,
+          "cagr": 24.53,
+          "maxDrawdown": 20.82,
+          "sharpe": 1.27,
+          "calmar": 1.18,
+          "closed": 197,
+          "winPct": 38.07,
+          "profitFactor": 2.744,
+          "exposure": 9.25
+        }
+      ]
+    },
+    {
+      "scenario": "cb_bs_xrp_9_7y",
+      "years": 9.7,
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v10_cons",
+          "total": 83.97,
+          "cagr": 6.49,
+          "maxDrawdown": 9.22,
+          "sharpe": 1.04,
+          "calmar": 0.7,
+          "closed": 277,
+          "winPct": 38.99,
+          "profitFactor": 2.612,
+          "exposure": 4.1
+        },
+        {
+          "id": "v10_bal",
+          "total": 193.49,
+          "cagr": 11.74,
+          "maxDrawdown": 15.73,
+          "sharpe": 1.06,
+          "calmar": 0.75,
+          "closed": 282,
+          "winPct": 38.3,
+          "profitFactor": 2.409,
+          "exposure": 7.31
+        },
+        {
+          "id": "v10_act",
+          "total": 326.89,
+          "cagr": 16.14,
+          "maxDrawdown": 20.97,
+          "sharpe": 1.07,
+          "calmar": 0.77,
+          "closed": 282,
+          "winPct": 38.3,
+          "profitFactor": 2.244,
+          "exposure": 10.13
+        }
+      ]
+    },
+    {
+      "scenario": "binance_6coin_8_2y",
+      "years": 8.17,
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "v10_cons",
+          "total": 61.27,
+          "cagr": 6.02,
+          "maxDrawdown": 8.23,
+          "sharpe": 1.05,
+          "calmar": 0.73,
+          "closed": 350,
+          "winPct": 37.14,
+          "profitFactor": 2.557,
+          "exposure": 4.54
+        },
+        {
+          "id": "v10_bal",
+          "total": 132.09,
+          "cagr": 10.86,
+          "maxDrawdown": 13.18,
+          "sharpe": 1.08,
+          "calmar": 0.82,
+          "closed": 352,
+          "winPct": 36.93,
+          "profitFactor": 2.517,
+          "exposure": 8.02
+        },
+        {
+          "id": "v10_act",
+          "total": 210.8,
+          "cagr": 14.89,
+          "maxDrawdown": 17.38,
+          "sharpe": 1.11,
+          "calmar": 0.86,
+          "closed": 353,
+          "winPct": 36.83,
+          "profitFactor": 2.412,
+          "exposure": 11.15
+        }
+      ]
+    }
+  ]
+}

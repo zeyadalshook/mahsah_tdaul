@@ -7,7 +7,10 @@ export const V6_REPLAY_SYMBOLS = ['DOGEUSDT','ATOMUSDT','VETUSDT','ALGOUSDT','XT
 export const V7_REPLAY_SYMBOLS = ['SANDUSDT','MANAUSDT','SUSHIUSDT','EGLDUSDT','FETUSDT','RUNEUSDT','DASHUSDT'] as const;
 export const V8_REPLAY_SYMBOLS = ['ZILUSDT','IOTAUSDT','KAVAUSDT','COMPUSDT','CRVUSDT','SNXUSDT','ONTUSDT'] as const;
 export const V9_REPLAY_SYMBOLS = ['THETAUSDT','QTUMUSDT','BATUSDT','ZRXUSDT','ENJUSDT','KSMUSDT','YFIUSDT'] as const;
-export type PaperSymbol = typeof PAPER_SYMBOLS[number] | typeof REPLAY_SYMBOLS[number] | typeof V6_REPLAY_SYMBOLS[number] | typeof V7_REPLAY_SYMBOLS[number] | typeof V8_REPLAY_SYMBOLS[number] | typeof V9_REPLAY_SYMBOLS[number];
+// Pre-registered Single-Shot Out-of-Sample Holdout Basket 7 (zero overlap with Baskets 1-6).
+export const V10_HOLDOUT_SYMBOLS = ['HBARUSDT','STXUSDT','CHZUSDT','NEOUSDT','PAXGUSDT','RVNUSDT','ANKRUSDT'] as const;
+export const V10_HOLDOUT_FALLBACK_SYMBOLS = ['ZENUSDT','BANDUSDT','KNCUSDT','COTIUSDT','ONEUSDT','RLCUSDT','DGBUSDT'] as const;
+export type PaperSymbol = typeof PAPER_SYMBOLS[number] | typeof REPLAY_SYMBOLS[number] | typeof V6_REPLAY_SYMBOLS[number] | typeof V7_REPLAY_SYMBOLS[number] | typeof V8_REPLAY_SYMBOLS[number] | typeof V9_REPLAY_SYMBOLS[number] | typeof V10_HOLDOUT_SYMBOLS[number] | typeof V10_HOLDOUT_FALLBACK_SYMBOLS[number];
 export const PAPER_BUDGET = 10_000;
 export const PAPER_POLL_MS = 60_000;
 export const PAPER_DAY_MS = 86_400_000;

@@ -1,0 +1,2168 @@
+{
+  "generatedAt": "2026-12-26T22:29:58.057Z",
+  "fetchedAt": "2026-12-26T22:26:35.572Z",
+  "symbols": [
+    "HBARUSDT",
+    "STXUSDT",
+    "CHZUSDT",
+    "NEOUSDT",
+    "PAXGUSDT",
+    "RVNUSDT",
+    "ANKRUSDT"
+  ],
+  "substitutions": [],
+  "scenarios": [
+    {
+      "scenario": "holdout7_2022_2025",
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "fixed",
+          "net": -309.84,
+          "total": -3.1,
+          "cagr": -0.78,
+          "maxDrawdown": 14.26,
+          "sharpe": -0.09,
+          "calmar": -0.05,
+          "closed": 178,
+          "winPct": 17.98,
+          "profitFactor": 0.872,
+          "costs": 151.2,
+          "slippage": 0,
+          "exposure": 5.03,
+          "locks": 5,
+          "topCoin": "STXUSDT",
+          "loco": -653.81,
+          "annual": {
+            "2022": -4.17,
+            "2023": 7.53,
+            "2024": -4.51,
+            "2025": -1.52
+          },
+          "v10BalMinus95": {
+            "low": -8.6,
+            "high": 21.42
+          },
+          "v10ConsMinus95": {
+            "low": -14.02,
+            "high": 20.06
+          },
+          "v9Minus95": {
+            "low": -12.09,
+            "high": 20.96
+          }
+        },
+        {
+          "id": "v1",
+          "net": 487.13,
+          "total": 4.87,
+          "cagr": 1.2,
+          "maxDrawdown": 10.24,
+          "sharpe": 0.21,
+          "calmar": 0.12,
+          "closed": 258,
+          "winPct": 26.36,
+          "profitFactor": 1.146,
+          "costs": 222.22,
+          "slippage": 0,
+          "exposure": 5.83,
+          "locks": 3,
+          "topCoin": "STXUSDT",
+          "loco": -152.49,
+          "annual": {
+            "2022": -5.48,
+            "2023": 7.7,
+            "2024": 1.58,
+            "2025": 1.41
+          },
+          "v10BalMinus95": {
+            "low": -18.46,
+            "high": 13.67
+          },
+          "v10ConsMinus95": {
+            "low": -24.5,
+            "high": 13.48
+          },
+          "v9Minus95": {
+            "low": -21.22,
+            "high": 13.84
+          }
+        },
+        {
+          "id": "v3",
+          "net": 283.98,
+          "total": 2.84,
+          "cagr": 0.7,
+          "maxDrawdown": 3.13,
+          "sharpe": 0.31,
+          "calmar": 0.22,
+          "closed": 232,
+          "winPct": 23.28,
+          "profitFactor": 1.249,
+          "costs": 82.13,
+          "slippage": 0,
+          "exposure": 2.41,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": 41.19,
+          "annual": {
+            "2022": -1.75,
+            "2023": 2.8,
+            "2024": 1.41,
+            "2025": 0.4
+          },
+          "v10BalMinus95": {
+            "low": -7,
+            "high": 14.33
+          },
+          "v10ConsMinus95": {
+            "low": -4.73,
+            "high": 4.48
+          },
+          "v9Minus95": {
+            "low": -4.99,
+            "high": 8.15
+          }
+        },
+        {
+          "id": "v6",
+          "net": 259.84,
+          "total": 2.6,
+          "cagr": 0.64,
+          "maxDrawdown": 3.85,
+          "sharpe": 0.24,
+          "calmar": 0.17,
+          "closed": 214,
+          "winPct": 21.5,
+          "profitFactor": 1.221,
+          "costs": 84.67,
+          "slippage": 0,
+          "exposure": 2.52,
+          "locks": 0,
+          "topCoin": "HBARUSDT",
+          "loco": 5.96,
+          "annual": {
+            "2022": -1.99,
+            "2023": 3.9,
+            "2024": 1.2,
+            "2025": -0.44
+          },
+          "v10BalMinus95": {
+            "low": -6.37,
+            "high": 13.74
+          },
+          "v10ConsMinus95": {
+            "low": -5.3,
+            "high": 4.73
+          },
+          "v9Minus95": {
+            "low": -5.12,
+            "high": 8.04
+          }
+        },
+        {
+          "id": "v8",
+          "net": 243.96,
+          "total": 2.44,
+          "cagr": 0.6,
+          "maxDrawdown": 3.52,
+          "sharpe": 0.3,
+          "calmar": 0.17,
+          "closed": 209,
+          "winPct": 30.62,
+          "profitFactor": 1.264,
+          "costs": 77.18,
+          "slippage": 0,
+          "exposure": 1.86,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": 123.5,
+          "annual": {
+            "2022": -0.69,
+            "2023": 1.78,
+            "2024": 1.57,
+            "2025": -0.22
+          },
+          "v10BalMinus95": {
+            "low": -6.57,
+            "high": 14.84
+          },
+          "v10ConsMinus95": {
+            "low": -3.42,
+            "high": 4.06
+          },
+          "v9Minus95": {
+            "low": -2.3,
+            "high": 6.63
+          }
+        },
+        {
+          "id": "v9",
+          "net": 404.99,
+          "total": 4.05,
+          "cagr": 1,
+          "maxDrawdown": 4.92,
+          "sharpe": 0.36,
+          "calmar": 0.2,
+          "closed": 192,
+          "winPct": 32.81,
+          "profitFactor": 1.306,
+          "costs": 109.2,
+          "slippage": 0,
+          "exposure": 2.27,
+          "locks": 1,
+          "topCoin": "STXUSDT",
+          "loco": 98.94,
+          "annual": {
+            "2022": -0.9,
+            "2023": 2.83,
+            "2024": 1.71,
+            "2025": 0.39
+          },
+          "v10BalMinus95": {
+            "low": -8.54,
+            "high": 13.27
+          },
+          "v10ConsMinus95": {
+            "low": -8.34,
+            "high": 3.87
+          },
+          "v9Minus95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 265.62,
+          "total": 2.66,
+          "cagr": 0.66,
+          "maxDrawdown": 4.2,
+          "sharpe": 0.24,
+          "calmar": 0.16,
+          "closed": 188,
+          "winPct": 32.45,
+          "profitFactor": 1.207,
+          "costs": 104.41,
+          "slippage": 0,
+          "exposure": 2.44,
+          "locks": 1,
+          "topCoin": "HBARUSDT",
+          "loco": 112.99,
+          "annual": {
+            "2022": -1.04,
+            "2023": 1.73,
+            "2024": 1.64,
+            "2025": 0.32
+          },
+          "v10BalMinus95": {
+            "low": -3.93,
+            "high": 11.14
+          },
+          "v10ConsMinus95": {
+            "low": -1.35,
+            "high": 0.9
+          },
+          "v9Minus95": {
+            "low": -4.01,
+            "high": 7.86
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 262.75,
+          "total": 2.63,
+          "cagr": 0.65,
+          "maxDrawdown": 3.81,
+          "sharpe": 0.26,
+          "calmar": 0.17,
+          "closed": 188,
+          "winPct": 32.45,
+          "profitFactor": 1.221,
+          "costs": 97.32,
+          "slippage": 0,
+          "exposure": 2.29,
+          "locks": 1,
+          "topCoin": "HBARUSDT",
+          "loco": 98.03,
+          "annual": {
+            "2022": -1.07,
+            "2023": 1.61,
+            "2024": 1.67,
+            "2025": 0.42
+          },
+          "v10BalMinus95": {
+            "low": -4.59,
+            "high": 12.11
+          },
+          "v10ConsMinus95": {
+            "low": 0,
+            "high": 0
+          },
+          "v9Minus95": {
+            "low": -3.96,
+            "high": 8.25
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 451.33,
+          "total": 4.51,
+          "cagr": 1.11,
+          "maxDrawdown": 6.84,
+          "sharpe": 0.26,
+          "calmar": 0.16,
+          "closed": 188,
+          "winPct": 32.45,
+          "profitFactor": 1.211,
+          "costs": 175.38,
+          "slippage": 0,
+          "exposure": 4.15,
+          "locks": 1,
+          "topCoin": "HBARUSDT",
+          "loco": 181.75,
+          "annual": {
+            "2022": -1.76,
+            "2023": 2.55,
+            "2024": 3.14,
+            "2025": 0.59
+          },
+          "v10BalMinus95": {
+            "low": 0,
+            "high": 0
+          },
+          "v10ConsMinus95": {
+            "low": -12.12,
+            "high": 4.5
+          },
+          "v9Minus95": {
+            "low": -13.32,
+            "high": 8.53
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 609.59,
+          "total": 6.1,
+          "cagr": 1.49,
+          "maxDrawdown": 9.62,
+          "sharpe": 0.26,
+          "calmar": 0.15,
+          "closed": 188,
+          "winPct": 32.45,
+          "profitFactor": 1.2,
+          "costs": 248.47,
+          "slippage": 0,
+          "exposure": 5.81,
+          "locks": 6,
+          "topCoin": "HBARUSDT",
+          "loco": 232.96,
+          "annual": {
+            "2022": -2.37,
+            "2023": 3.42,
+            "2024": 4.23,
+            "2025": 0.82
+          },
+          "v10BalMinus95": {
+            "low": -11.9,
+            "high": 4.13
+          },
+          "v10ConsMinus95": {
+            "low": -23.96,
+            "high": 8.62
+          },
+          "v9Minus95": {
+            "low": -24.69,
+            "high": 11.45
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "holdout7_2022_2025_30bps",
+      "costBps": 30,
+      "depth": null,
+      "results": [
+        {
+          "id": "fixed",
+          "net": -453.37,
+          "total": -4.53,
+          "cagr": -1.15,
+          "maxDrawdown": 14.89,
+          "sharpe": -0.15,
+          "calmar": -0.08,
+          "closed": 178,
+          "winPct": 17.98,
+          "profitFactor": 0.824,
+          "costs": 299.75,
+          "slippage": 0,
+          "exposure": 5.03,
+          "locks": 5,
+          "topCoin": "STXUSDT",
+          "loco": -774.4,
+          "annual": {
+            "2022": -4.46,
+            "2023": 7.12,
+            "2024": -5.02,
+            "2025": -1.8
+          },
+          "v10BalMinus95": {
+            "low": -9.03,
+            "high": 20.92
+          },
+          "v10ConsMinus95": {
+            "low": -13.45,
+            "high": 20.35
+          },
+          "v9Minus95": {
+            "low": -11.62,
+            "high": 21.31
+          }
+        },
+        {
+          "id": "v1",
+          "net": 257.34,
+          "total": 2.57,
+          "cagr": 0.64,
+          "maxDrawdown": 10.59,
+          "sharpe": 0.13,
+          "calmar": 0.06,
+          "closed": 258,
+          "winPct": 25.97,
+          "profitFactor": 1.071,
+          "costs": 438.91,
+          "slippage": 0,
+          "exposure": 5.83,
+          "locks": 3,
+          "topCoin": "STXUSDT",
+          "loco": -336.57,
+          "annual": {
+            "2022": -5.99,
+            "2023": 6.99,
+            "2024": 0.98,
+            "2025": 0.99
+          },
+          "v10BalMinus95": {
+            "low": -17.59,
+            "high": 13.91
+          },
+          "v10ConsMinus95": {
+            "low": -22.76,
+            "high": 14.41
+          },
+          "v9Minus95": {
+            "low": -19.75,
+            "high": 14.66
+          }
+        },
+        {
+          "id": "v3",
+          "net": 198.46,
+          "total": 1.98,
+          "cagr": 0.49,
+          "maxDrawdown": 3.25,
+          "sharpe": 0.22,
+          "calmar": 0.15,
+          "closed": 232,
+          "winPct": 22.84,
+          "profitFactor": 1.163,
+          "costs": 162.21,
+          "slippage": 0,
+          "exposure": 2.39,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": -31.25,
+          "annual": {
+            "2022": -1.9,
+            "2023": 2.52,
+            "2024": 1.16,
+            "2025": 0.25
+          },
+          "v10BalMinus95": {
+            "low": -7.78,
+            "high": 12.87
+          },
+          "v10ConsMinus95": {
+            "low": -4.81,
+            "high": 4.21
+          },
+          "v9Minus95": {
+            "low": -5.2,
+            "high": 7.84
+          }
+        },
+        {
+          "id": "v6",
+          "net": 173.45,
+          "total": 1.73,
+          "cagr": 0.43,
+          "maxDrawdown": 3.97,
+          "sharpe": 0.17,
+          "calmar": 0.11,
+          "closed": 214,
+          "winPct": 21.5,
+          "profitFactor": 1.141,
+          "costs": 167.76,
+          "slippage": 0,
+          "exposure": 2.51,
+          "locks": 0,
+          "topCoin": "HBARUSDT",
+          "loco": -65.65,
+          "annual": {
+            "2022": -2.16,
+            "2023": 3.62,
+            "2024": 0.95,
+            "2025": -0.59
+          },
+          "v10BalMinus95": {
+            "low": -7.25,
+            "high": 12.36
+          },
+          "v10ConsMinus95": {
+            "low": -5.42,
+            "high": 4.58
+          },
+          "v9Minus95": {
+            "low": -5.38,
+            "high": 7.67
+          }
+        },
+        {
+          "id": "v8",
+          "net": 164.86,
+          "total": 1.65,
+          "cagr": 0.41,
+          "maxDrawdown": 3.62,
+          "sharpe": 0.21,
+          "calmar": 0.11,
+          "closed": 209,
+          "winPct": 30.62,
+          "profitFactor": 1.171,
+          "costs": 152.66,
+          "slippage": 0,
+          "exposure": 1.85,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": 55.01,
+          "annual": {
+            "2022": -0.85,
+            "2023": 1.52,
+            "2024": 1.34,
+            "2025": -0.35
+          },
+          "v10BalMinus95": {
+            "low": -7.37,
+            "high": 13.25
+          },
+          "v10ConsMinus95": {
+            "low": -3.61,
+            "high": 3.83
+          },
+          "v9Minus95": {
+            "low": -2.58,
+            "high": 6.17
+          }
+        },
+        {
+          "id": "v9",
+          "net": 292.19,
+          "total": 2.92,
+          "cagr": 0.72,
+          "maxDrawdown": 5.08,
+          "sharpe": 0.27,
+          "calmar": 0.14,
+          "closed": 192,
+          "winPct": 32.81,
+          "profitFactor": 1.212,
+          "costs": 216.02,
+          "slippage": 0,
+          "exposure": 2.25,
+          "locks": 1,
+          "topCoin": "STXUSDT",
+          "loco": 3.27,
+          "annual": {
+            "2022": -1.12,
+            "2023": 2.42,
+            "2024": 1.41,
+            "2025": 0.22
+          },
+          "v10BalMinus95": {
+            "low": -9.13,
+            "high": 12
+          },
+          "v10ConsMinus95": {
+            "low": -8.14,
+            "high": 3.94
+          },
+          "v9Minus95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 122.78,
+          "total": 1.23,
+          "cagr": 0.31,
+          "maxDrawdown": 4.36,
+          "sharpe": 0.12,
+          "calmar": 0.07,
+          "closed": 188,
+          "winPct": 32.45,
+          "profitFactor": 1.09,
+          "costs": 205.55,
+          "slippage": 0,
+          "exposure": 2.32,
+          "locks": 1,
+          "topCoin": "HBARUSDT",
+          "loco": -12.82,
+          "annual": {
+            "2022": -1.25,
+            "2023": 1.35,
+            "2024": 1,
+            "2025": 0.15
+          },
+          "v10BalMinus95": {
+            "low": -4.2,
+            "high": 10.51
+          },
+          "v10ConsMinus95": {
+            "low": -0.99,
+            "high": 1.56
+          },
+          "v9Minus95": {
+            "low": -3.65,
+            "high": 8.06
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 162.63,
+          "total": 1.63,
+          "cagr": 0.4,
+          "maxDrawdown": 3.97,
+          "sharpe": 0.17,
+          "calmar": 0.1,
+          "closed": 188,
+          "winPct": 32.45,
+          "profitFactor": 1.13,
+          "costs": 193.01,
+          "slippage": 0,
+          "exposure": 2.28,
+          "locks": 1,
+          "topCoin": "HBARUSDT",
+          "loco": 15.66,
+          "annual": {
+            "2022": -1.28,
+            "2023": 1.25,
+            "2024": 1.42,
+            "2025": 0.25
+          },
+          "v10BalMinus95": {
+            "low": -5.17,
+            "high": 10.83
+          },
+          "v10ConsMinus95": {
+            "low": 0,
+            "high": 0
+          },
+          "v9Minus95": {
+            "low": -4.02,
+            "high": 8.07
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 267.18,
+          "total": 2.67,
+          "cagr": 0.66,
+          "maxDrawdown": 7.1,
+          "sharpe": 0.17,
+          "calmar": 0.09,
+          "closed": 188,
+          "winPct": 32.45,
+          "profitFactor": 1.12,
+          "costs": 345.56,
+          "slippage": 0,
+          "exposure": 4.12,
+          "locks": 1,
+          "topCoin": "HBARUSDT",
+          "loco": 29.39,
+          "annual": {
+            "2022": -2.11,
+            "2023": 1.89,
+            "2024": 2.66,
+            "2025": 0.28
+          },
+          "v10BalMinus95": {
+            "low": 0,
+            "high": 0
+          },
+          "v10ConsMinus95": {
+            "low": -10.88,
+            "high": 5.17
+          },
+          "v9Minus95": {
+            "low": -12.11,
+            "high": 9.11
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 348.01,
+          "total": 3.48,
+          "cagr": 0.86,
+          "maxDrawdown": 9.98,
+          "sharpe": 0.16,
+          "calmar": 0.09,
+          "closed": 188,
+          "winPct": 32.45,
+          "profitFactor": 1.11,
+          "costs": 487.82,
+          "slippage": 0,
+          "exposure": 5.77,
+          "locks": 6,
+          "topCoin": "HBARUSDT",
+          "loco": 18.24,
+          "annual": {
+            "2022": -2.87,
+            "2023": 2.49,
+            "2024": 3.54,
+            "2025": 0.39
+          },
+          "v10BalMinus95": {
+            "low": -10.49,
+            "high": 4.64
+          },
+          "v10ConsMinus95": {
+            "low": -21.24,
+            "high": 9.69
+          },
+          "v9Minus95": {
+            "low": -22.11,
+            "high": 12.65
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "holdout7_2022_2025_50bps",
+      "costBps": 50,
+      "depth": null,
+      "results": [
+        {
+          "id": "fixed",
+          "net": -640.86,
+          "total": -6.41,
+          "cagr": -1.64,
+          "maxDrawdown": 15.71,
+          "sharpe": -0.23,
+          "calmar": -0.1,
+          "closed": 178,
+          "winPct": 17.98,
+          "profitFactor": 0.766,
+          "costs": 493.78,
+          "slippage": 0,
+          "exposure": 5.02,
+          "locks": 5,
+          "topCoin": "STXUSDT",
+          "loco": -931.84,
+          "annual": {
+            "2022": -4.84,
+            "2023": 6.58,
+            "2024": -5.69,
+            "2025": -2.16
+          },
+          "v10BalMinus95": {
+            "low": -9.38,
+            "high": 20.18
+          },
+          "v10ConsMinus95": {
+            "low": -12.63,
+            "high": 20.86
+          },
+          "v9Minus95": {
+            "low": -10.84,
+            "high": 21.6
+          }
+        },
+        {
+          "id": "v1",
+          "net": -40.36,
+          "total": -0.4,
+          "cagr": -0.1,
+          "maxDrawdown": 11.05,
+          "sharpe": 0.02,
+          "calmar": -0.01,
+          "closed": 258,
+          "winPct": 25.19,
+          "profitFactor": 0.981,
+          "costs": 719.47,
+          "slippage": 0,
+          "exposure": 5.82,
+          "locks": 3,
+          "topCoin": "STXUSDT",
+          "loco": -575.05,
+          "annual": {
+            "2022": -6.67,
+            "2023": 6.06,
+            "2024": 0.18,
+            "2025": 0.43
+          },
+          "v10BalMinus95": {
+            "low": -16.54,
+            "high": 14.16
+          },
+          "v10ConsMinus95": {
+            "low": -20.47,
+            "high": 15.78
+          },
+          "v9Minus95": {
+            "low": -17.67,
+            "high": 15.84
+          }
+        },
+        {
+          "id": "v3",
+          "net": 87.82,
+          "total": 0.88,
+          "cagr": 0.22,
+          "maxDrawdown": 3.41,
+          "sharpe": 0.11,
+          "calmar": 0.06,
+          "closed": 232,
+          "winPct": 22.84,
+          "profitFactor": 1.062,
+          "costs": 265.93,
+          "slippage": 0,
+          "exposure": 2.36,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": -124.95,
+          "annual": {
+            "2022": -2.11,
+            "2023": 2.16,
+            "2024": 0.83,
+            "2025": 0.04
+          },
+          "v10BalMinus95": {
+            "low": -8.81,
+            "high": 11.2
+          },
+          "v10ConsMinus95": {
+            "low": -5.01,
+            "high": 4.01
+          },
+          "v9Minus95": {
+            "low": -5.47,
+            "high": 7.28
+          }
+        },
+        {
+          "id": "v6",
+          "net": 60.69,
+          "total": 0.61,
+          "cagr": 0.15,
+          "maxDrawdown": 4.24,
+          "sharpe": 0.07,
+          "calmar": 0.04,
+          "closed": 214,
+          "winPct": 21.5,
+          "profitFactor": 1.046,
+          "costs": 276.21,
+          "slippage": 0,
+          "exposure": 2.49,
+          "locks": 0,
+          "topCoin": "HBARUSDT",
+          "loco": -159.15,
+          "annual": {
+            "2022": -2.38,
+            "2023": 3.24,
+            "2024": 0.62,
+            "2025": -0.8
+          },
+          "v10BalMinus95": {
+            "low": -8.26,
+            "high": 10.61
+          },
+          "v10ConsMinus95": {
+            "low": -5.58,
+            "high": 4.38
+          },
+          "v9Minus95": {
+            "low": -5.64,
+            "high": 7.22
+          }
+        },
+        {
+          "id": "v8",
+          "net": 62.07,
+          "total": 0.62,
+          "cagr": 0.15,
+          "maxDrawdown": 3.76,
+          "sharpe": 0.08,
+          "calmar": 0.04,
+          "closed": 209,
+          "winPct": 30.62,
+          "profitFactor": 1.06,
+          "costs": 250.79,
+          "slippage": 0,
+          "exposure": 1.83,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": -33.95,
+          "annual": {
+            "2022": -1.05,
+            "2023": 1.18,
+            "2024": 1.05,
+            "2025": -0.54
+          },
+          "v10BalMinus95": {
+            "low": -8.44,
+            "high": 11.27
+          },
+          "v10ConsMinus95": {
+            "low": -3.94,
+            "high": 3.51
+          },
+          "v9Minus95": {
+            "low": -2.96,
+            "high": 5.57
+          }
+        },
+        {
+          "id": "v9",
+          "net": 145.2,
+          "total": 1.45,
+          "cagr": 0.36,
+          "maxDrawdown": 5.28,
+          "sharpe": 0.14,
+          "calmar": 0.07,
+          "closed": 192,
+          "winPct": 32.29,
+          "profitFactor": 1.1,
+          "costs": 354.87,
+          "slippage": 0,
+          "exposure": 2.24,
+          "locks": 1,
+          "topCoin": "STXUSDT",
+          "loco": -121.44,
+          "annual": {
+            "2022": -1.41,
+            "2023": 1.88,
+            "2024": 1.02,
+            "2025": -0.01
+          },
+          "v10BalMinus95": {
+            "low": -9.78,
+            "high": 10.64
+          },
+          "v10ConsMinus95": {
+            "low": -7.86,
+            "high": 4.03
+          },
+          "v9Minus95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": -14.76,
+          "total": -0.15,
+          "cagr": -0.04,
+          "maxDrawdown": 4.66,
+          "sharpe": 0,
+          "calmar": -0.01,
+          "closed": 188,
+          "winPct": 32.45,
+          "profitFactor": 0.988,
+          "costs": 338.03,
+          "slippage": 0,
+          "exposure": 2.31,
+          "locks": 1,
+          "topCoin": "HBARUSDT",
+          "loco": -127.99,
+          "annual": {
+            "2022": -1.53,
+            "2023": 0.84,
+            "2024": 0.64,
+            "2025": -0.08
+          },
+          "v10BalMinus95": {
+            "low": -4.92,
+            "high": 9.02
+          },
+          "v10ConsMinus95": {
+            "low": -0.84,
+            "high": 1.59
+          },
+          "v9Minus95": {
+            "low": -3.69,
+            "high": 7.85
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 31.8,
+          "total": 0.32,
+          "cagr": 0.08,
+          "maxDrawdown": 4.46,
+          "sharpe": 0.04,
+          "calmar": 0.02,
+          "closed": 188,
+          "winPct": 32.45,
+          "profitFactor": 1.023,
+          "costs": 318.1,
+          "slippage": 0,
+          "exposure": 2.27,
+          "locks": 1,
+          "topCoin": "HBARUSDT",
+          "loco": -92.07,
+          "annual": {
+            "2022": -1.55,
+            "2023": 0.77,
+            "2024": 1.09,
+            "2025": 0.02
+          },
+          "v10BalMinus95": {
+            "low": -5.97,
+            "high": 9.23
+          },
+          "v10ConsMinus95": {
+            "low": 0,
+            "high": 0
+          },
+          "v9Minus95": {
+            "low": -4.08,
+            "high": 7.84
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 30.12,
+          "total": 0.3,
+          "cagr": 0.08,
+          "maxDrawdown": 7.92,
+          "sharpe": 0.04,
+          "calmar": 0.01,
+          "closed": 188,
+          "winPct": 32.45,
+          "profitFactor": 1.012,
+          "costs": 564.77,
+          "slippage": 0,
+          "exposure": 4.08,
+          "locks": 1,
+          "topCoin": "HBARUSDT",
+          "loco": -166.83,
+          "annual": {
+            "2022": -2.57,
+            "2023": 1.03,
+            "2024": 2.02,
+            "2025": -0.12
+          },
+          "v10BalMinus95": {
+            "low": 0,
+            "high": 0
+          },
+          "v10ConsMinus95": {
+            "low": -9.27,
+            "high": 5.95
+          },
+          "v9Minus95": {
+            "low": -10.69,
+            "high": 9.75
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 14.13,
+          "total": 0.14,
+          "cagr": 0.04,
+          "maxDrawdown": 10.94,
+          "sharpe": 0.04,
+          "calmar": 0,
+          "closed": 188,
+          "winPct": 32.45,
+          "profitFactor": 1.003,
+          "costs": 793.52,
+          "slippage": 0,
+          "exposure": 5.72,
+          "locks": 6,
+          "topCoin": "HBARUSDT",
+          "loco": -255.92,
+          "annual": {
+            "2022": -3.51,
+            "2023": 1.28,
+            "2024": 2.65,
+            "2025": -0.18
+          },
+          "v10BalMinus95": {
+            "low": -8.95,
+            "high": 5.27
+          },
+          "v10ConsMinus95": {
+            "low": -18.09,
+            "high": 11.23
+          },
+          "v9Minus95": {
+            "low": -18.95,
+            "high": 14.07
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "holdout7_2022_2025_impact_1x",
+      "costBps": 15,
+      "depth": 1,
+      "results": [
+        {
+          "id": "fixed",
+          "net": -594.15,
+          "total": -5.94,
+          "cagr": -1.52,
+          "maxDrawdown": 15.54,
+          "sharpe": -0.21,
+          "calmar": -0.1,
+          "closed": 178,
+          "winPct": 17.98,
+          "profitFactor": 0.78,
+          "costs": 148.65,
+          "slippage": 328.62,
+          "exposure": 4.96,
+          "locks": 5,
+          "topCoin": "STXUSDT",
+          "loco": -901.52,
+          "annual": {
+            "2022": -4.59,
+            "2023": 6.3,
+            "2024": -5.21,
+            "2025": -2.16
+          },
+          "v10BalMinus95": {
+            "low": -6.87,
+            "high": 19.92
+          },
+          "v10ConsMinus95": {
+            "low": -10.06,
+            "high": 20.26
+          },
+          "v9Minus95": {
+            "low": -10.97,
+            "high": 21.39
+          }
+        },
+        {
+          "id": "v1",
+          "net": -69.38,
+          "total": -0.69,
+          "cagr": -0.17,
+          "maxDrawdown": 11.26,
+          "sharpe": 0.01,
+          "calmar": -0.02,
+          "closed": 260,
+          "winPct": 24.62,
+          "profitFactor": 0.973,
+          "costs": 217.01,
+          "slippage": 561.89,
+          "exposure": 5.76,
+          "locks": 3,
+          "topCoin": "STXUSDT",
+          "loco": -609.84,
+          "annual": {
+            "2022": -6.69,
+            "2023": 5.44,
+            "2024": 0.55,
+            "2025": 0.38
+          },
+          "v10BalMinus95": {
+            "low": -11.25,
+            "high": 13.38
+          },
+          "v10ConsMinus95": {
+            "low": -16.28,
+            "high": 15.57
+          },
+          "v9Minus95": {
+            "low": -16.78,
+            "high": 16.26
+          }
+        },
+        {
+          "id": "v3",
+          "net": 114.99,
+          "total": 1.15,
+          "cagr": 0.29,
+          "maxDrawdown": 3.38,
+          "sharpe": 0.13,
+          "calmar": 0.09,
+          "closed": 234,
+          "winPct": 23.08,
+          "profitFactor": 1.086,
+          "costs": 80.65,
+          "slippage": 152.28,
+          "exposure": 2.35,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": -107.09,
+          "annual": {
+            "2022": -2.02,
+            "2023": 2.09,
+            "2024": 0.97,
+            "2025": 0.14
+          },
+          "v10BalMinus95": {
+            "low": -9.18,
+            "high": 15.41
+          },
+          "v10ConsMinus95": {
+            "low": -4.52,
+            "high": 6.37
+          },
+          "v9Minus95": {
+            "low": -5.56,
+            "high": 7.5
+          }
+        },
+        {
+          "id": "v6",
+          "net": 79.65,
+          "total": 0.8,
+          "cagr": 0.2,
+          "maxDrawdown": 4.11,
+          "sharpe": 0.08,
+          "calmar": 0.05,
+          "closed": 216,
+          "winPct": 21.3,
+          "profitFactor": 1.061,
+          "costs": 83.85,
+          "slippage": 166.13,
+          "exposure": 2.49,
+          "locks": 0,
+          "topCoin": "HBARUSDT",
+          "loco": -153.27,
+          "annual": {
+            "2022": -2.29,
+            "2023": 3.23,
+            "2024": 0.65,
+            "2025": -0.71
+          },
+          "v10BalMinus95": {
+            "low": -8.14,
+            "high": 14.17
+          },
+          "v10ConsMinus95": {
+            "low": -4.39,
+            "high": 6.05
+          },
+          "v9Minus95": {
+            "low": -5.71,
+            "high": 7.54
+          }
+        },
+        {
+          "id": "v8",
+          "net": 63.75,
+          "total": 0.64,
+          "cagr": 0.16,
+          "maxDrawdown": 3.76,
+          "sharpe": 0.09,
+          "calmar": 0.04,
+          "closed": 213,
+          "winPct": 29.58,
+          "profitFactor": 1.062,
+          "costs": 76.21,
+          "slippage": 146.32,
+          "exposure": 1.78,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": -18.33,
+          "annual": {
+            "2022": -0.96,
+            "2023": 1.03,
+            "2024": 1.04,
+            "2025": -0.45
+          },
+          "v10BalMinus95": {
+            "low": -7.92,
+            "high": 15.19
+          },
+          "v10ConsMinus95": {
+            "low": -1.66,
+            "high": 5
+          },
+          "v9Minus95": {
+            "low": -2.72,
+            "high": 5.85
+          }
+        },
+        {
+          "id": "v9",
+          "net": 169.77,
+          "total": 1.7,
+          "cagr": 0.42,
+          "maxDrawdown": 5.24,
+          "sharpe": 0.16,
+          "calmar": 0.08,
+          "closed": 193,
+          "winPct": 32.12,
+          "profitFactor": 1.117,
+          "costs": 107.07,
+          "slippage": 238.46,
+          "exposure": 2.21,
+          "locks": 1,
+          "topCoin": "STXUSDT",
+          "loco": -88.24,
+          "annual": {
+            "2022": -1.33,
+            "2023": 2.01,
+            "2024": 0.96,
+            "2025": 0.08
+          },
+          "v10BalMinus95": {
+            "low": -7.09,
+            "high": 11.84
+          },
+          "v10ConsMinus95": {
+            "low": -3.01,
+            "high": 3.5
+          },
+          "v9Minus95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": 185.68,
+          "total": 1.86,
+          "cagr": 0.46,
+          "maxDrawdown": 5.61,
+          "sharpe": 0.17,
+          "calmar": 0.08,
+          "closed": 189,
+          "winPct": 31.75,
+          "profitFactor": 1.132,
+          "costs": 104.06,
+          "slippage": 234.39,
+          "exposure": 2.41,
+          "locks": 1,
+          "topCoin": "STXUSDT",
+          "loco": -38.24,
+          "annual": {
+            "2022": -1.47,
+            "2023": 2.32,
+            "2024": 1.07,
+            "2025": -0.04
+          },
+          "v10BalMinus95": {
+            "low": -5.81,
+            "high": 9.31
+          },
+          "v10ConsMinus95": {
+            "low": -1.66,
+            "high": 0.9
+          },
+          "v9Minus95": {
+            "low": -3.73,
+            "high": 2.66
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": 175.34,
+          "total": 1.75,
+          "cagr": 0.44,
+          "maxDrawdown": 5.18,
+          "sharpe": 0.17,
+          "calmar": 0.08,
+          "closed": 189,
+          "winPct": 31.75,
+          "profitFactor": 1.133,
+          "costs": 97.16,
+          "slippage": 216.38,
+          "exposure": 2.27,
+          "locks": 1,
+          "topCoin": "STXUSDT",
+          "loco": -22.11,
+          "annual": {
+            "2022": -1.48,
+            "2023": 2.13,
+            "2024": 1.05,
+            "2025": 0.07
+          },
+          "v10BalMinus95": {
+            "low": -6.42,
+            "high": 10.52
+          },
+          "v10ConsMinus95": {
+            "low": 0,
+            "high": 0
+          },
+          "v9Minus95": {
+            "low": -3.51,
+            "high": 2.98
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": 185.22,
+          "total": 1.85,
+          "cagr": 0.46,
+          "maxDrawdown": 9.12,
+          "sharpe": 0.12,
+          "calmar": 0.05,
+          "closed": 190,
+          "winPct": 31.58,
+          "profitFactor": 1.077,
+          "costs": 172.24,
+          "slippage": 479.19,
+          "exposure": 4.03,
+          "locks": 1,
+          "topCoin": "STXUSDT",
+          "loco": -169.3,
+          "annual": {
+            "2022": -2.64,
+            "2023": 2.83,
+            "2024": 1.92,
+            "2025": -0.18
+          },
+          "v10BalMinus95": {
+            "low": 0,
+            "high": 0
+          },
+          "v10ConsMinus95": {
+            "low": -10.53,
+            "high": 6.38
+          },
+          "v9Minus95": {
+            "low": -11.92,
+            "high": 7.05
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": 92.12,
+          "total": 0.92,
+          "cagr": 0.23,
+          "maxDrawdown": 12.59,
+          "sharpe": 0.07,
+          "calmar": 0.02,
+          "closed": 191,
+          "winPct": 30.89,
+          "profitFactor": 1.026,
+          "costs": 240.86,
+          "slippage": 765.33,
+          "exposure": 5.58,
+          "locks": 7,
+          "topCoin": "STXUSDT",
+          "loco": -393.36,
+          "annual": {
+            "2022": -3.78,
+            "2023": 2.21,
+            "2024": 2.76,
+            "2025": -0.13
+          },
+          "v10BalMinus95": {
+            "low": -9.33,
+            "high": 6.47
+          },
+          "v10ConsMinus95": {
+            "low": -19.5,
+            "high": 12.54
+          },
+          "v9Minus95": {
+            "low": -20.57,
+            "high": 13.33
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "holdout7_2022_2025_thin_1pct",
+      "costBps": 15,
+      "depth": 0.01,
+      "results": [
+        {
+          "id": "fixed",
+          "net": -1174.74,
+          "total": -11.75,
+          "cagr": -3.08,
+          "maxDrawdown": 16.41,
+          "sharpe": -0.48,
+          "calmar": -0.19,
+          "closed": 186,
+          "winPct": 12.9,
+          "profitFactor": 0.624,
+          "costs": 149.15,
+          "slippage": 964.72,
+          "exposure": 4.75,
+          "locks": 4,
+          "topCoin": "STXUSDT",
+          "loco": -1386.45,
+          "annual": {
+            "2022": -5.38,
+            "2023": 4.47,
+            "2024": -7.91,
+            "2025": -3.04
+          },
+          "v10BalMinus95": {
+            "low": -9.78,
+            "high": 20.74
+          },
+          "v10ConsMinus95": {
+            "low": -9,
+            "high": 22.56
+          },
+          "v9Minus95": {
+            "low": -9.54,
+            "high": 22.28
+          }
+        },
+        {
+          "id": "v1",
+          "net": -949.81,
+          "total": -9.5,
+          "cagr": -2.46,
+          "maxDrawdown": 12.51,
+          "sharpe": -0.33,
+          "calmar": -0.2,
+          "closed": 268,
+          "winPct": 20.52,
+          "profitFactor": 0.749,
+          "costs": 212.1,
+          "slippage": 1395.45,
+          "exposure": 5.58,
+          "locks": 3,
+          "topCoin": "STXUSDT",
+          "loco": -1309.52,
+          "annual": {
+            "2022": -8.75,
+            "2023": 2.6,
+            "2024": -2.27,
+            "2025": -1.1
+          },
+          "v10BalMinus95": {
+            "low": -14.94,
+            "high": 20.32
+          },
+          "v10ConsMinus95": {
+            "low": -14.82,
+            "high": 21.79
+          },
+          "v9Minus95": {
+            "low": -14.77,
+            "high": 21.77
+          }
+        },
+        {
+          "id": "v3",
+          "net": -234.64,
+          "total": -2.35,
+          "cagr": -0.59,
+          "maxDrawdown": 4.3,
+          "sharpe": -0.24,
+          "calmar": -0.14,
+          "closed": 243,
+          "winPct": 18.93,
+          "profitFactor": 0.823,
+          "costs": 79.53,
+          "slippage": 500.57,
+          "exposure": 2.22,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": -405.77,
+          "annual": {
+            "2022": -2.64,
+            "2023": 0.87,
+            "2024": 0.01,
+            "2025": -0.57
+          },
+          "v10BalMinus95": {
+            "low": -8.32,
+            "high": 3.8
+          },
+          "v10ConsMinus95": {
+            "low": -6.45,
+            "high": 4.36
+          },
+          "v9Minus95": {
+            "low": -7.36,
+            "high": 4.66
+          }
+        },
+        {
+          "id": "v6",
+          "net": -243.5,
+          "total": -2.44,
+          "cagr": -0.61,
+          "maxDrawdown": 5.09,
+          "sharpe": -0.21,
+          "calmar": -0.12,
+          "closed": 220,
+          "winPct": 19.09,
+          "profitFactor": 0.833,
+          "costs": 82.76,
+          "slippage": 527.35,
+          "exposure": 2.4,
+          "locks": 0,
+          "topCoin": "HBARUSDT",
+          "loco": -407.47,
+          "annual": {
+            "2022": -2.95,
+            "2023": 2.44,
+            "2024": -0.65,
+            "2025": -1.22
+          },
+          "v10BalMinus95": {
+            "low": -9.71,
+            "high": 4.93
+          },
+          "v10ConsMinus95": {
+            "low": -7.8,
+            "high": 5.56
+          },
+          "v9Minus95": {
+            "low": -8.55,
+            "high": 6
+          }
+        },
+        {
+          "id": "v8",
+          "net": -370.62,
+          "total": -3.71,
+          "cagr": -0.94,
+          "maxDrawdown": 4.73,
+          "sharpe": -0.48,
+          "calmar": -0.2,
+          "closed": 221,
+          "winPct": 25.79,
+          "profitFactor": 0.695,
+          "costs": 75.09,
+          "slippage": 477.41,
+          "exposure": 1.64,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": -408.2,
+          "annual": {
+            "2022": -1.64,
+            "2023": -0.71,
+            "2024": -0.51,
+            "2025": -0.9
+          },
+          "v10BalMinus95": {
+            "low": -4.68,
+            "high": 3.85
+          },
+          "v10ConsMinus95": {
+            "low": -2.15,
+            "high": 3.38
+          },
+          "v9Minus95": {
+            "low": -3.27,
+            "high": 4.02
+          }
+        },
+        {
+          "id": "v9",
+          "net": -316.35,
+          "total": -3.16,
+          "cagr": -0.8,
+          "maxDrawdown": 4.35,
+          "sharpe": -0.43,
+          "calmar": -0.18,
+          "closed": 199,
+          "winPct": 27.14,
+          "profitFactor": 0.7,
+          "costs": 57.59,
+          "slippage": 364.51,
+          "exposure": 0.93,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": -475.9,
+          "annual": {
+            "2022": -1.27,
+            "2023": -0.82,
+            "2024": -0.61,
+            "2025": -0.51
+          },
+          "v10BalMinus95": {
+            "low": -3.76,
+            "high": 2.36
+          },
+          "v10ConsMinus95": {
+            "low": -1.52,
+            "high": 1.96
+          },
+          "v9Minus95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": -320.43,
+          "total": -3.2,
+          "cagr": -0.81,
+          "maxDrawdown": 4.35,
+          "sharpe": -0.42,
+          "calmar": -0.19,
+          "closed": 196,
+          "winPct": 27.55,
+          "profitFactor": 0.69,
+          "costs": 55.94,
+          "slippage": 355.28,
+          "exposure": 1.03,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": -447.75,
+          "annual": {
+            "2022": -1.22,
+            "2023": -0.9,
+            "2024": -0.6,
+            "2025": -0.53
+          },
+          "v10BalMinus95": {
+            "low": -3.05,
+            "high": 1.5
+          },
+          "v10ConsMinus95": {
+            "low": -0.44,
+            "high": 0.86
+          },
+          "v9Minus95": {
+            "low": -1.56,
+            "high": 1.42
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": -295.83,
+          "total": -2.96,
+          "cagr": -0.75,
+          "maxDrawdown": 3.85,
+          "sharpe": -0.43,
+          "calmar": -0.19,
+          "closed": 196,
+          "winPct": 27.55,
+          "profitFactor": 0.695,
+          "costs": 53,
+          "slippage": 335.1,
+          "exposure": 0.99,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": -398.05,
+          "annual": {
+            "2022": -1.2,
+            "2023": -0.88,
+            "2024": -0.4,
+            "2025": -0.51
+          },
+          "v10BalMinus95": {
+            "low": -3.7,
+            "high": 1.7
+          },
+          "v10ConsMinus95": {
+            "low": 0,
+            "high": 0
+          },
+          "v9Minus95": {
+            "low": -1.98,
+            "high": 1.52
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": -425.13,
+          "total": -4.25,
+          "cagr": -1.08,
+          "maxDrawdown": 5.95,
+          "sharpe": -0.41,
+          "calmar": -0.18,
+          "closed": 196,
+          "winPct": 27.55,
+          "profitFactor": 0.68,
+          "costs": 70.68,
+          "slippage": 456.88,
+          "exposure": 1.27,
+          "locks": 1,
+          "topCoin": "STXUSDT",
+          "loco": -618.83,
+          "annual": {
+            "2022": -1.41,
+            "2023": -1.5,
+            "2024": -0.89,
+            "2025": -0.52
+          },
+          "v10BalMinus95": {
+            "low": 0,
+            "high": 0
+          },
+          "v10ConsMinus95": {
+            "low": -1.71,
+            "high": 3.69
+          },
+          "v9Minus95": {
+            "low": -2.37,
+            "high": 3.75
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": -492.5,
+          "total": -4.93,
+          "cagr": -1.25,
+          "maxDrawdown": 7.28,
+          "sharpe": -0.39,
+          "calmar": -0.17,
+          "closed": 196,
+          "winPct": 27.55,
+          "profitFactor": 0.68,
+          "costs": 80.65,
+          "slippage": 526.37,
+          "exposure": 1.44,
+          "locks": 1,
+          "topCoin": "STXUSDT",
+          "loco": -754.13,
+          "annual": {
+            "2022": -1.81,
+            "2023": -1.77,
+            "2024": -1.06,
+            "2025": -0.36
+          },
+          "v10BalMinus95": {
+            "low": -1.75,
+            "high": 2.62
+          },
+          "v10ConsMinus95": {
+            "low": -3.29,
+            "high": 6.21
+          },
+          "v9Minus95": {
+            "low": -3.41,
+            "high": 5.88
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "holdout7_2026",
+      "costBps": 15,
+      "depth": null,
+      "results": [
+        {
+          "id": "fixed",
+          "net": 119,
+          "total": 1.19,
+          "cagr": 1.21,
+          "maxDrawdown": 2.78,
+          "sharpe": 0.34,
+          "calmar": 0.44,
+          "closed": 23,
+          "winPct": 34.78,
+          "profitFactor": 1.455,
+          "costs": 19.94,
+          "slippage": 0,
+          "exposure": 3.27,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": -64.01,
+          "annual": {},
+          "v10BalMinus95": {
+            "low": -6.47,
+            "high": 0.77
+          },
+          "v10ConsMinus95": {
+            "low": -6.93,
+            "high": 1.78
+          },
+          "v9Minus95": {
+            "low": -6.9,
+            "high": 2.16
+          }
+        },
+        {
+          "id": "v1",
+          "net": 5.12,
+          "total": 0.05,
+          "cagr": 0.05,
+          "maxDrawdown": 4.09,
+          "sharpe": 0.03,
+          "calmar": 0.01,
+          "closed": 41,
+          "winPct": 31.71,
+          "profitFactor": 1.011,
+          "costs": 34.98,
+          "slippage": 0,
+          "exposure": 3.69,
+          "locks": 0,
+          "topCoin": "STXUSDT",
+          "loco": -86.56,
+          "annual": {},
+          "v10BalMinus95": {
+            "low": -6.77,
+            "high": 2.96
+          },
+          "v10ConsMinus95": {
+            "low": -7.52,
+            "high": 4.28
+          },
+          "v9Minus95": {
+            "low": -7.02,
+            "high": 4.62
+          }
+        },
+        {
+          "id": "v3",
+          "net": -12.49,
+          "total": -0.12,
+          "cagr": -0.13,
+          "maxDrawdown": 1.83,
+          "sharpe": -0.07,
+          "calmar": -0.07,
+          "closed": 41,
+          "winPct": 29.27,
+          "profitFactor": 0.937,
+          "costs": 16.27,
+          "slippage": 0,
+          "exposure": 1.68,
+          "locks": 0,
+          "topCoin": "NEOUSDT",
+          "loco": -37.88,
+          "annual": {},
+          "v10BalMinus95": {
+            "low": -4.88,
+            "high": 2.32
+          },
+          "v10ConsMinus95": {
+            "low": -2.86,
+            "high": 0.97
+          },
+          "v9Minus95": {
+            "low": -2.5,
+            "high": 1.21
+          }
+        },
+        {
+          "id": "v6",
+          "net": -12.79,
+          "total": -0.13,
+          "cagr": -0.13,
+          "maxDrawdown": 1.81,
+          "sharpe": -0.05,
+          "calmar": -0.07,
+          "closed": 35,
+          "winPct": 25.71,
+          "profitFactor": 0.937,
+          "costs": 15.23,
+          "slippage": 0,
+          "exposure": 1.93,
+          "locks": 0,
+          "topCoin": "HBARUSDT",
+          "loco": -51.09,
+          "annual": {},
+          "v10BalMinus95": {
+            "low": -4.15,
+            "high": 1.63
+          },
+          "v10ConsMinus95": {
+            "low": -2.7,
+            "high": 0.72
+          },
+          "v9Minus95": {
+            "low": -2.11,
+            "high": 1
+          }
+        },
+        {
+          "id": "v8",
+          "net": -54.12,
+          "total": -0.54,
+          "cagr": -0.55,
+          "maxDrawdown": 1.45,
+          "sharpe": -0.32,
+          "calmar": -0.38,
+          "closed": 36,
+          "winPct": 27.78,
+          "profitFactor": 0.705,
+          "costs": 14.3,
+          "slippage": 0,
+          "exposure": 1.4,
+          "locks": 0,
+          "topCoin": "HBARUSDT",
+          "loco": -89.34,
+          "annual": {},
+          "v10BalMinus95": {
+            "low": -4.05,
+            "high": 2.68
+          },
+          "v10ConsMinus95": {
+            "low": -1.24,
+            "high": 0.45
+          },
+          "v9Minus95": {
+            "low": -1.13,
+            "high": 1.07
+          }
+        },
+        {
+          "id": "v9",
+          "net": -60.68,
+          "total": -0.61,
+          "cagr": -0.62,
+          "maxDrawdown": 1.64,
+          "sharpe": -0.32,
+          "calmar": -0.38,
+          "closed": 32,
+          "winPct": 28.13,
+          "profitFactor": 0.752,
+          "costs": 18.42,
+          "slippage": 0,
+          "exposure": 1.57,
+          "locks": 0,
+          "topCoin": "HBARUSDT",
+          "loco": -122.09,
+          "annual": {},
+          "v10BalMinus95": {
+            "low": -3.7,
+            "high": 2.15
+          },
+          "v10ConsMinus95": {
+            "low": -1.27,
+            "high": 0.43
+          },
+          "v9Minus95": {
+            "low": 0,
+            "high": 0
+          }
+        },
+        {
+          "id": "v9_fixed",
+          "net": -103.79,
+          "total": -1.04,
+          "cagr": -1.06,
+          "maxDrawdown": 1.74,
+          "sharpe": -0.5,
+          "calmar": -0.61,
+          "closed": 32,
+          "winPct": 28.13,
+          "profitFactor": 0.575,
+          "costs": 18.34,
+          "slippage": 0,
+          "exposure": 1.76,
+          "locks": 0,
+          "topCoin": "HBARUSDT",
+          "loco": -139.08,
+          "annual": {},
+          "v10BalMinus95": {
+            "low": -2.87,
+            "high": 2.38
+          },
+          "v10ConsMinus95": {
+            "low": 0.01,
+            "high": 0.26
+          },
+          "v9Minus95": {
+            "low": -0.34,
+            "high": 1.39
+          }
+        },
+        {
+          "id": "v10_cons",
+          "net": -92.7,
+          "total": -0.93,
+          "cagr": -0.94,
+          "maxDrawdown": 1.72,
+          "sharpe": -0.45,
+          "calmar": -0.55,
+          "closed": 32,
+          "winPct": 28.13,
+          "profitFactor": 0.602,
+          "costs": 17.47,
+          "slippage": 0,
+          "exposure": 1.73,
+          "locks": 0,
+          "topCoin": "HBARUSDT",
+          "loco": -127.16,
+          "annual": {},
+          "v10BalMinus95": {
+            "low": -3.08,
+            "high": 2.33
+          },
+          "v10ConsMinus95": {
+            "low": 0,
+            "high": 0
+          },
+          "v9Minus95": {
+            "low": -0.43,
+            "high": 1.27
+          }
+        },
+        {
+          "id": "v10_bal",
+          "net": -151.54,
+          "total": -1.52,
+          "cagr": -1.54,
+          "maxDrawdown": 3.49,
+          "sharpe": -0.36,
+          "calmar": -0.44,
+          "closed": 32,
+          "winPct": 28.13,
+          "profitFactor": 0.636,
+          "costs": 31.72,
+          "slippage": 0,
+          "exposure": 3.24,
+          "locks": 0,
+          "topCoin": "HBARUSDT",
+          "loco": -237.23,
+          "annual": {},
+          "v10BalMinus95": {
+            "low": 0,
+            "high": 0
+          },
+          "v10ConsMinus95": {
+            "low": -2.35,
+            "high": 3.08
+          },
+          "v9Minus95": {
+            "low": -2.18,
+            "high": 3.7
+          }
+        },
+        {
+          "id": "v10_act",
+          "net": -205.84,
+          "total": -2.06,
+          "cagr": -2.09,
+          "maxDrawdown": 5.11,
+          "sharpe": -0.33,
+          "calmar": -0.41,
+          "closed": 32,
+          "winPct": 28.13,
+          "profitFactor": 0.65,
+          "costs": 45,
+          "slippage": 0,
+          "exposure": 4.66,
+          "locks": 2,
+          "topCoin": "HBARUSDT",
+          "loco": -338.21,
+          "annual": {},
+          "v10BalMinus95": {
+            "low": -2.24,
+            "high": 2.77
+          },
+          "v10ConsMinus95": {
+            "low": -4.61,
+            "high": 5.86
+          },
+          "v9Minus95": {
+            "low": -4.48,
+            "high": 6.45
+          }
+        }
+      ]
+    }
+  ]
+}

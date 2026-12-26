@@ -2,6 +2,7 @@ import { PaperEngine } from './server/paper/engine';
 import { paperRouter } from './server/paper/routes';
 import Database from 'better-sqlite3';
 import { TestnetService, testnetRouter } from './server/execution/testnetService';
+import { PaperToTestnetBridge } from './server/execution/paperTestnetBridge';
 import {
   createApiAuthMiddleware,
   createRateLimiter,
@@ -1651,13 +1652,18 @@ app.get('/api/trades/large/:symbol', async (req: Request, res: Response) => {
   }
 });
 
-// Dedicated paper account tables. No shared mutable browser simulation state.
-const paper = new PaperEngine(sqliteDb.dbPath);
-const paperApi = paperRouter(paper, process.env);
 // Isolated Binance Spot Testnet-only router (503 unless TESTNET_ENABLED=true + operator token + testnet keys).
 const testnetDb = new Database(sqliteDb.dbPath);
 testnetDb.pragma('journal_mode = WAL');
 const testnetService = new TestnetService(testnetDb, process.env);
+const paperTestnetBridge = new PaperToTestnetBridge(testnetService, { env: process.env });
+// Dedicated paper account tables. Optional auto-bridge forwards BUY/SELL strictly to Testnet when TESTNET_AUTO_BRIDGE=true.
+const paper = new PaperEngine(sqliteDb.dbPath, undefined, undefined, (event) => {
+  if (paperTestnetBridge.isActive() && (event.action === 'BUY' || event.action === 'SELL')) {
+    void paperTestnetBridge.handlePaperEvent(event);
+  }
+});
+const paperApi = paperRouter(paper, process.env);
 app.use('/api/execution/testnet', testnetRouter(testnetService, process.env));
 app.use('/api/execution', paperApi.router);
 
@@ -5218,7 +5224,7 @@ async function startServer() {
     });
   }
 
-  httpServer.once('close', () => paper.close());
+  httpServer.once('close', () => { paper.close(); testnetDb.close(); });
   httpServer.listen(PORT, HOST, () => {
     if (paperApi.enabled) paper.start();
     console.log(`🚀 خادم القراءة الفنية والأساسية يعمل على المنفذ ${PORT}`);

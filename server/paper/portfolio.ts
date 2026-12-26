@@ -8,6 +8,7 @@ import {
 import { wantsPosition } from '../../shared/spotReplay';
 import { allocate, type Omission, type SizingMode } from './allocation';
 import { executionPrice, type SimulatedDepth } from './executionImpact';
+import { v10FloorHit, type V10Rules } from './v10';
 import { adaptiveFloorHit, turnover, type V9Rules } from './v9';
 import { TREND_ONLY, profitFloorHit, type V8Rules } from './v8';
 import { failedTrend, type V7Rules } from './v7';
@@ -18,7 +19,7 @@ import { PROFIT_TRIGGER, trailHit, type V4Rules } from './v4';
 import { fresh, type Market } from './market';
 
 type Log = (event: PaperEvent) => void;
-export type Policy = { adaptive?: boolean; cost?: number; evidence?: Outcome[]; diagnosticOmission?: Omission; sizingMode?: SizingMode; v4?: V4Rules; v5?: V5Rules; v6?: V6Rules; v7?: V7Rules; v8?: V8Rules; v9?: V9Rules; depth?: SimulatedDepth };
+export type Policy = { adaptive?: boolean; cost?: number; evidence?: Outcome[]; diagnosticOmission?: Omission; sizingMode?: SizingMode; v4?: V4Rules; v5?: V5Rules; v6?: V6Rules; v7?: V7Rules; v8?: V8Rules; v9?: V9Rules; v10?: V10Rules; depth?: SimulatedDepth };
 
 export function initialAccount(symbols: readonly PaperSymbol[] = PAPER_SYMBOLS): PaperAccount {
   const sleeve = PAPER_BUDGET / symbols.length;
@@ -111,9 +112,11 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
   if (policy.v7 && (policy.v4 || policy.v5 || policy.v6 || policy.sizingMode!=='v3')) throw Error('V7 requires the V3 sizing base and includes V6 routing');
   if (policy.v8 && (policy.v4 || policy.v5 || policy.v6 || policy.v7 || policy.sizingMode !== 'v3'))
     throw Error('V8 requires the V3 sizing base and includes V6 routing and the trend rule');
+  if (policy.v10 && (policy.v4 || policy.v5 || policy.v6 || policy.v7 || policy.v8 || policy.v9 || policy.sizingMode !== 'v3'))
+    throw Error('V10 requires the V3 sizing base alone and includes V8/V9 routing');
   if (policy.v9 && (policy.v4 || policy.v5 || policy.v6 || policy.v7 || policy.v8 || policy.sizingMode !== 'v3'))
     throw Error('V9 requires the V3 sizing base and includes the V8 rules');
-  const filters = policy.v9 || policy.v8 ? TREND_ONLY : policy.v7;
+  const filters = policy.v10 || policy.v9 || policy.v8 ? TREND_ONLY : policy.v7;
   const routing = filters ? V6 : policy.v6;
   if (policy.v6 && (policy.v4 || policy.v5 || policy.sizingMode!=='v3')) throw Error('V6 requires the V3 base alone');
   const timed=policy.v5?.timing || routing?.timing;
@@ -174,8 +177,9 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
     } else if (a.position && ((policy.v4?.trailing && trailHit(a.position, a.price)) ||
       (policy.v5?.exit && adaptiveStop(a.position,a.price,a.selection)) ||
       (policy.v8?.protect && profitFloorHit(a.position, a.price)) ||
-      (policy.v9 && adaptiveFloorHit(a.position, a.price, a.selection, policy.v9)))) {
-      const reason = policy.v9 ? 'حماية ربح V9 بسعر الرصد' : policy.v8 ? 'حماية ربح V8 بسعر الرصد' : 'تفعيل الوقف المتحرك بسعر الرصد';
+      (policy.v9 && adaptiveFloorHit(a.position, a.price, a.selection, policy.v9)) ||
+      (policy.v10 && v10FloorHit(a.position, a.price, a.selection, policy.v10)))) {
+      const reason = policy.v10 ? 'حماية ربح V10 بسعر الرصد' : policy.v9 ? 'حماية ربح V9 بسعر الرصد' : policy.v8 ? 'حماية ربح V8 بسعر الرصد' : 'تفعيل الوقف المتحرك بسعر الرصد';
       sell(account, a, now, reason, log, rate, liquidity, 'trailing');
       if (a.selection) a.selection = { ...a.selection, reason, signal:'EXIT' };
       a.signal = 'EXIT';
@@ -201,7 +205,7 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
     account.decisionDay = day;
     if (routing) account.dailyRoute=chooseRoute(account,market,routing);
     if (policy.evidence) allocate(account, market, policy.evidence, now, policy.diagnosticOmission,
-      policy.sizingMode, policy.v4, policy.v5?.budgets, filters, policy.v9 ? true : policy.v8?.blend, policy.v9, policy.depth);
+      policy.sizingMode, policy.v4, policy.v5?.budgets, filters, policy.v10 || policy.v9 ? true : policy.v8?.blend, policy.v9, policy.depth, policy.v10);
   } else if (!timed) return;
   for (const a of account.assets) {
     const timing=a.allocation?.timing;
