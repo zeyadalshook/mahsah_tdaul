@@ -1,9 +1,12 @@
-import { PAPER_STOP, type PaperEvent } from '../../shared/paperAccount';
+import { PAPER_STOP, type PaperEvent, type V10LiveEngine } from '../../shared/paperAccount';
 import type { TestnetDriftRecord, TestnetService, TestnetStoredOrder } from './testnetService';
+
+export type BridgeSourceEngine = 'paper' | V10LiveEngine;
+const VALID_BRIDGE_ENGINES = new Set<BridgeSourceEngine>(['paper', 'v9', 'v10Cons', 'v10Bal']);
 
 export interface PaperBridgeOptions {
   env?: NodeJS.ProcessEnv;
-  engineId?: string;
+  engineId?: BridgeSourceEngine;
   maxSlippageAlertBps?: number;
   reconcileAfterFill?: boolean;
   syncMissingFilters?: boolean;
@@ -17,27 +20,44 @@ export interface BridgeResult {
   reconciled?: boolean;
 }
 
-export function buildBridgeClientOrderId(event: Pick<PaperEvent, 'symbol' | 'action' | 'at'>): string {
+export function resolveBridgeEngine(raw?: string): BridgeSourceEngine {
+  const clean = (raw ?? '').trim() as BridgeSourceEngine;
+  return VALID_BRIDGE_ENGINES.has(clean) ? clean : 'paper';
+}
+
+export function buildBridgeClientOrderId(
+  event: Pick<PaperEvent, 'symbol' | 'action' | 'at'>,
+  engineId: BridgeSourceEngine = 'paper',
+): string {
   const sym = String(event.symbol ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const side = event.action === 'BUY' ? 'B' : 'S';
-  return `p2t_${sym}_${side}_${Math.floor(event.at)}`.slice(0, 36);
+  const prefix = engineId === 'paper' ? 'p2t' : `p2t_${engineId}`;
+  return `${prefix}_${sym}_${side}_${Math.floor(event.at)}`.slice(0, 36);
 }
 
 // Bridges settled PaperEngine BUY/SELL signals to Binance Spot Testnet ONLY.
 // Never throws back into PaperEngine so protective paper exits can never be blocked.
 export class PaperToTestnetBridge {
   private readonly env: NodeJS.ProcessEnv;
-  private readonly engineId: string;
+  private readonly engineId: BridgeSourceEngine;
   private readonly maxSlippageAlertBps: number;
   private readonly reconcileAfterFill: boolean;
   private readonly syncMissingFilters: boolean;
 
   constructor(private readonly service: TestnetService, options: PaperBridgeOptions = {}) {
     this.env = options.env ?? process.env;
-    this.engineId = options.engineId ?? 'paper';
+    this.engineId = options.engineId ?? resolveBridgeEngine(this.env.TESTNET_BRIDGE_ENGINE);
     this.maxSlippageAlertBps = options.maxSlippageAlertBps ?? (Number(this.env.TESTNET_MAX_SLIPPAGE_ALERT_BPS) || 100);
     this.reconcileAfterFill = options.reconcileAfterFill ?? false;
     this.syncMissingFilters = options.syncMissingFilters ?? true;
+  }
+
+  public getTargetEngine(): BridgeSourceEngine {
+    return this.engineId;
+  }
+
+  public shouldHandle(sourceEngine: BridgeSourceEngine): boolean {
+    return this.isActive() && sourceEngine === this.engineId;
   }
 
   public isActive(): boolean {
@@ -46,18 +66,21 @@ export class PaperToTestnetBridge {
     return bridgeFlag && dryRunLocked && this.service.isEnabled();
   }
 
-  public async handlePaperEvent(event: PaperEvent): Promise<BridgeResult> {
+  public async handlePaperEvent(event: PaperEvent, sourceEngine: BridgeSourceEngine = this.engineId): Promise<BridgeResult> {
     if (event.action !== 'BUY' && event.action !== 'SELL') {
       return { forwarded: false, reason: 'IGNORED_EVENT_TYPE' };
     }
     if (!this.isActive()) {
       return { forwarded: false, reason: 'BRIDGE_DISABLED' };
     }
+    if (sourceEngine !== this.engineId) {
+      return { forwarded: false, reason: `ENGINE_MISMATCH:${sourceEngine}!=${this.engineId}` };
+    }
     if (!event.symbol || !event.quantity || event.quantity <= 0 || !event.price || event.price <= 0) {
       return { forwarded: false, reason: 'INVALID_PAPER_FILL' };
     }
 
-    const clientOrderId = buildBridgeClientOrderId(event);
+    const clientOrderId = buildBridgeClientOrderId(event, this.engineId);
     try {
       if (this.syncMissingFilters && !this.service.getSymbolFilters(event.symbol)) {
         try {

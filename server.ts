@@ -3,6 +3,7 @@ import { paperRouter } from './server/paper/routes';
 import Database from 'better-sqlite3';
 import { TestnetService, testnetRouter } from './server/execution/testnetService';
 import { PaperToTestnetBridge } from './server/execution/paperTestnetBridge';
+import { DailyDigestScheduler } from './server/paper/dailyDigest';
 import {
   createApiAuthMiddleware,
   createRateLimiter,
@@ -1657,13 +1658,33 @@ const testnetDb = new Database(sqliteDb.dbPath);
 testnetDb.pragma('journal_mode = WAL');
 const testnetService = new TestnetService(testnetDb, process.env);
 const paperTestnetBridge = new PaperToTestnetBridge(testnetService, { env: process.env });
-// Dedicated paper account tables. Optional auto-bridge forwards BUY/SELL strictly to Testnet when TESTNET_AUTO_BRIDGE=true.
-const paper = new PaperEngine(sqliteDb.dbPath, undefined, undefined, (event) => {
-  if (paperTestnetBridge.isActive() && (event.action === 'BUY' || event.action === 'SELL')) {
-    void paperTestnetBridge.handlePaperEvent(event);
-  }
+const dailyDigest = new DailyDigestScheduler(testnetDb, process.env);
+// Dedicated paper account tables. Optional auto-bridge forwards selected engine BUY/SELL strictly to Testnet.
+const paper = new PaperEngine(
+  sqliteDb.dbPath,
+  undefined,
+  undefined,
+  (event) => {
+    if (paperTestnetBridge.shouldHandle('paper') && (event.action === 'BUY' || event.action === 'SELL')) {
+      void paperTestnetBridge.handlePaperEvent(event, 'paper');
+    }
+  },
+  (v10Event) => {
+    if (paperTestnetBridge.shouldHandle(v10Event.engine) && (v10Event.action === 'BUY' || v10Event.action === 'SELL')) {
+      void paperTestnetBridge.handlePaperEvent(v10Event, v10Event.engine);
+    }
+  },
+  (snapshot) => {
+    if (dailyDigest.isEnabled()) {
+      const drift = testnetService.isEnabled() ? testnetService.getDriftSummary(10) : null;
+      void dailyDigest.maybeSend(snapshot, drift, paperTestnetBridge.getTargetEngine());
+    }
+  },
+);
+const paperApi = paperRouter(paper, process.env, {
+  getDriftSummary: () => (testnetService.isEnabled() ? testnetService.getDriftSummary(10) : null),
+  bridgeEngine: paperTestnetBridge.getTargetEngine(),
 });
-const paperApi = paperRouter(paper, process.env);
 app.use('/api/execution/testnet', testnetRouter(testnetService, process.env));
 app.use('/api/execution', paperApi.router);
 

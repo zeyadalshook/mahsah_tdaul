@@ -4,11 +4,14 @@ import {
   V10_LIVE_ENGINES,
   type Outcome,
   type PaperAccount,
+  type PaperEvent,
   type TrialStats,
   type V10LiveComparison,
   type V10LiveEngine,
   type V10LiveMark,
 } from '../../shared/paperAccount';
+
+export type PaperComparisonEvent = PaperEvent & { engine: V10LiveEngine };
 import type { Market } from './market';
 import { V9 } from './v9';
 import { V10_BALANCED, V10_CONSERVATIVE } from './v10';
@@ -60,8 +63,15 @@ export class V10LiveComparisonStore {
     if (row) return JSON.parse(row.state);
   }
 
-  step(market: Market, now: number, mode: PaperAccount['systemState'], haltEpoch = 0) {
+  step(
+    market: Market,
+    now: number,
+    mode: PaperAccount['systemState'],
+    haltEpoch = 0,
+    onEvent?: (event: PaperComparisonEvent) => void,
+  ) {
     if (mode === 'OFF') return;
+    const emitted: PaperComparisonEvent[] = [];
     this.db.transaction(() => {
       const trial: V10TrialState = this.read() ?? {
         startedAt: now,
@@ -103,7 +113,9 @@ export class V10LiveComparisonStore {
         const account = trial[id];
         account.systemState = mode;
         observe(account, market, now, event => {
-          trial.recent.unshift({ ...event, engine: id });
+          const tagged = { ...event, engine: id };
+          trial.recent.unshift(tagged);
+          emitted.push(tagged);
         }, policy);
       }
 
@@ -141,6 +153,13 @@ export class V10LiveComparisonStore {
       trial.recent.length = Math.min(trial.recent.length, recentLimit);
       this.db.prepare('INSERT OR REPLACE INTO paper_trial_v10(id,state) VALUES (1,?)').run(JSON.stringify(trial));
     }).immediate();
+
+    if (onEvent && emitted.length > 0) {
+      for (const e of emitted) {
+        try { onEvent(e); }
+        catch { console.error('V10 live event listener failed; committed state preserved.'); }
+      }
+    }
   }
 
   snapshot(haltEpoch = 0): V10LiveComparison | undefined {

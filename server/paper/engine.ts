@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3';
 import { PaperComparisonStore } from './comparison';
-import { V10LiveComparisonStore } from './v10Comparison';
+import { V10LiveComparisonStore, type PaperComparisonEvent } from './v10Comparison';
 import { PAPER_POLL_MS, type PaperAccount, type PaperEvent, type PaperMark, type PaperSnapshot } from '../../shared/paperAccount';
 import { publicSpotReader, type Market, type MarketReader } from './market';
 import { expire, initialAccount, observe, totals } from './portfolio';
@@ -21,6 +21,8 @@ export class PaperEngine {
     private read: MarketReader = publicSpotReader(),
     private clock = Date.now,
     private onEvent?: (event: PaperEvent) => void,
+    private onV10Event?: (event: PaperComparisonEvent) => void,
+    private onPollComplete?: (snapshot: PaperSnapshot) => void,
   ) {
     this.db = new Database(path);
     this.db.pragma('journal_mode = WAL');
@@ -129,8 +131,12 @@ export class PaperEngine {
       // A selector or trial storage failure cannot roll back a protective exit.
       try { this.comparison.step(market, state.timestamp, state.systemState, state.haltEpoch); }
       catch { console.error('Paper trial update skipped; main account preserved.'); }
-      try { this.v10Comparison.step(market, state.timestamp, state.systemState, state.haltEpoch); }
+      try { this.v10Comparison.step(market, state.timestamp, state.systemState, state.haltEpoch, this.onV10Event); }
       catch { console.error('Paper V10 live comparison skipped; main account preserved.'); }
+      if (this.onPollComplete) {
+        try { this.onPollComplete(this.snapshot()); }
+        catch { console.error('Paper poll completion hook failed; account preserved.'); }
+      }
     } finally {
       this.polling = false;
     }

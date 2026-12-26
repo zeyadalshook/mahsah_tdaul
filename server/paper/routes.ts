@@ -2,8 +2,16 @@ import { timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
 import { telegramCommand } from '../services/telegramControl';
 import { PaperEngine } from './engine';
+import { formatDailyDigestArabic } from './dailyDigest';
+import type { TestnetDriftSummary } from '../execution/testnetService';
+import type { BridgeSourceEngine } from '../execution/paperTestnetBridge';
 
-export function paperRouter(engine: PaperEngine, env: NodeJS.ProcessEnv) {
+export interface PaperRouterExtras {
+  getDriftSummary?: () => TestnetDriftSummary | null;
+  bridgeEngine?: BridgeSourceEngine;
+}
+
+export function paperRouter(engine: PaperEngine, env: NodeJS.ProcessEnv, extras: PaperRouterExtras = {}) {
   const router = Router();
   const token = env.PAPER_OPERATOR_TOKEN ?? '';
   const enabled = /^[a-zA-Z0-9_-]{32,128}$/.test(token);
@@ -39,6 +47,16 @@ export function paperRouter(engine: PaperEngine, env: NodeJS.ProcessEnv) {
     next();
   });
   router.get('/state', (_req, res) => res.json({ ...engine.snapshot(), pendingOrdersCount: 0 }));
+  router.get('/digest/preview', (_req, res) => {
+    const snap = engine.snapshot();
+    const drift = extras.getDriftSummary ? extras.getDriftSummary() : null;
+    const bridgeEngine = extras.bridgeEngine ?? 'paper';
+    res.json({
+      utcDay: new Date(snap.timestamp).toISOString().slice(0, 10),
+      bridgeEngine,
+      messageAr: formatDailyDigestArabic(snap, drift, bridgeEngine),
+    });
+  });
   for (const action of ['kill-switch', 'resume', 'heartbeat'] as const) {
     router.post('/' + action, (req, res) => {
       if (req.body?.phase != null && req.body.phase !== 'PAPER')

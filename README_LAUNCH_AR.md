@@ -54,12 +54,17 @@ npx tsx scripts/backupSqlite.ts
   DRY_RUN=true
   TESTNET_ENABLED=true
   TESTNET_AUTO_BRIDGE=true
+  # اختر مصدر إشارات Testnet: paper | v9 | v10Cons | v10Bal
+  TESTNET_BRIDGE_ENGINE=v10Bal
   TESTNET_MAX_SLIPPAGE_ALERT_BPS=100
+  # ملخص يومي تلقائي عبر Telegram (مرة واحدة لكل يوم UTC)
+  TELEGRAM_DAILY_DIGEST=true
   BINANCE_TESTNET_API_KEY=<مفتاح_تيستنت_فقط>
   BINANCE_TESTNET_API_SECRET=<سر_تيستنت_فقط>
   ```
-- عند تفعيل `TESTNET_AUTO_BRIDGE=true` يُمرَّر كل تنفيذ `BUY/SELL` ملتزم في `PaperEngine` تلقائياً إلى `Binance Spot Testnet` عبر [`PaperToTestnetBridge`](server/execution/paperTestnetBridge.ts) بعد تقريب الكمية والأسعار حسب فلاتر البورصة (`LOT_SIZE`، `STEP_SIZE`، `PRICE_FILTER`، `MIN_NOTIONAL`)، مع تسجيل الانزلاق والفجوة الفورية بين الورقي وTestnet في جدول `testnet_drift_v1`.
+- عند تفعيل `TESTNET_AUTO_BRIDGE=true` يُمرَّر كل تنفيذ `BUY/SELL` ملتزم من المحرك المختار في `TESTNET_BRIDGE_ENGINE` (`paper` أو `v9` أو `v10Cons` أو `v10Bal`) تلقائياً إلى `Binance Spot Testnet` عبر [`PaperToTestnetBridge`](server/execution/paperTestnetBridge.ts) بعد تقريب الكمية والأسعار حسب فلاتر البورصة (`LOT_SIZE`، `STEP_SIZE`، `PRICE_FILTER`، `MIN_NOTIONAL`)، مع تسجيل الانزلاق والفجوة الفورية في جدول `testnet_drift_v1`.
 - المسارات المتاحة (كلها مقفلة برمز المشغّل):
+  - `GET /api/execution/digest/preview` لمعاينة الملخص اليومي العربي (`V9` مقابل `V10` وحالة `Testnet Drift`).
   - `POST /api/execution/testnet/sync-filters` لمزامنة فلاتر `exchangeInfo` من `testnet.binance.vision`.
   - `GET /api/execution/testnet/drift` لمراجعة ملخص الانزلاق الفعلي (`avgSlippageBps`, `maxAbsSlippageBps`, `totalDriftUsdt`).
   - `POST /api/execution/testnet/reconcile` للمطابقة الدورية للأرصدة والأوامر المعلّقة (توقف الدخول تلقائياً عند أي فرق يتجاوز `1%`).
