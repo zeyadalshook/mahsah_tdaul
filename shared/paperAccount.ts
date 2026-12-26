@@ -6,7 +6,8 @@ export const REPLAY_SYMBOLS = ['AVAXUSDT','BCHUSDT','DOTUSDT','ETCUSDT','LINKUSD
 export const V6_REPLAY_SYMBOLS = ['DOGEUSDT','ATOMUSDT','VETUSDT','ALGOUSDT','XTZUSDT','UNIUSDT','ZECUSDT'] as const;
 export const V7_REPLAY_SYMBOLS = ['SANDUSDT','MANAUSDT','SUSHIUSDT','EGLDUSDT','FETUSDT','RUNEUSDT','DASHUSDT'] as const;
 export const V8_REPLAY_SYMBOLS = ['ZILUSDT','IOTAUSDT','KAVAUSDT','COMPUSDT','CRVUSDT','SNXUSDT','ONTUSDT'] as const;
-export type PaperSymbol = typeof PAPER_SYMBOLS[number] | typeof REPLAY_SYMBOLS[number] | typeof V6_REPLAY_SYMBOLS[number] | typeof V7_REPLAY_SYMBOLS[number] | typeof V8_REPLAY_SYMBOLS[number];
+export const V9_REPLAY_SYMBOLS = ['THETAUSDT','QTUMUSDT','BATUSDT','ZRXUSDT','ENJUSDT','KSMUSDT','YFIUSDT'] as const;
+export type PaperSymbol = typeof PAPER_SYMBOLS[number] | typeof REPLAY_SYMBOLS[number] | typeof V6_REPLAY_SYMBOLS[number] | typeof V7_REPLAY_SYMBOLS[number] | typeof V8_REPLAY_SYMBOLS[number] | typeof V9_REPLAY_SYMBOLS[number];
 export const PAPER_BUDGET = 10_000;
 export const PAPER_POLL_MS = 60_000;
 export const PAPER_DAY_MS = 86_400_000;
@@ -37,6 +38,8 @@ export type Selection = {
 export type Outcome = { at: number; plan: EntryPlan; regime: MarketRegimeType; net: number };
 export const rejectionLabels = {
   weakBreakout: 'إغلاق الاختراق ضعيف',
+  trendFollowThrough: 'لم يؤكد اتجاه السعر أو حجم التداول استمرار الصعود',
+  exposure: 'لا تتوفر مساحة ضمن حد التعرض',
   weakTrend: 'زخم الاتجاه ضعيف أو السعر بعيد عن المتوسط',
   defense: 'توقّف الشراء لاتساع الهبوط أو التقلب الحاد',
   plan: 'استُنفدت ميزانية الخطة',
@@ -70,6 +73,10 @@ export type Allocation = {
   edge?: { expected: number; downside: number; factor: number };
   capScale?: number;
   nominalWeight?: number;
+  priority?: number;
+  rankWeight?: number;
+  liquidityLimited?: boolean;
+  sizeLimited?: boolean;
   timing?: EntryTiming;
   planScale?: number;
   day: string;
@@ -126,6 +133,8 @@ export type PaperEvent = {
   price?: number;
   quantity?: number;
   costUsdt?: number;
+  quote?: number;
+  slippageUsdt?: number;
   // pnl belongs to this fill. tradePnl includes all legs on final exit.
   pnl?: number;
   tradePnl?: number;
@@ -179,7 +188,7 @@ export type TrialStats = {
   locked: boolean;
   positions: number;
 };
-export const TRIAL_ENGINES = ['fixed','adaptive','v2','v3','v4','v5','v6','v7','trend','v8'] as const;
+export const TRIAL_ENGINES = ['fixed','adaptive','v2','v3','v4','v5','v6','v7','trend','v8','v9','fixedFloor'] as const;
 export type TrialEngine = typeof TRIAL_ENGINES[number];
 export type TrialMark = Record<TrialEngine, number> & {
   at: number;
@@ -217,6 +226,12 @@ export type PaperComparison = Record<TrialEngine, TrialStats> & {
     v7Signal: PaperAsset['signal'];
     v7Position?: PaperPosition;
     v7Allocation?: Allocation;
+    fixedFloorSignal: PaperAsset['signal'];
+    fixedFloorPosition?: PaperPosition;
+    fixedFloorAllocation?: Allocation;
+    v9Signal: PaperAsset['signal'];
+    v9Position?: PaperPosition;
+    v9Allocation?: Allocation;
     v8Signal: PaperAsset['signal'];
     v8Position?: PaperPosition;
     v8Allocation?: Allocation;

@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { BalanceChart } from './BalanceChart';
 import { button, card, inactive, signed, pct, color } from './ReportParts';
 import type sixth from './v6Results.json';
+import type ninth from './v9Results.json';
 import type eighth from './v8Results.json';
 import type seventh from './v7Results.json';
 
-type Report = typeof sixth[number] | typeof seventh[number] | typeof eighth[number];
+type Report = typeof sixth[number] | typeof seventh[number] | typeof eighth[number] | typeof ninth[number];
 type Row = Report['results'][number];
 
 export function Concentration({ r }: { r: Report }) {

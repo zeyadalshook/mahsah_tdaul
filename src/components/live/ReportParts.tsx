@@ -1,17 +1,19 @@
 import React,{useState} from 'react';
 import {ArrowDownToLine} from 'lucide-react';
 import {saveCsv} from './trialExport';
+import { fillRows as v9Fills } from './v9Csv';
 import { fillRows as v8Fills } from './v8Csv';
 import { fillRows } from './v7Csv';
+import type ninth from './v9Results.json';
 import type eighth from './v8Results.json';
 import type seventh from './v7Results.json';
 import type fifth from './v5Results.json';
 import type sixth from './v6Results.json';
 
-type Report = typeof fifth[number] | typeof sixth[number] | typeof seventh[number] | typeof eighth[number];
+type Report = typeof fifth[number] | typeof sixth[number] | typeof seventh[number] | typeof eighth[number] | typeof ninth[number];
 type Row = Report['results'][number];
 export const names: Record<string, string> = {
-  fixed: 'الاختراق الثابت', v1: 'V1', v2: 'V2', v3: 'V3', v4: 'V4', v5: 'V5', v6: 'V6', v7: 'V7', v8: 'V8',
+  fixed: 'الاختراق الثابت', v1: 'V1', v2: 'V2', v3: 'V3', v4: 'V4', v5: 'V5', v6: 'V6', v7: 'V7', v8: 'V8', v9: 'V9',
   blend: 'الاتجاه مع المزج', protect: 'الاتجاه مع حماية الربح',
   breakout: 'تصفية الاختراق', trend: 'تتبّع الاتجاه', cap: 'حد التركز', edge: 'العائد والمخاطر',
   participation: 'V1 مقيّد مع التأكيد', daily: 'التبديل دون تأكيد',
@@ -28,6 +30,7 @@ export const pct=(v:number)=>fmt(v)+'%';
 export const color=(v:number)=>v<0?'text-rose-300':v>0?'text-teal-200':'text-slate-300';
 
 function exportTrades(r:Report){
+  if ('depth' in r) return saveCsv('v9-'+r.scenario+'-fills.csv', v9Fills([r]));
   if ('version' in r) return saveCsv('v8-'+r.scenario+'-fills.csv', v8Fills([r]));
   if (!('cashControl' in r) && !('routes' in r)) return saveCsv('v7-'+r.scenario+'-fills.csv', fillRows([r]));
   if ('routes' in r) return saveCsv('v6-'+r.scenario+'-fills.csv',[
@@ -41,7 +44,7 @@ function exportTrades(r:Report){
 }
 
 export function Table({rows,highlight,base,focus='v5',labelsById=names}:{rows:Row[];highlight:string;base?:Row;focus?:string;labelsById?:Record<string,string>}) {
-  const labels=['العائد','أقصى تراجع','شارب','إغلاقات','نسبة الفوز','متوسط الاستثمار',base?'فرق صافي USDT':'تكلفة USDT'];
+  const labels=['العائد','أقصى تراجع','شارب','إغلاقات','نسبة الفوز','متوسط الاستثمار',base?'فرق صافي USDT':focus==='v9'?'رسوم USDT':'تكلفة USDT'];
   return <table className="block md:table w-full text-right text-xs sm:text-sm">
     <thead className="hidden md:table-header-group text-xs text-slate-400"><tr>
       {['المحرك',...labels].map(h=><th key={h} className="pb-3 pl-2">{h}</th>)}
@@ -85,9 +88,12 @@ export function Activity({r,engine}:{r:Report;engine:Row}){
       <div className="grid grid-cols-2 sm:grid-cols-5 py-3 gap-2 text-xs border-t border-slate-800" key={f.at+f.symbol+f.action}>
         <bdi dir="ltr" className="text-slate-400 text-right">{f.at.slice(0,16).replace('T',' ')}</bdi>
         <strong>{f.symbol}</strong><span>{plans[f.plan as keyof typeof plans]}{'route' in f && <bdi className="text-slate-400"> • {f.route.toUpperCase()}</bdi>}</span>
-        <span>{f.action==='BUY'?'شراء':'trailing' in f && f.trailing?'وقف متحرك':'بيع'} <bdi>{f.price}</bdi></span>
+        <span>{f.action==='BUY'?'شراء':'trailing' in f && f.trailing?'وقف متحرك':'بيع'} <bdi>{'quote' in f ? Number(f.price.toPrecision(9)) : f.price}</bdi></span>
         {'gapBps' in f && f.gapBps != null && <span className="text-slate-400">فرق الشراء <bdi dir="ltr">{signed(f.gapBps)}</bdi> نقطة أساس</span>}
         {f.pnl!=null && <bdi dir="ltr" className={'text-right '+color(f.pnl)}>{signed(f.pnl)} USDT</bdi>}
+        {'priority' in f && f.priority!=null && <p className="col-span-full text-cyan-200">درجة الفرصة <bdi dir="ltr">{f.priority.toFixed(3)}</bdi> • معامل الترتيب <bdi>{f.rankWeight?.toFixed(2)}</bdi>
+          {f.sizeLimited && ' • حد الشراء'}{f.liquidityLimited && ' • حد السيولة'}</p>}
+        {'slippage' in f && f.slippage > 0 && <p className="col-span-full text-amber-200">سعر الرصد <bdi>{f.quote}</bdi> • الانزلاق <bdi dir="ltr">{f.slippage.toFixed(4)} USDT</bdi></p>}
         {'stopPrice' in f && f.stopPrice != null && <p className="col-span-full text-fuchsia-200">قمة الرصد <bdi>{f.highWater}</bdi> • حد الحماية <bdi>{f.stopPrice.toPrecision(7)}</bdi></p>}
       </div>)}</div>
     <div className="flex items-center justify-between text-xs">

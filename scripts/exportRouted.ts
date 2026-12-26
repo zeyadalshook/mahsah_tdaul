@@ -2,9 +2,9 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { buildSync } from 'esbuild';
 
 // Bundle the same panel used by the web app. Only versioned snapshots are included.
-export function exportRouted(version: 'v7' | 'v8', files: Record<string, string[]>) {
+export function exportRouted(version: 'v7' | 'v8' | 'v9', files: Record<string, string[]>) {
   const panel = version.toUpperCase() + 'Panel';
-  const ordinal = version === 'v8' ? 'الثامن' : 'السابع';
+  const ordinal = version === 'v9' ? 'التاسع' : version === 'v8' ? 'الثامن' : 'السابع';
   const styles = readdirSync('dist/assets').filter(file => /^index-.*\.css$/.test(file));
   if (styles.length !== 1) throw Error('Expected one built index stylesheet');
   const css = readFileSync('dist/assets/' + styles[0], 'utf8');

@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { FOUR_HOURS, PAPER_DAY_MS as day, PAPER_SYMBOLS, REPLAY_SYMBOLS, V6_REPLAY_SYMBOLS, V7_REPLAY_SYMBOLS, V8_REPLAY_SYMBOLS, type PaperSymbol } from '../shared/paperAccount';
+import { FOUR_HOURS, PAPER_DAY_MS as day, PAPER_SYMBOLS, REPLAY_SYMBOLS, V6_REPLAY_SYMBOLS, V7_REPLAY_SYMBOLS, V8_REPLAY_SYMBOLS, V9_REPLAY_SYMBOLS, type PaperSymbol } from '../shared/paperAccount';
 import type { Market } from '../server/paper/market';
 import { end, replayRange } from './paperHistory';
 import { beginAlternate, readV4Data } from './v4Data';
 import { endExclusive, source, validateRows } from './validationData';
 
 const firstDay = Date.UTC(2021,11,31);
-export function readV5Data(includeV6=false, includeV7=false, includeV8=false) {
+export function readV5Data(includeV6=false, includeV7=false, includeV8=false, includeV9=false) {
   const prior = readV4Data();
   const raw = JSON.parse(readFileSync('data/v5-markets.json','utf8'));
   if (raw.interval!=='4h' || raw.source!==source) throw Error('Unknown V5 data');
@@ -17,6 +17,7 @@ export function readV5Data(includeV6=false, includeV7=false, includeV8=false) {
     [includeV6, 'v6', V6_REPLAY_SYMBOLS],
     [includeV7, 'v7', V7_REPLAY_SYMBOLS],
     [includeV8, 'v8', V8_REPLAY_SYMBOLS],
+    [includeV9, 'v9', V9_REPLAY_SYMBOLS],
   ] as const;
   for (const [enabled, version, symbols] of baskets) {
     if (!enabled) continue;

@@ -100,7 +100,7 @@ test('v2 keeps protective exits when data is incomplete and applies two-sided co
   assert.ok(Math.abs(recorded[0].net - (90/101*0.9985/1.0015-1))<1e-9);
 });
 
-test('upgrade retains old trial data and persists all eight engines independently with no same-quarter training',async t=>{
+test('upgrade retains old trial data and persists all trial accounts independently with no same-quarter training',async t=>{
   const dir=mkdtempSync(join(tmpdir(),'paper2-')), file=join(dir,'paper.db');
   const db=new Database(file);
   db.exec("CREATE TABLE paper_trial_v1(id INTEGER PRIMARY KEY,state TEXT); INSERT INTO paper_trial_v1 VALUES(1,'archived')");
@@ -108,6 +108,7 @@ test('upgrade retains old trial data and persists all eight engines independentl
   db.exec("CREATE TABLE paper_trial_v3(id INTEGER PRIMARY KEY,state TEXT); INSERT INTO paper_trial_v3 VALUES(1,'earlier')");
   db.exec("CREATE TABLE paper_trial_v6(id INTEGER PRIMARY KEY,state TEXT); INSERT INTO paper_trial_v6 VALUES(1,'archived-v6')");
   db.exec("CREATE TABLE paper_trial_v7(id INTEGER PRIMARY KEY,state TEXT); INSERT INTO paper_trial_v7 VALUES(1,'archived-v7')");
+  db.exec("CREATE TABLE paper_trial_v8(id INTEGER PRIMARY KEY,state TEXT); INSERT INTO paper_trial_v8 VALUES(1,'archived-v8')");
   db.exec("CREATE TABLE paper_trial_v5(id INTEGER PRIMARY KEY,state TEXT); INSERT INTO paper_trial_v5 VALUES(1,'archived-v5')");
   db.exec("CREATE TABLE paper_trial_v4(id INTEGER PRIMARY KEY,state TEXT); INSERT INTO paper_trial_v4 VALUES(1,'archived-v4')");
   let at=april+10;
@@ -124,8 +125,12 @@ test('upgrade retains old trial data and persists all eight engines independentl
   assert.equal(snapshot.v6.positions,0);
   assert.equal(snapshot.v7.positions,0);
   assert.equal(snapshot.v8.positions,0);
+  assert.equal(snapshot.v9.positions,0);
+  assert.equal(snapshot.fixedFloor.positions,0);
   assert.equal(snapshot.trend.positions,0);
   assert.equal(snapshot.decisions[0].v8Allocation?.timing?.reason,'missing');
+  assert.equal(snapshot.decisions[0].v9Allocation?.timing?.reason,'missing');
+  assert.equal(snapshot.decisions[0].fixedFloorAllocation?.timing?.reason,'missing');
   assert.equal(snapshot.decisions[0].trendAllocation?.timing?.reason,'missing');
   assert.equal(snapshot.decisions[0].v7Allocation?.timing?.reason,'missing');
   assert.equal(snapshot.decisions[0].v6Allocation?.timing?.reason,'missing');
@@ -143,6 +148,7 @@ test('upgrade retains old trial data and persists all eight engines independentl
   assert.deepEqual(db.prepare('SELECT state FROM paper_trial_v1').get(),{state:'archived'});
   assert.deepEqual(db.prepare('SELECT state FROM paper_trial_v6').get(),{state:'archived-v6'});
   assert.deepEqual(db.prepare('SELECT state FROM paper_trial_v7').get(),{state:'archived-v7'});
+  assert.deepEqual(db.prepare('SELECT state FROM paper_trial_v8').get(),{state:'archived-v8'});
   assert.deepEqual(db.prepare('SELECT state FROM paper_trial_v5').get(),{state:'archived-v5'});
   assert.deepEqual(db.prepare('SELECT state FROM paper_trial_v4').get(),{state:'archived-v4'});
   assert.deepEqual(db.prepare('SELECT state FROM paper_trial_v3').get(),{state:'earlier'});
