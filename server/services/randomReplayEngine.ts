@@ -18,6 +18,32 @@ export interface RandomReplayOptions {
   slippagePct?: number; // default 0.05
   initialCapitalUsdt?: number; // default 10000
   dataSource?: 'live' | 'fallback';
+  horizonPreset?: 'short' | 'swing';
+}
+
+export const REPLAY_HORIZON_PRESETS = {
+  short: { id: 'short' as const, minDays: 14, maxDays: 30, labelAr: 'قصير 14–30 يوماً' },
+  swing: { id: 'swing' as const, minDays: 45, maxDays: 90, labelAr: 'سوينغ 45–90 يوماً' },
+};
+
+export function resolveReplayHorizon(options: {
+  horizonPreset?: string;
+  minDays?: number;
+  maxDays?: number;
+}): { preset: 'short' | 'swing' | 'custom'; minDays: number; maxDays: number } {
+  const preset = String(options.horizonPreset || '').toLowerCase();
+  if (preset === 'swing') {
+    return { preset: 'swing', minDays: 45, maxDays: 90 };
+  }
+  if (preset === 'short') {
+    return { preset: 'short', minDays: 14, maxDays: 30 };
+  }
+  if (options.minDays != null || options.maxDays != null) {
+    const minDays = Math.max(5, Math.min(60, Math.floor(options.minDays ?? 14)));
+    const maxDays = Math.max(minDays, Math.min(90, Math.floor(options.maxDays ?? 30)));
+    return { preset: 'custom', minDays, maxDays };
+  }
+  return { preset: 'short', minDays: 14, maxDays: 30 };
 }
 
 export interface ReplayPeriodResult {
@@ -59,6 +85,7 @@ export interface RandomReplaySurvivalReport {
   periodsCount: number;
   minDays: number;
   maxDays: number;
+  horizonPreset: 'short' | 'swing' | 'custom';
   feePctPerSide: number;
   slippagePct: number;
   winPeriodsCount: number;
@@ -183,8 +210,9 @@ export function runRandomHistoricalReplay(
   const symbol = (options.symbol || 'BTC').toUpperCase();
   const timeframe = options.timeframe || '4h';
   const periodsCount = Math.max(5, Math.min(40, Math.floor(options.periodsCount ?? 20)));
-  const minDays = Math.max(5, Math.min(60, Math.floor(options.minDays ?? 14)));
-  const maxDays = Math.max(minDays, Math.min(90, Math.floor(options.maxDays ?? 30)));
+  const horizon = resolveReplayHorizon(options);
+  const minDays = horizon.minDays;
+  const maxDays = horizon.maxDays;
   const seed = Number.isFinite(Number(options.seed)) ? Math.floor(Number(options.seed)) : 2026;
   const feePctPerSide = Math.max(0.02, Math.min(0.5, options.feePctPerSide ?? 0.1));
   const slippagePct = Math.max(0, Math.min(0.5, options.slippagePct ?? 0.05));
@@ -379,6 +407,7 @@ export function runRandomHistoricalReplay(
     periodsCount: periods.length,
     minDays,
     maxDays,
+    horizonPreset: horizon.preset,
     feePctPerSide,
     slippagePct,
     winPeriodsCount,

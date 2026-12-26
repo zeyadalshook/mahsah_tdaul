@@ -24,8 +24,9 @@ import {
   parseFreqtradeBacktestJson,
 } from './server/services/freqtradeBridge';
 import { detectMarketRegime, RegimeCandle } from './shared/regimeDetector';
-import { runWalkForwardAnalysis } from './server/services/walkForwardService';
+import { runWalkForwardAnalysis, type WfCandle } from './server/services/walkForwardService';
 import { runRandomHistoricalReplay } from './server/services/randomReplayEngine';
+import { runMultiCoinTruthAudit } from './server/services/multiCoinAuditService';
 import {
   fetchOpenBbMacroBrief,
   computeQuantStatsMetrics,
@@ -4828,8 +4829,9 @@ app.post('/api/backtest/random-replay', async (req: Request, res: Response) => {
       ? String(req.body.timeframe)
       : '4h';
     const periodsCount = Number(req.body?.periodsCount ?? 20);
-    const minDays = Number(req.body?.minDays ?? 14);
-    const maxDays = Number(req.body?.maxDays ?? 30);
+    const horizonPreset = String(req.body?.horizonPreset || '').toLowerCase() === 'swing' ? 'swing' : 'short';
+    const minDays = Number(req.body?.minDays ?? (horizonPreset === 'swing' ? 45 : 14));
+    const maxDays = Number(req.body?.maxDays ?? (horizonPreset === 'swing' ? 90 : 30));
     const seed = Number(req.body?.seed ?? 2026);
     const loadedReplay = await loadHistoricalReplayCandles(symbol, timeframe);
     const candles = loadedReplay.candles;
@@ -4849,6 +4851,7 @@ app.post('/api/backtest/random-replay', async (req: Request, res: Response) => {
       periodsCount,
       minDays,
       maxDays,
+      horizonPreset: req.body?.minDays != null || req.body?.maxDays != null ? undefined : horizonPreset,
       seed,
       dataSource,
     });
@@ -4873,6 +4876,37 @@ app.post('/api/backtest/random-replay', async (req: Request, res: Response) => {
     return res.json(report);
   } catch (err: any) {
     return res.status(500).json({ error: err?.message || 'تعذر تشغيل الإعادة التاريخية العشوائية.' });
+  }
+});
+
+// 1b) Multi-coin truth-test scanner (BTC / ETH / SOL)
+app.post('/api/backtest/multi-coin-audit', async (req: Request, res: Response) => {
+  try {
+    const seed = Number(req.body?.seed ?? 2026);
+    const candlesBySymbol: Record<string, { candles: WfCandle[]; dataSource: 'live' | 'fallback'; timeframe: string }> = {};
+    for (const symbol of ['BTC', 'ETH', 'SOL'] as const) {
+      const loaded = await loadHistoricalReplayCandles(symbol, '1d');
+      candlesBySymbol[symbol] = {
+        candles: loaded.candles.map((c, i) => ({
+          time: c.time ?? i,
+          open: c.open,
+          high: c.high,
+          low: c.low,
+          close: c.close,
+          volume: c.volume,
+        })),
+        dataSource: loaded.dataSource,
+        timeframe: loaded.timeframe,
+      };
+    }
+    const report = runMultiCoinTruthAudit(candlesBySymbol, {
+      seed,
+      feePctPerSide: 0.1,
+      slippagePct: 0.05,
+    });
+    return res.json(report);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'تعذر تشغيل ماسح اختبار الحقيقة متعدد العملات.' });
   }
 });
 

@@ -8,6 +8,7 @@ import {
 import type { StrategyGraduationReport } from '../../db/sqliteDb';
 import type { WalkForwardFullReport } from '../../../server/services/walkForwardService';
 import type { RandomReplaySurvivalReport } from '../../../server/services/randomReplayEngine';
+import type { MultiCoinAuditReport } from '../../../server/services/multiCoinAuditService';
 
 interface PerformanceAnalyticsTabProps {
   traderState: AutoTraderState;
@@ -37,6 +38,10 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
   const [isRunningReplay, setIsRunningReplay] = useState<boolean>(false);
   const [replayError, setReplayError] = useState<string | null>(null);
   const [replaySeed, setReplaySeed] = useState<number>(2026);
+  const [replayHorizon, setReplayHorizon] = useState<'short' | 'swing'>('short');
+  const [auditReport, setAuditReport] = useState<MultiCoinAuditReport | null>(null);
+  const [isRunningAudit, setIsRunningAudit] = useState<boolean>(false);
+  const [auditError, setAuditError] = useState<string | null>(null);
 
   const handleRunRandomReplay = useCallback(async () => {
     setIsRunningReplay(true);
@@ -49,8 +54,7 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
           symbol: currentSymbol || 'BTC',
           timeframe: '4h',
           periodsCount: 20,
-          minDays: 14,
-          maxDays: 30,
+          horizonPreset: replayHorizon,
           seed: replaySeed,
         }),
       });
@@ -62,7 +66,26 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
     } finally {
       setIsRunningReplay(false);
     }
-  }, [currentSymbol, replaySeed]);
+  }, [currentSymbol, replaySeed, replayHorizon]);
+
+  const handleRunMultiCoinAudit = useCallback(async () => {
+    setIsRunningAudit(true);
+    setAuditError(null);
+    try {
+      const res = await fetch('/api/backtest/multi-coin-audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seed: replaySeed }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || 'فشل ماسح اختبار الحقيقة متعدد العملات.');
+      setAuditReport(data);
+    } catch (err: any) {
+      setAuditError(err?.message || 'تعذر تشغيل ماسح BTC / ETH / SOL.');
+    } finally {
+      setIsRunningAudit(false);
+    }
+  }, [replaySeed]);
 
   const handleExportReplayCsv = useCallback(() => {
     if (!replayReport) return;
@@ -505,6 +528,78 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
         </table>
       </div>
 
+      {/* Multi-coin truth-test scanner */}
+      <div
+        data-testid="multi-coin-audit-card"
+        className="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 className="text-sm font-bold text-slate-100">
+              ماسح اختبار الحقيقة متعدد العملات (BTC / ETH / SOL)
+            </h4>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              يشغّل الإعادة العشوائية القصيرة والسوينغ + Walk-Forward + حالة بوابة الترقية لكل عملة، ويعرض مقارنة جاهزية صادقة بعد عمولة 0.1% والانزلاق.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleRunMultiCoinAudit}
+            disabled={isRunningAudit}
+            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+          >
+            {isRunningAudit ? 'جارٍ الفحص...' : 'تشغيل فحص BTC / ETH / SOL'}
+          </button>
+        </div>
+        {auditError && (
+          <div className="p-2 rounded bg-rose-950/35 border border-rose-500/40 text-xs text-rose-200">{auditError}</div>
+        )}
+        {auditReport && (
+          <div className="overflow-x-auto border border-slate-800 rounded-lg">
+            <table className="w-full text-[11px] text-right">
+              <thead className="bg-slate-900 text-slate-400">
+                <tr>
+                  <th className="py-1.5 px-2">العملة</th>
+                  <th className="py-1.5 px-2">إعادة قصيرة</th>
+                  <th className="py-1.5 px-2">إعادة سوينغ</th>
+                  <th className="py-1.5 px-2">Walk-Forward</th>
+                  <th className="py-1.5 px-2">أقصى DD</th>
+                  <th className="py-1.5 px-2">بوابة الترقية</th>
+                  <th className="py-1.5 px-2">الحكم</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/70">
+                {auditReport.rows.map((row) => (
+                  <tr key={row.symbol}>
+                    <td className="py-1.5 px-2 font-mono font-bold text-slate-100">{row.symbol}</td>
+                    <td className="py-1.5 px-2 font-mono">
+                      <span className={row.shortReplay.verdict === 'PASS' ? 'text-emerald-300' : 'text-rose-300'}>
+                        {row.shortReplay.verdict}
+                      </span>
+                      {' · PF '}
+                      {row.shortReplay.overallProfitFactor}
+                    </td>
+                    <td className="py-1.5 px-2 font-mono">
+                      <span className={row.swingReplay.verdict === 'PASS' ? 'text-emerald-300' : 'text-rose-300'}>
+                        {row.swingReplay.verdict}
+                      </span>
+                      {' · PF '}
+                      {row.swingReplay.overallProfitFactor}
+                    </td>
+                    <td className="py-1.5 px-2 font-mono text-sky-300">
+                      WFE {row.walkForward.walkForwardEfficiencyPct}% · OOS {row.walkForward.combinedOosReturnPct}%
+                    </td>
+                    <td className="py-1.5 px-2 font-mono text-rose-300">-{row.maxDrawdownPct}%</td>
+                    <td className="py-1.5 px-2 text-amber-200">{row.graduation.eligible ? 'مؤهلة' : 'مقفولة'}</td>
+                    <td className="py-1.5 px-2 text-slate-300 leading-relaxed">{row.verdictAr}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
       {/* v4 SECTION A: Paper-to-Live Graduation Gate (SQLite strategy_graduations) */}
       <div
         data-testid="graduation-gate-card"
@@ -772,10 +867,19 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
               الإعادة التاريخية العشوائية التلقائية (Random Replay — 20 فترة + تقرير النجاة)
             </h4>
             <p className="text-[11px] text-slate-400">
-              يختار 20 فترة عشوائية (14–30 يوماً) من الأرشيف التاريخي اليومي متعدد السنوات، موزعة على أنظمة السوق، مع سبوت 1x وعمولة 0.1% والوقف قبل الهدف عند تعارض OHLC.
+              يختار 20 فترة عشوائية من الأرشيف التاريخي اليومي. الأفق القصير 14–30 يوماً، وأفق السوينغ 45–90 يوماً الأنسب لاستراتيجيات الاتجاه اليومية. كل أفق يُبلَّغ PASS/FAIL بشكل مستقل.
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <select
+              value={replayHorizon}
+              onChange={(e) => setReplayHorizon(e.target.value === 'swing' ? 'swing' : 'short')}
+              className="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200"
+              title="أفق الإعادة العشوائية"
+            >
+              <option value="short">قصير 14–30 يوماً</option>
+              <option value="swing">سوينغ 45–90 يوماً</option>
+            </select>
             <input
               type="number"
               value={replaySeed}
@@ -823,7 +927,7 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
                 {replayReport.verdictLabelAr}
               </span>
               <span className="text-[10px] font-mono text-slate-400">
-                {replayReport.dataSource === 'live' ? '🟢 بيانات حية' : '🟡 احتياطي'} · seed={replayReport.seed}
+                {replayReport.dataSource === 'live' ? '🟢 بيانات حية' : '🟡 احتياطي'} · {replayReport.horizonPreset === 'swing' ? 'سوينغ 45–90ي' : 'قصير 14–30ي'} · seed={replayReport.seed}
               </span>
             </div>
 
