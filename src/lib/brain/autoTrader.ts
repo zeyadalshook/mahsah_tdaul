@@ -160,6 +160,8 @@ export class AutoTraderEngine {
   private listeners: Set<() => void> = new Set();
   private eventListeners: Set<(ev: AutoTraderEvent) => void> = new Set();
   private lastVetoTimestampByCoin: Map<string, number> = new Map();
+  private qualifiedBasketEnabled = false;
+  private qualifiedBasketSymbols: string[] = [];
 
   private constructor() {
     this.state = this.loadState();
@@ -198,6 +200,24 @@ export class AutoTraderEngine {
   public reloadFromStorage(): void {
     this.state = this.loadState();
     this.notifyListeners();
+  }
+
+  public setQualifiedBasket(enabled: boolean, symbols: string[]): void {
+    this.qualifiedBasketEnabled = Boolean(enabled);
+    this.qualifiedBasketSymbols = Array.from(
+      new Set((symbols || []).map((s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '')).filter(Boolean))
+    );
+  }
+
+  public getQualifiedBasket(): { enabled: boolean; symbols: string[] } {
+    return { enabled: this.qualifiedBasketEnabled, symbols: [...this.qualifiedBasketSymbols] };
+  }
+
+  private qualifiedBasketBlockReason(coin: string): string | null {
+    if (!this.qualifiedBasketEnabled) return null;
+    const symbol = String(coin || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (this.qualifiedBasketSymbols.includes(symbol)) return null;
+    return `العملة ${symbol} محجوبة: سلة المحاكاة الحية المؤهلة لا تشملها (${this.qualifiedBasketSymbols.join('، ') || 'لا توجد عملات مؤهلة'}).`;
   }
 
   private notifyListeners(): void {
@@ -514,6 +534,15 @@ export class AutoTraderEngine {
         allowed: false,
         scoreUsed: confluenceContext?.netConfluenceScore ?? null,
         reasonAr: 'وضع السبوت فقط (Spot-Only) يمنع فتح صفقات بيع على المكشوف (Short).',
+      };
+    }
+
+    const basketBlock = this.qualifiedBasketBlockReason(decision.coin);
+    if (basketBlock && (decision.type === 'ENTER_LONG' || decision.type === 'ENTER_SHORT')) {
+      return {
+        allowed: false,
+        scoreUsed: confluenceContext?.netConfluenceScore ?? null,
+        reasonAr: basketBlock,
       };
     }
 
@@ -906,6 +935,10 @@ export class AutoTraderEngine {
         opened: false,
         messageAr: 'وضع السبوت فقط (Spot-Only) يمنع فتح صفقات بيع على المكشوف (Short).',
       };
+    }
+    const basketBlock = this.qualifiedBasketBlockReason(decision.coin);
+    if (basketBlock) {
+      return { opened: false, messageAr: basketBlock };
     }
     const existing = this.state.openPositions.find((p) => p.symbol === decision.coin);
     if (existing) {

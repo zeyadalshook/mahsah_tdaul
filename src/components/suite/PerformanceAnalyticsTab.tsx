@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { BarChart3, TrendingUp, ShieldCheck, Layers, Lock, Unlock, Play, RefreshCw, AlertTriangle } from 'lucide-react';
-import { AutoTraderState } from '../../lib/brain/autoTrader';
+import { AutoTraderEngine, AutoTraderState } from '../../lib/brain/autoTrader';
 import {
   computePerformanceAnalytics,
   EquityCurvePoint,
@@ -42,6 +42,9 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
   const [auditReport, setAuditReport] = useState<MultiCoinAuditReport | null>(null);
   const [isRunningAudit, setIsRunningAudit] = useState<boolean>(false);
   const [auditError, setAuditError] = useState<string | null>(null);
+  const [savedBasket, setSavedBasket] = useState<{ enabled: boolean; symbols: string[]; updatedAt?: string | null } | null>(null);
+  const [isApplyingBasket, setIsApplyingBasket] = useState<boolean>(false);
+  const [basketMessage, setBasketMessage] = useState<string | null>(null);
 
   const handleRunRandomReplay = useCallback(async () => {
     setIsRunningReplay(true);
@@ -84,6 +87,36 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
       setAuditError(err?.message || 'تعذر تشغيل ماسح BTC / ETH / SOL.');
     } finally {
       setIsRunningAudit(false);
+    }
+  }, [replaySeed]);
+
+  useEffect(() => {
+    fetch('/api/portfolio/qualified-basket')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((basket) => {
+        if (basket) setSavedBasket(basket);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleApplyQualifiedBasket = useCallback(async () => {
+    setIsApplyingBasket(true);
+    setBasketMessage(null);
+    try {
+      const res = await fetch('/api/portfolio/qualified-basket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seed: replaySeed }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || 'تعذر تفعيل السلة المؤهلة.');
+      setSavedBasket(data);
+      AutoTraderEngine.getInstance().setQualifiedBasket(Boolean(data.enabled), Array.isArray(data.symbols) ? data.symbols : []);
+      setBasketMessage(`تم تفعيل السلة المؤهلة: ${(data.symbols || []).join('، ') || 'لا يوجد'}`);
+    } catch (err: any) {
+      setBasketMessage(err?.message || 'تعذر حفظ السلة المؤهلة.');
+    } finally {
+      setIsApplyingBasket(false);
     }
   }, [replaySeed]);
 
@@ -577,6 +610,23 @@ export const PerformanceAnalyticsTab: React.FC<PerformanceAnalyticsTabProps> = (
               {' · '}
               محجوبة: <span className="text-rose-300">{auditReport.filteredOutSymbols.join('، ') || 'لا يوجد'}</span>
             </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                data-testid="apply-qualified-basket"
+                onClick={handleApplyQualifiedBasket}
+                disabled={isApplyingBasket || auditReport.qualifiedSymbols.length === 0}
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+              >
+                {isApplyingBasket ? 'جارٍ التفعيل...' : 'تفعيل السلة المؤهّلة للمحاكاة الحية (Apply Qualified Basket)'}
+              </button>
+              {savedBasket?.enabled && (
+                <span className="px-2 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-[11px]">
+                  السلة النشطة: {(savedBasket.symbols || []).join('، ') || 'فارغة'} · DRY_RUN=true
+                </span>
+              )}
+            </div>
+            {basketMessage && <div className="text-[11px] text-emerald-200">{basketMessage}</div>}
           </div>
           <div className="overflow-x-auto border border-slate-800 rounded-lg">
             <table className="w-full text-[11px] text-right">

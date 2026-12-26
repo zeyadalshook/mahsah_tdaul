@@ -4932,6 +4932,69 @@ app.post('/api/backtest/multi-coin-audit', async (req: Request, res: Response) =
   }
 });
 
+const QUALIFIED_BASKET_KEY = 'qualified_spot_basket';
+
+async function buildArchiveAudit(seed = 2026) {
+  const symbols = listLocalArchiveSymbols();
+  const candlesBySymbol: Record<string, { candles: WfCandle[]; dataSource: 'live' | 'fallback'; timeframe: string }> = {};
+  for (const symbol of symbols) {
+    const loaded = await loadHistoricalReplayCandles(symbol, '1d');
+    candlesBySymbol[symbol] = {
+      candles: loaded.candles.map((c, i) => ({
+        time: c.time ?? i,
+        open: c.open,
+        high: c.high,
+        low: c.low,
+        close: c.close,
+        volume: c.volume,
+      })),
+      dataSource: loaded.dataSource,
+      timeframe: loaded.timeframe,
+    };
+  }
+  return runMultiCoinTruthAudit(candlesBySymbol, {
+    seed,
+    feePctPerSide: 0.1,
+    slippagePct: 0.05,
+  });
+}
+
+app.get('/api/portfolio/qualified-basket', (_req: Request, res: Response) => {
+  try {
+    const saved = sqliteDb.getSetting(QUALIFIED_BASKET_KEY, {
+      enabled: false,
+      symbols: [] as string[],
+      filteredOutSymbols: [] as string[],
+      updatedAt: null as string | null,
+      dryRun: true,
+      spotOnly: true,
+    });
+    return res.json(saved);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'تعذر قراءة السلة المؤهلة.' });
+  }
+});
+
+app.post('/api/portfolio/qualified-basket', async (req: Request, res: Response) => {
+  try {
+    const seed = Number(req.body?.seed ?? 2026);
+    const report = await buildArchiveAudit(seed);
+    const payload = {
+      enabled: true,
+      symbols: report.qualifiedSymbols,
+      filteredOutSymbols: report.filteredOutSymbols,
+      updatedAt: new Date().toISOString(),
+      dryRun: true,
+      spotOnly: true,
+      source: 'portfolio_truth_scan',
+    };
+    sqliteDb.setSetting(QUALIFIED_BASKET_KEY, payload);
+    return res.json(payload);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'تعذر حفظ السلة المؤهلة.' });
+  }
+});
+
 // 2) Live Pearson Correlation Series (last 60 closes per symbol)
 app.get('/api/portfolio/correlation-series', async (req: Request, res: Response) => {
   try {

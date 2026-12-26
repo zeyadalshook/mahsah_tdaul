@@ -285,6 +285,16 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
+  useEffect(() => {
+    fetch('/api/portfolio/qualified-basket')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((basket) => {
+        if (!basket) return;
+        AutoTraderEngine.getInstance().setQualifiedBasket(Boolean(basket.enabled), Array.isArray(basket.symbols) ? basket.symbols : []);
+      })
+      .catch(() => {});
+  }, []);
+
   // Global AutoTrader Event Subscription: instant Web Audio + Visual Toast + Server Signal Dispatch
   useEffect(() => {
     const engine = AutoTraderEngine.getInstance();
