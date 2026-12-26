@@ -40,7 +40,20 @@ function FallbackComponent({ error, resetError }: { error: any; resetError: () =
 }
 
 const root = createRoot(document.getElementById('root')!);
-if (/^\/paper\/?$/.test(window.location.pathname)) {
+if (/^\/(hub|strategies|execution|lab)\/?$/.test(window.location.pathname)) {
+  const path = window.location.pathname.replace(/\//g, '');
+  const initialPillar =
+    path === 'strategies' ? 'strategies' : path === 'execution' ? 'execution' : path === 'lab' ? 'lab' : 'command';
+  document.title = 'محصة تداول • مركز القيادة المبسّط (V11)';
+  void import('./components/v11/CommandHub').then(({ CommandHub }) => {
+    root.render(<CommandHub initialPillar={initialPillar} />);
+  });
+} else if (/^\/v11\/?$/.test(window.location.pathname)) {
+  document.title = 'تقييم V11 All-Weather والسلة الثامنة المعزولة';
+  void import('./components/live/V11Panel').then(({ V11Panel }) => {
+    root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><V11Panel /></main>);
+  });
+} else if (/^\/paper\/?$/.test(window.location.pathname)) {
   document.title = 'محفظة التداول الورقي';
   void import('./components/live/PaperMonitor').then(({ PaperMonitor }) => {
     root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><PaperMonitor /></main>);

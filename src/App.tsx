@@ -854,6 +854,26 @@ export default function App() {
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
       />
 
+      {/* شريط الوصول السريع إلى مركز القيادة المبسّط (4 شاشات • V11 All-Weather) */}
+      <div dir="rtl" className="border-b border-emerald-900/40 bg-slate-950/85 px-4 py-2 text-xs">
+        <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-2">
+          <span className="text-slate-300">
+            <strong className="text-emerald-300">جديد:</strong> الواجهة المبسّطة (4 شاشات) ومحرك <strong>V11 All-Weather</strong>
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <a href="/hub" className="rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold px-3 py-1 transition">
+              مركز القيادة المبسّط (/hub)
+            </a>
+            <a href="/v11" className="rounded-lg bg-indigo-500/20 border border-indigo-500/40 hover:bg-indigo-500/30 text-indigo-200 font-bold px-3 py-1 transition">
+              تقرير V11 + Holdout 8
+            </a>
+            <a href="/paper" className="rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3 py-1 transition">
+              الورقي الحي (/paper)
+            </a>
+          </div>
+        </div>
+      </div>
+
       {/* إشعار منبثق فوري عند تفعيل أي تنبيه سعري */}
       {activeTriggerToast && (
         <div className="fixed top-20 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 p-4 rounded-2xl bg-[#091f13] border-2 border-emerald-400 shadow-[0_0_30px_rgba(16,185,129,0.45)] text-white flex items-start gap-3">

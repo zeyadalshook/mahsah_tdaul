@@ -10,7 +10,21 @@ export const V9_REPLAY_SYMBOLS = ['THETAUSDT','QTUMUSDT','BATUSDT','ZRXUSDT','EN
 // Pre-registered Single-Shot Out-of-Sample Holdout Basket 7 (zero overlap with Baskets 1-6).
 export const V10_HOLDOUT_SYMBOLS = ['HBARUSDT','STXUSDT','CHZUSDT','NEOUSDT','PAXGUSDT','RVNUSDT','ANKRUSDT'] as const;
 export const V10_HOLDOUT_FALLBACK_SYMBOLS = ['ZENUSDT','BANDUSDT','KNCUSDT','COTIUSDT','ONEUSDT','RLCUSDT','DGBUSDT'] as const;
-export type PaperSymbol = typeof PAPER_SYMBOLS[number] | typeof REPLAY_SYMBOLS[number] | typeof V6_REPLAY_SYMBOLS[number] | typeof V7_REPLAY_SYMBOLS[number] | typeof V8_REPLAY_SYMBOLS[number] | typeof V9_REPLAY_SYMBOLS[number] | typeof V10_HOLDOUT_SYMBOLS[number] | typeof V10_HOLDOUT_FALLBACK_SYMBOLS[number];
+// Pre-registered Single-Shot Out-of-Sample Holdout Basket 8 for V11 (zero overlap with Baskets 1-7 — 49 prior coins).
+export const V11_HOLDOUT_SYMBOLS = ['ZENUSDT','BANDUSDT','KNCUSDT','COTIUSDT','ONEUSDT','RLCUSDT','DGBUSDT'] as const;
+export const V11_HOLDOUT_FALLBACK_SYMBOLS = ['LSKUSDT','IOSTUSDT','CELRUSDT','SCUSDT','ARPAUSDT'] as const;
+// Top-10 Liquid Mega-Cap universe (subset of frozen verified Baskets 1-3).
+export const TOP10_LIQUID_SYMBOLS = ['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','LTCUSDT','ADAUSDT','XRPUSDT','AVAXUSDT','LINKUSDT','DOGEUSDT'] as const;
+export type PaperSymbol =
+  | typeof PAPER_SYMBOLS[number]
+  | typeof REPLAY_SYMBOLS[number]
+  | typeof V6_REPLAY_SYMBOLS[number]
+  | typeof V7_REPLAY_SYMBOLS[number]
+  | typeof V8_REPLAY_SYMBOLS[number]
+  | typeof V9_REPLAY_SYMBOLS[number]
+  | typeof V10_HOLDOUT_SYMBOLS[number]
+  | typeof V10_HOLDOUT_FALLBACK_SYMBOLS[number]
+  | typeof V11_HOLDOUT_FALLBACK_SYMBOLS[number];
 export const PAPER_BUDGET = 10_000;
 export const PAPER_POLL_MS = 60_000;
 export const PAPER_DAY_MS = 86_400_000;
@@ -109,6 +123,7 @@ export type PaperPosition = {
   partial?: { at: number; cost: number; pnl: number };
   entryRegime?: MarketRegimeType;
   plan?: EntryPlan;
+  sleeve?: 'trend_breakout' | 'range_reversion';
   quantity: number;
   cost: number;
   entry: number;
@@ -176,6 +191,7 @@ export type PaperMark = { at: number; equity: number; reference: number; cash: n
 export type PaperSnapshot = PaperAccount & {
   comparison?: PaperComparison;
   v10Comparison?: V10LiveComparison;
+  v11Comparison?: V11LiveComparison;
   timestamp: number;
   equity: number;
   cash: number;
@@ -274,4 +290,30 @@ export type V10LiveComparison = Record<V10LiveEngine, TrialStats> & {
     v10BalAllocation?: Allocation;
   }[];
   recent: (PaperEvent & { engine: V10LiveEngine })[];
+};
+
+export const V11_LIVE_ENGINES = ['v9', 'v10Bal', 'v11Cons', 'v11Bal'] as const;
+export type V11LiveEngine = typeof V11_LIVE_ENGINES[number];
+export type V11LiveMark = Record<V11LiveEngine, number> & {
+  at: number;
+  route: DailyRoute['route'];
+  mode: PaperAccount['systemState'];
+};
+export type V11LiveComparison = Record<V11LiveEngine, TrialStats> & {
+  marks: V11LiveMark[];
+  startedAt: number;
+  asOf: number;
+  dailyRoute?: DailyRoute;
+  trainingCount: number;
+  decisions: {
+    symbol: PaperSymbol;
+    selection?: Selection;
+    v11ConsSignal: PaperAsset['signal'];
+    v11ConsPosition?: PaperPosition;
+    v11ConsAllocation?: Allocation;
+    v11BalSignal: PaperAsset['signal'];
+    v11BalPosition?: PaperPosition;
+    v11BalAllocation?: Allocation;
+  }[];
+  recent: (PaperEvent & { engine: V11LiveEngine })[];
 };

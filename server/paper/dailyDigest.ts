@@ -52,6 +52,17 @@ export function formatDailyDigestArabic(
     );
   }
 
+  const v11 = snapshot.v11Comparison;
+  if (v11) {
+    lines.push('--- مقارنة V11 All-Weather الحية (paper_trial_v11) ---');
+    lines.push(
+      `• V11 المحافظ (Vol 10%): ${v11.v11Cons.equity.toFixed(2)} USDT (${pct(v11.v11Cons.equity)} | فرق عن V9: ${signedUsdt(v11.v11Cons.equity - v11.v9.equity)} | DD ${v11.v11Cons.maxDrawdownPct.toFixed(2)}%)`,
+    );
+    lines.push(
+      `• V11 المتوازن (Vol 16%): ${v11.v11Bal.equity.toFixed(2)} USDT (${pct(v11.v11Bal.equity)} | فرق عن V9: ${signedUsdt(v11.v11Bal.equity - v11.v9.equity)} | DD ${v11.v11Bal.maxDrawdownPct.toFixed(2)}%)`,
+    );
+  }
+
   if (drift) {
     lines.push('--- حالة جسر Binance Spot Testnet ---');
     lines.push(

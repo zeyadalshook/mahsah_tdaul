@@ -317,6 +317,52 @@ export function V10LivePanel({
         </>
       )}
 
+      {/* Live V11 All-Weather Comparison Strip (paper_trial_v11) */}
+      {state.v11Comparison && (
+        <div className="rounded-xl border border-indigo-800/70 bg-slate-900/80 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong className="text-sm text-indigo-300 block">مقارنة V11 All-Weather الحية (paper_trial_v11)</strong>
+              <span className="text-[11px] text-slate-400">
+                متعدد الأكمام (اتجاه + عرضي + حماية) مع Vol-Targeting وHRP • أيام مرصودة: {state.v11Comparison.marks.length}
+              </span>
+            </div>
+            <div className="flex gap-2 text-xs">
+              <a href="/v11" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-indigo-500/20 border border-indigo-500/40 px-2.5 py-1.5 font-bold text-indigo-200">
+                تقرير V11 + Holdout 8
+              </a>
+              <a href="/hub" className="rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 font-bold text-emerald-300">
+                مركز القيادة المبسّط
+              </a>
+            </div>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            {[
+              { id: 'v9', label: 'V9 المرجعي', stat: state.v11Comparison.v9, color: 'text-cyan-200' },
+              { id: 'v10Bal', label: 'V10 المتوازن', stat: state.v11Comparison.v10Bal, color: 'text-amber-300' },
+              { id: 'v11Cons', label: 'V11 المحافظ (Vol 10%)', stat: state.v11Comparison.v11Cons, color: 'text-emerald-300' },
+              { id: 'v11Bal', label: 'V11 المتوازن (Vol 16%)', stat: state.v11Comparison.v11Bal, color: 'text-indigo-300' },
+            ].map(item => {
+              const ret = (item.stat.equity / PAPER_BUDGET - 1) * 100;
+              return (
+                <div key={item.id} className="rounded-lg border border-slate-800 bg-slate-950 p-3 space-y-1">
+                  <div className="flex justify-between gap-2">
+                    <strong className={item.color}>{item.label}</strong>
+                    <span className={`font-mono font-bold ${ret >= 0 ? 'text-emerald-300' : 'text-rose-300'}`} dir="ltr">
+                      {ret >= 0 ? '+' : ''}{ret.toFixed(2)}%
+                    </span>
+                  </div>
+                  <div className="font-mono text-sm text-white text-right" dir="ltr">{item.stat.equity.toFixed(2)} USDT</div>
+                  <div className="text-[11px] text-slate-400">
+                    DD {item.stat.maxDrawdownPct.toFixed(2)}% • مراكز {item.stat.positions} • مغلقة {item.stat.closed}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Live Binance Spot Testnet Filters, Reconcile & Paper-vs-Testnet Drift Monitor */}
       <div className="rounded-xl border border-sky-900/70 bg-slate-900/80 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">

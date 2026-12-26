@@ -5,6 +5,11 @@ import { TestnetService, testnetRouter } from './server/execution/testnetService
 import { PaperToTestnetBridge } from './server/execution/paperTestnetBridge';
 import { DailyDigestScheduler } from './server/paper/dailyDigest';
 import {
+  correlationIdMiddleware,
+  structuredLog,
+  validateRuntimeEnv,
+} from './server/middleware/observability';
+import {
   createApiAuthMiddleware,
   createRateLimiter,
   resolveDefaultHost,
@@ -90,6 +95,7 @@ const PORT = cliPort
 const HOST = resolveDefaultHost(cliHost, process.env);
 
 app.disable('x-powered-by');
+app.use(correlationIdMiddleware());
 app.use(securityHeaders(process.env));
 app.use(restrictedCors(process.env));
 app.use(express.json({ limit: '15mb' }));
@@ -1680,6 +1686,15 @@ const paper = new PaperEngine(
       void dailyDigest.maybeSend(snapshot, drift, paperTestnetBridge.getTargetEngine());
     }
   },
+  (v11Event) => {
+    if (
+      (v11Event.engine === 'v11Cons' || v11Event.engine === 'v11Bal') &&
+      paperTestnetBridge.shouldHandle(v11Event.engine) &&
+      (v11Event.action === 'BUY' || v11Event.action === 'SELL')
+    ) {
+      void paperTestnetBridge.handlePaperEvent(v11Event, v11Event.engine);
+    }
+  },
 );
 const paperApi = paperRouter(paper, process.env, {
   getDriftSummary: () => (testnetService.isEnabled() ? testnetService.getDriftSummary(10) : null),
@@ -1687,6 +1702,52 @@ const paperApi = paperRouter(paper, process.env, {
 });
 app.use('/api/execution/testnet', testnetRouter(testnetService, process.env));
 app.use('/api/execution', paperApi.router);
+
+// Institutional SRE full health probe (read-only, zero secrets exposed)
+app.get('/api/health/full', (_req: Request, res: Response) => {
+  const envReport = validateRuntimeEnv(process.env);
+  let dbQuickCheck = 'unknown';
+  try {
+    const row = testnetDb.pragma('quick_check', { simple: true });
+    dbQuickCheck = String(row);
+  } catch {
+    dbQuickCheck = 'error';
+  }
+  const snap = paper.snapshot();
+  const testnetHalt = testnetService.isHalted();
+  const drift = testnetService.isEnabled() ? testnetService.getDriftSummary(5) : null;
+  const ok = envReport.ok && dbQuickCheck === 'ok' && !testnetHalt.halted;
+  res.status(ok ? 200 : 503).json({
+    ok,
+    timestamp: new Date().toISOString(),
+    uptimeSec: Math.round(process.uptime()),
+    memoryMb: Math.round(process.memoryUsage().rss / (1024 * 1024)),
+    dbQuickCheck,
+    safety: {
+      dryRunEnforced: envReport.dryRunEnforced,
+      authMode: envReport.authMode,
+      testnetEnabled: envReport.testnetEnabled,
+      testnetAutoBridge: envReport.testnetAutoBridge,
+      bridgeEngine: envReport.bridgeEngine,
+    },
+    paper: {
+      systemState: snap.systemState,
+      lastComplete: snap.lastComplete,
+      unavailableCount: snap.unavailable.length,
+      hasV10Live: !!snap.v10Comparison,
+      hasV11Live: !!snap.v11Comparison,
+    },
+    testnet: {
+      enabled: testnetService.isEnabled(),
+      halted: testnetHalt.halted,
+      haltReason: testnetHalt.reason,
+      driftCount: drift?.count ?? 0,
+      avgSlippageBps: drift?.avgSlippageBps ?? 0,
+    },
+    warnings: envReport.warnings,
+    errors: envReport.errors,
+  });
+});
 
 // 6.5) Correlation Matrix Endpoint (Current Coin vs Top 5 Cryptos)
 app.get('/api/correlation/:symbol', async (req: Request, res: Response) => {
@@ -5248,7 +5309,15 @@ async function startServer() {
   httpServer.once('close', () => { paper.close(); testnetDb.close(); });
   httpServer.listen(PORT, HOST, () => {
     if (paperApi.enabled) paper.start();
-    console.log(`🚀 خادم القراءة الفنية والأساسية يعمل على المنفذ ${PORT}`);
+    const envReport = validateRuntimeEnv(process.env);
+    structuredLog('info', 'server.started', {
+      host: HOST,
+      port: PORT,
+      dryRun: envReport.dryRunEnforced,
+      authMode: envReport.authMode,
+      bridgeEngine: envReport.bridgeEngine,
+      warnings: envReport.warnings.length,
+    });
   });
 }
 

@@ -8,6 +8,7 @@ import {
 import { wantsPosition } from '../../shared/spotReplay';
 import { allocate, type Omission, type SizingMode } from './allocation';
 import { executionPrice, type SimulatedDepth } from './executionImpact';
+import { v11FloorHit, v11RangeEntryTrigger, v11RangeExitReason, type V11Rules } from './v11';
 import { v10FloorHit, type V10Rules } from './v10';
 import { adaptiveFloorHit, turnover, type V9Rules } from './v9';
 import { TREND_ONLY, profitFloorHit, type V8Rules } from './v8';
@@ -19,7 +20,7 @@ import { PROFIT_TRIGGER, trailHit, type V4Rules } from './v4';
 import { fresh, type Market } from './market';
 
 type Log = (event: PaperEvent) => void;
-export type Policy = { adaptive?: boolean; cost?: number; evidence?: Outcome[]; diagnosticOmission?: Omission; sizingMode?: SizingMode; v4?: V4Rules; v5?: V5Rules; v6?: V6Rules; v7?: V7Rules; v8?: V8Rules; v9?: V9Rules; v10?: V10Rules; depth?: SimulatedDepth };
+export type Policy = { adaptive?: boolean; cost?: number; evidence?: Outcome[]; diagnosticOmission?: Omission; sizingMode?: SizingMode; v4?: V4Rules; v5?: V5Rules; v6?: V6Rules; v7?: V7Rules; v8?: V8Rules; v9?: V9Rules; v10?: V10Rules; v11?: V11Rules; depth?: SimulatedDepth };
 
 export function initialAccount(symbols: readonly PaperSymbol[] = PAPER_SYMBOLS): PaperAccount {
   const sleeve = PAPER_BUDGET / symbols.length;
@@ -112,11 +113,13 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
   if (policy.v7 && (policy.v4 || policy.v5 || policy.v6 || policy.sizingMode!=='v3')) throw Error('V7 requires the V3 sizing base and includes V6 routing');
   if (policy.v8 && (policy.v4 || policy.v5 || policy.v6 || policy.v7 || policy.sizingMode !== 'v3'))
     throw Error('V8 requires the V3 sizing base and includes V6 routing and the trend rule');
+  if (policy.v11 && (policy.v4 || policy.v5 || policy.v6 || policy.v7 || policy.v8 || policy.v9 || policy.v10 || policy.sizingMode !== 'v3'))
+    throw Error('V11 requires the V3 sizing base alone and includes All-Weather multi-sleeve routing');
   if (policy.v10 && (policy.v4 || policy.v5 || policy.v6 || policy.v7 || policy.v8 || policy.v9 || policy.sizingMode !== 'v3'))
     throw Error('V10 requires the V3 sizing base alone and includes V8/V9 routing');
   if (policy.v9 && (policy.v4 || policy.v5 || policy.v6 || policy.v7 || policy.v8 || policy.sizingMode !== 'v3'))
     throw Error('V9 requires the V3 sizing base and includes the V8 rules');
-  const filters = policy.v10 || policy.v9 || policy.v8 ? TREND_ONLY : policy.v7;
+  const filters = policy.v11 || policy.v10 || policy.v9 || policy.v8 ? TREND_ONLY : policy.v7;
   const routing = filters ? V6 : policy.v6;
   if (policy.v6 && (policy.v4 || policy.v5 || policy.sizingMode!=='v3')) throw Error('V6 requires the V3 base alone');
   const timed=policy.v5?.timing || routing?.timing;
@@ -157,6 +160,14 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
     a.priceAt = sample.at;
     if (ready && (policy.adaptive || policy.evidence)) {
       a.selection = selectStrategy(history, a.position, now);
+      if (policy.v11 && !a.position && a.selection.signal !== 'BUY' && v11RangeEntryTrigger(history, a.selection, policy.v11)) {
+        a.selection = {
+          ...a.selection,
+          strategy: 'reversion',
+          signal: 'BUY',
+          reason: 'كمّ V11 العرضي: تشبّع بيعي قصير (RSI2/Z20) داخل نطاق هادئ',
+        };
+      }
       if (filters?.trend && a.position && a.selection.signal === 'HOLD' && failedTrend(a.position, history)) {
         a.selection = { ...a.selection, signal: 'EXIT', reason: 'إغلاقان تحت متوسط 20 وآخر إغلاق أدنى من الدخول' };
       }
@@ -166,11 +177,18 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
       a.signal = a.position ? (hold ? 'HOLD' : 'EXIT') : (hold ? 'BUY' : 'WAIT');
     }
     const liquidity = policy.depth === undefined ? undefined : turnover(history) * policy.depth;
+    const v11RangeExit = policy.v11 && a.position && history
+      ? v11RangeExitReason(a.position, a.price, history, a.selection, now, policy.v11)
+      : null;
     // Exits continue even when entries are suspended or another market is missing.
     if (a.position && a.price <= a.position.entry * (1 - PAPER_STOP)) {
       const reason = 'وقف خسارة محاكى بسعر الرصد';
       sell(account, a, now, reason, log, rate, liquidity);
       if (a.selection) a.selection = { ...a.selection, reason, signal: 'EXIT' };
+      a.signal = 'EXIT';
+    } else if (v11RangeExit) {
+      sell(account, a, now, v11RangeExit, log, rate, liquidity);
+      if (a.selection) a.selection = { ...a.selection, reason: v11RangeExit, signal: 'EXIT' };
       a.signal = 'EXIT';
     } else if (a.signal === 'EXIT') {
       sell(account, a, now, a.selection?.reason ?? 'إغلاق تحت أدنى سعر لعشرة أيام', log, rate, liquidity);
@@ -178,8 +196,9 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
       (policy.v5?.exit && adaptiveStop(a.position,a.price,a.selection)) ||
       (policy.v8?.protect && profitFloorHit(a.position, a.price)) ||
       (policy.v9 && adaptiveFloorHit(a.position, a.price, a.selection, policy.v9)) ||
-      (policy.v10 && v10FloorHit(a.position, a.price, a.selection, policy.v10)))) {
-      const reason = policy.v10 ? 'حماية ربح V10 بسعر الرصد' : policy.v9 ? 'حماية ربح V9 بسعر الرصد' : policy.v8 ? 'حماية ربح V8 بسعر الرصد' : 'تفعيل الوقف المتحرك بسعر الرصد';
+      (policy.v10 && v10FloorHit(a.position, a.price, a.selection, policy.v10)) ||
+      (policy.v11 && v11FloorHit(a.position, a.price, a.selection, account.dailyRoute?.route, policy.v11)))) {
+      const reason = policy.v11 ? 'حماية ربح V11 بسعر الرصد' : policy.v10 ? 'حماية ربح V10 بسعر الرصد' : policy.v9 ? 'حماية ربح V9 بسعر الرصد' : policy.v8 ? 'حماية ربح V8 بسعر الرصد' : 'تفعيل الوقف المتحرك بسعر الرصد';
       sell(account, a, now, reason, log, rate, liquidity, 'trailing');
       if (a.selection) a.selection = { ...a.selection, reason, signal:'EXIT' };
       a.signal = 'EXIT';
@@ -205,7 +224,7 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
     account.decisionDay = day;
     if (routing) account.dailyRoute=chooseRoute(account,market,routing);
     if (policy.evidence) allocate(account, market, policy.evidence, now, policy.diagnosticOmission,
-      policy.sizingMode, policy.v4, policy.v5?.budgets, filters, policy.v10 || policy.v9 ? true : policy.v8?.blend, policy.v9, policy.depth, policy.v10);
+      policy.sizingMode, policy.v4, policy.v5?.budgets, filters, policy.v11 || policy.v10 || policy.v9 ? true : policy.v8?.blend, policy.v9, policy.depth, policy.v10, policy.v11);
   } else if (!timed) return;
   for (const a of account.assets) {
     const timing=a.allocation?.timing;
@@ -242,7 +261,8 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
     const price = executionPrice('BUY', quote, gross, policy.depth === undefined
       ? undefined : turnover(market[a.symbol]!.bars) * policy.depth);
     const quantity = gross / price;
-    a.position = { cost, quantity, entry: price, openedAt: now, plan, entryRoute:account.dailyRoute, entryRegime: a.selection?.regime };
+    const sleeve = policy.v11 ? (plan === 'reversion' ? 'range_reversion' : 'trend_breakout') : undefined;
+    a.position = { cost, quantity, entry: price, openedAt: now, plan, ...(sleeve ? { sleeve } : {}), entryRoute:account.dailyRoute, entryRegime: a.selection?.regime };
     a.cash -= cost;
     account.costs += cost - gross;
     log({ at: now, action: 'BUY', entryRoute:account.dailyRoute, symbol: a.symbol, price, quantity,

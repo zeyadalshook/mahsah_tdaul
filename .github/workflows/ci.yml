@@ -1,0 +1,70 @@
+name: Institutional CI Quality Gate
+
+on:
+  push:
+    branches: ['main', 'v9-hardening-and-launch', 'v11-*']
+  pull_request:
+    branches: ['main', 'v9-hardening-and-launch']
+
+jobs:
+  quality-gate:
+    name: Lint, Test, Build & Snapshot Integrity (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript static check (0 errors required)
+        run: npm run lint
+
+      - name: Full unit, integration, security & chaos tests
+        run: npm test
+
+      - name: Clean & production build
+        run: |
+          npm run clean
+          npm run build
+
+      - name: Verify production bundle hygiene (no bloated V7-V11 report JS chunks)
+        shell: node {0}
+        run: |
+          import { readdirSync, statSync } from 'node:fs';
+          import { join } from 'node:path';
+          const dir = join(process.cwd(), 'dist', 'assets');
+          const files = readdirSync(dir).filter(f => f.endsWith('.js'));
+          for (const f of files) {
+            const kb = statSync(join(dir, f)).size / 1024;
+            if (/^V(7|8|9|10|11)Panel-/.test(f) && kb > 100) {
+              throw new Error(`Report panel chunk bloated: ${f} (${kb.toFixed(1)} kB > 100 kB)`);
+            }
+          }
+          console.log(`Bundle hygiene OK (${files.length} JS chunks verified).`);
+
+      - name: Verify DRY_RUN safety default in .env.example
+        shell: node {0}
+        run: |
+          import { readFileSync } from 'node:fs';
+          const envExample = readFileSync('.env.example', 'utf8');
+          if (!/^DRY_RUN=true$/m.test(envExample)) {
+            throw new Error('SAFETY VIOLATION: .env.example must default to DRY_RUN=true');
+          }
+          if (!/^TESTNET_ENABLED=false$/m.test(envExample)) {
+            throw new Error('SAFETY VIOLATION: .env.example must default to TESTNET_ENABLED=false');
+          }
+          console.log('Safety defaults verified.');
