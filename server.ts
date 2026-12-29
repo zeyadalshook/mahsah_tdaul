@@ -3,7 +3,10 @@ import { paperRouter } from './server/paper/routes';
 import Database from 'better-sqlite3';
 import { TestnetService, testnetRouter } from './server/execution/testnetService';
 import { PaperToTestnetBridge } from './server/execution/paperTestnetBridge';
-import { DailyDigestScheduler } from './server/paper/dailyDigest';
+import { DailyDigestScheduler, WeeklyDigestScheduler } from './server/paper/dailyDigest';
+import { evaluatePromotionGates } from './server/paper/promotionGates';
+import { BackupScheduler } from './server/services/backupScheduler';
+import { SreWatchdog } from './server/services/sreWatchdog';
 import {
   correlationIdMiddleware,
   structuredLog,
@@ -1665,6 +1668,9 @@ testnetDb.pragma('journal_mode = WAL');
 const testnetService = new TestnetService(testnetDb, process.env);
 const paperTestnetBridge = new PaperToTestnetBridge(testnetService, { env: process.env });
 const dailyDigest = new DailyDigestScheduler(testnetDb, process.env);
+const weeklyDigest = new WeeklyDigestScheduler(testnetDb, process.env);
+const backupScheduler = new BackupScheduler({ dbPath: sqliteDb.dbPath, env: process.env });
+const sreWatchdog = new SreWatchdog(process.env);
 // Dedicated paper account tables. Optional auto-bridge forwards selected engine BUY/SELL strictly to Testnet.
 const paper = new PaperEngine(
   sqliteDb.dbPath,
@@ -1681,10 +1687,25 @@ const paper = new PaperEngine(
     }
   },
   (snapshot) => {
+    const drift = testnetService.isEnabled() ? testnetService.getDriftSummary(10) : null;
+    const targetEngine = paperTestnetBridge.getTargetEngine();
     if (dailyDigest.isEnabled()) {
-      const drift = testnetService.isEnabled() ? testnetService.getDriftSummary(10) : null;
-      void dailyDigest.maybeSend(snapshot, drift, paperTestnetBridge.getTargetEngine());
+      void dailyDigest.maybeSend(snapshot, drift, targetEngine);
     }
+    if (weeklyDigest.isEnabled()) {
+      void weeklyDigest.maybeSend(snapshot, drift, targetEngine);
+    }
+    let dbCheck = 'ok';
+    try { dbCheck = String(testnetDb.pragma('quick_check', { simple: true })); } catch { dbCheck = 'error'; }
+    const halt = testnetService.isHalted();
+    void sreWatchdog.checkAndAlert({
+      now: snapshot.timestamp,
+      systemState: snapshot.systemState,
+      lastComplete: snapshot.lastComplete,
+      dbQuickCheck: dbCheck,
+      testnetHalted: halt.halted,
+      testnetHaltReason: halt.reason,
+    });
   },
   (v11Event) => {
     if (
@@ -1695,9 +1716,28 @@ const paper = new PaperEngine(
       void paperTestnetBridge.handlePaperEvent(v11Event, v11Event.engine);
     }
   },
+  (v12Event) => {
+    if (
+      (v12Event.engine === 'v12Cons' || v12Event.engine === 'v12Bal') &&
+      paperTestnetBridge.shouldHandle(v12Event.engine) &&
+      (v12Event.action === 'BUY' || v12Event.action === 'SELL')
+    ) {
+      void paperTestnetBridge.handlePaperEvent(v12Event, v12Event.engine);
+    }
+  },
 );
 const paperApi = paperRouter(paper, process.env, {
   getDriftSummary: () => (testnetService.isEnabled() ? testnetService.getDriftSummary(10) : null),
+  getPromotionGates: () => {
+    const halt = testnetService.isHalted();
+    return evaluatePromotionGates({
+      db: testnetDb,
+      snapshot: paper.snapshot(),
+      testnetEnabled: testnetService.isEnabled(),
+      testnetHalted: halt.halted,
+      drift: testnetService.isEnabled() ? testnetService.getDriftSummary(25) : null,
+    });
+  },
   bridgeEngine: paperTestnetBridge.getTargetEngine(),
 });
 app.use('/api/execution/testnet', testnetRouter(testnetService, process.env));
@@ -1736,6 +1776,7 @@ app.get('/api/health/full', (_req: Request, res: Response) => {
       unavailableCount: snap.unavailable.length,
       hasV10Live: !!snap.v10Comparison,
       hasV11Live: !!snap.v11Comparison,
+      hasV12Live: !!snap.v12Comparison,
     },
     testnet: {
       enabled: testnetService.isEnabled(),
@@ -1744,6 +1785,8 @@ app.get('/api/health/full', (_req: Request, res: Response) => {
       driftCount: drift?.count ?? 0,
       avgSlippageBps: drift?.avgSlippageBps ?? 0,
     },
+    backup: backupScheduler.status(),
+    watchdog: sreWatchdog.status(),
     warnings: envReport.warnings,
     errors: envReport.errors,
   });
@@ -5306,9 +5349,10 @@ async function startServer() {
     });
   }
 
-  httpServer.once('close', () => { paper.close(); testnetDb.close(); });
+  httpServer.once('close', () => { backupScheduler.stop(); paper.close(); testnetDb.close(); });
   httpServer.listen(PORT, HOST, () => {
     if (paperApi.enabled) paper.start();
+    backupScheduler.start();
     const envReport = validateRuntimeEnv(process.env);
     structuredLog('info', 'server.started', {
       host: HOST,

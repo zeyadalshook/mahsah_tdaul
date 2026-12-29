@@ -8,6 +8,7 @@ import {
 import { wantsPosition } from '../../shared/spotReplay';
 import { allocate, type Omission, type SizingMode } from './allocation';
 import { executionPrice, type SimulatedDepth } from './executionImpact';
+import { passesPassiveMakerCheck, v12FloorHit, type V12Rules } from './v12';
 import { v11FloorHit, v11RangeEntryTrigger, v11RangeExitReason, type V11Rules } from './v11';
 import { v10FloorHit, type V10Rules } from './v10';
 import { adaptiveFloorHit, turnover, type V9Rules } from './v9';
@@ -20,7 +21,7 @@ import { PROFIT_TRIGGER, trailHit, type V4Rules } from './v4';
 import { fresh, type Market } from './market';
 
 type Log = (event: PaperEvent) => void;
-export type Policy = { adaptive?: boolean; cost?: number; evidence?: Outcome[]; diagnosticOmission?: Omission; sizingMode?: SizingMode; v4?: V4Rules; v5?: V5Rules; v6?: V6Rules; v7?: V7Rules; v8?: V8Rules; v9?: V9Rules; v10?: V10Rules; v11?: V11Rules; depth?: SimulatedDepth };
+export type Policy = { adaptive?: boolean; cost?: number; evidence?: Outcome[]; diagnosticOmission?: Omission; sizingMode?: SizingMode; v4?: V4Rules; v5?: V5Rules; v6?: V6Rules; v7?: V7Rules; v8?: V8Rules; v9?: V9Rules; v10?: V10Rules; v11?: V11Rules; v12?: V12Rules; depth?: SimulatedDepth };
 
 export function initialAccount(symbols: readonly PaperSymbol[] = PAPER_SYMBOLS): PaperAccount {
   const sleeve = PAPER_BUDGET / symbols.length;
@@ -113,13 +114,15 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
   if (policy.v7 && (policy.v4 || policy.v5 || policy.v6 || policy.sizingMode!=='v3')) throw Error('V7 requires the V3 sizing base and includes V6 routing');
   if (policy.v8 && (policy.v4 || policy.v5 || policy.v6 || policy.v7 || policy.sizingMode !== 'v3'))
     throw Error('V8 requires the V3 sizing base and includes V6 routing and the trend rule');
+  if (policy.v12 && (policy.v4 || policy.v5 || policy.v6 || policy.v7 || policy.v8 || policy.v9 || policy.v10 || policy.v11 || policy.sizingMode !== 'v3'))
+    throw Error('V12 requires the V3 sizing base alone and includes Hybrid Champion routing');
   if (policy.v11 && (policy.v4 || policy.v5 || policy.v6 || policy.v7 || policy.v8 || policy.v9 || policy.v10 || policy.sizingMode !== 'v3'))
     throw Error('V11 requires the V3 sizing base alone and includes All-Weather multi-sleeve routing');
   if (policy.v10 && (policy.v4 || policy.v5 || policy.v6 || policy.v7 || policy.v8 || policy.v9 || policy.sizingMode !== 'v3'))
     throw Error('V10 requires the V3 sizing base alone and includes V8/V9 routing');
   if (policy.v9 && (policy.v4 || policy.v5 || policy.v6 || policy.v7 || policy.v8 || policy.sizingMode !== 'v3'))
     throw Error('V9 requires the V3 sizing base and includes the V8 rules');
-  const filters = policy.v11 || policy.v10 || policy.v9 || policy.v8 ? TREND_ONLY : policy.v7;
+  const filters = policy.v12 || policy.v11 || policy.v10 || policy.v9 || policy.v8 ? TREND_ONLY : policy.v7;
   const routing = filters ? V6 : policy.v6;
   if (policy.v6 && (policy.v4 || policy.v5 || policy.sizingMode!=='v3')) throw Error('V6 requires the V3 base alone');
   const timed=policy.v5?.timing || routing?.timing;
@@ -197,8 +200,9 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
       (policy.v8?.protect && profitFloorHit(a.position, a.price)) ||
       (policy.v9 && adaptiveFloorHit(a.position, a.price, a.selection, policy.v9)) ||
       (policy.v10 && v10FloorHit(a.position, a.price, a.selection, policy.v10)) ||
-      (policy.v11 && v11FloorHit(a.position, a.price, a.selection, account.dailyRoute?.route, policy.v11)))) {
-      const reason = policy.v11 ? 'حماية ربح V11 بسعر الرصد' : policy.v10 ? 'حماية ربح V10 بسعر الرصد' : policy.v9 ? 'حماية ربح V9 بسعر الرصد' : policy.v8 ? 'حماية ربح V8 بسعر الرصد' : 'تفعيل الوقف المتحرك بسعر الرصد';
+      (policy.v11 && v11FloorHit(a.position, a.price, a.selection, account.dailyRoute?.route, policy.v11)) ||
+      (policy.v12 && v12FloorHit(a.position, a.price, a.selection, account.dailyRoute?.route, policy.v12)))) {
+      const reason = policy.v12 ? 'حماية ربح V12 بسعر الرصد' : policy.v11 ? 'حماية ربح V11 بسعر الرصد' : policy.v10 ? 'حماية ربح V10 بسعر الرصد' : policy.v9 ? 'حماية ربح V9 بسعر الرصد' : policy.v8 ? 'حماية ربح V8 بسعر الرصد' : 'تفعيل الوقف المتحرك بسعر الرصد';
       sell(account, a, now, reason, log, rate, liquidity, 'trailing');
       if (a.selection) a.selection = { ...a.selection, reason, signal:'EXIT' };
       a.signal = 'EXIT';
@@ -224,7 +228,7 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
     account.decisionDay = day;
     if (routing) account.dailyRoute=chooseRoute(account,market,routing);
     if (policy.evidence) allocate(account, market, policy.evidence, now, policy.diagnosticOmission,
-      policy.sizingMode, policy.v4, policy.v5?.budgets, filters, policy.v11 || policy.v10 || policy.v9 ? true : policy.v8?.blend, policy.v9, policy.depth, policy.v10, policy.v11);
+      policy.sizingMode, policy.v4, policy.v5?.budgets, filters, policy.v12 || policy.v11 || policy.v10 || policy.v9 ? true : policy.v8?.blend, policy.v9, policy.depth, policy.v10, policy.v11, policy.v12);
   } else if (!timed) return;
   for (const a of account.assets) {
     const timing=a.allocation?.timing;
@@ -254,6 +258,11 @@ export function observe(account: PaperAccount, market: Market, now: number, log:
       const sample=market[a.symbol]!;
       if (first) sizing.timing={plan,status:'waiting',reference:sample.bars!.at(-1)!.close,breakoutLevel:sizing.breakoutLevel};
       if (!sizing.timing || !confirmEntry(sizing.timing,sample.confirmation,now,sample.at,sample.price)) continue;
+      if (policy.v12?.makerMaxChasePct && !passesPassiveMakerCheck(sample.price, sizing.timing.reference, policy.v12.makerMaxChasePct)) {
+        sizing.timing.status = 'cancelled';
+        log({ at: now, action: 'SKIP', symbol: a.symbol, message: 'عدم امتلاء أمر Maker السلبي بسبب ابتعاد السعر' });
+        continue;
+      }
     }
     const cost = a.cash * (sizing?.fraction ?? PAPER_SIZE);
     const gross = cost / (1 + rate);

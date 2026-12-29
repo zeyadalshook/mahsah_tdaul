@@ -192,6 +192,7 @@ export type PaperSnapshot = PaperAccount & {
   comparison?: PaperComparison;
   v10Comparison?: V10LiveComparison;
   v11Comparison?: V11LiveComparison;
+  v12Comparison?: V12LiveComparison;
   timestamp: number;
   equity: number;
   cash: number;
@@ -317,3 +318,55 @@ export type V11LiveComparison = Record<V11LiveEngine, TrialStats> & {
   }[];
   recent: (PaperEvent & { engine: V11LiveEngine })[];
 };
+
+export const V12_LIVE_ENGINES = ['v9', 'v10Bal', 'v11Bal', 'v12Cons', 'v12Bal'] as const;
+export type V12LiveEngine = typeof V12_LIVE_ENGINES[number];
+export type V12LiveMark = Record<V12LiveEngine, number> & {
+  at: number;
+  route: DailyRoute['route'];
+  mode: PaperAccount['systemState'];
+};
+export type V12LiveComparison = Record<V12LiveEngine, TrialStats> & {
+  marks: V12LiveMark[];
+  startedAt: number;
+  asOf: number;
+  dailyRoute?: DailyRoute;
+  trainingCount: number;
+  decisions: {
+    symbol: PaperSymbol;
+    selection?: Selection;
+    v12ConsSignal: PaperAsset['signal'];
+    v12ConsPosition?: PaperPosition;
+    v12ConsAllocation?: Allocation;
+    v12BalSignal: PaperAsset['signal'];
+    v12BalPosition?: PaperPosition;
+    v12BalAllocation?: Allocation;
+  }[];
+  recent: (PaperEvent & { engine: V12LiveEngine })[];
+};
+
+export interface PromotionGateCriterion {
+  key: string;
+  labelAr: string;
+  current: number | string;
+  target: string;
+  passed: boolean;
+  progressPct: number;
+}
+
+export interface PromotionGateReport {
+  checkedAt: number;
+  overallStatus: 'LOCKED_IN_PROOF' | 'TESTNET_READY' | 'CANARY_REVIEW_READY';
+  statusLabelAr: string;
+  paperGate: {
+    passed: boolean;
+    engineTracked: string;
+    criteria: PromotionGateCriterion[];
+  };
+  testnetGate: {
+    passed: boolean;
+    enabled: boolean;
+    halted: boolean;
+    criteria: PromotionGateCriterion[];
+  };
+}

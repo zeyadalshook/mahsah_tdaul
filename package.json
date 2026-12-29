@@ -17,6 +17,7 @@
     "paper:walk": "tsx scripts/walkForward.ts",
     "paper:v3": "tsx scripts/evaluateV3.ts",
     "paper:v4": "tsx scripts/evaluateV4.ts",
+    "paper:v12": "tsx scripts/evaluateV12.ts",
     "paper:v11": "tsx scripts/evaluateV11.ts",
     "paper:v11:holdout:fetch": "tsx scripts/fetchHoldoutV11.ts",
     "paper:v11:holdout": "tsx scripts/evaluateHoldoutV11.ts",

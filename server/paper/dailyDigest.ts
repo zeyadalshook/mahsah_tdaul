@@ -63,6 +63,17 @@ export function formatDailyDigestArabic(
     );
   }
 
+  const v12 = snapshot.v12Comparison;
+  if (v12) {
+    lines.push('--- مقارنة V12 Hybrid Champion الحية (paper_trial_v12) ---');
+    lines.push(
+      `• V12 المحافظ (Vol 24%): ${v12.v12Cons.equity.toFixed(2)} USDT (${pct(v12.v12Cons.equity)} | فرق عن V9: ${signedUsdt(v12.v12Cons.equity - v12.v9.equity)} | DD ${v12.v12Cons.maxDrawdownPct.toFixed(2)}%)`,
+    );
+    lines.push(
+      `• V12 المتوازن (Vol 36%): ${v12.v12Bal.equity.toFixed(2)} USDT (${pct(v12.v12Bal.equity)} | فرق عن V9: ${signedUsdt(v12.v12Bal.equity - v12.v9.equity)} | DD ${v12.v12Bal.maxDrawdownPct.toFixed(2)}%)`,
+    );
+  }
+
   if (drift) {
     lines.push('--- حالة جسر Binance Spot Testnet ---');
     lines.push(
@@ -137,6 +148,106 @@ export class DailyDigestScheduler {
     } catch (err: any) {
       console.error('[DailyDigestScheduler] Telegram dispatch failed:', err?.message ?? err);
       return { sent: false, reason: String(err?.message ?? 'TELEGRAM_ERROR'), day: utcDay };
+    }
+  }
+}
+
+export function formatWeeklyDigestArabic(
+  snapshot: PaperSnapshot,
+  drift?: TestnetDriftSummary | null,
+  bridgeEngine: BridgeSourceEngine = 'paper',
+): string {
+  const date = new Date(snapshot.timestamp).toISOString().slice(0, 10);
+  const v12 = snapshot.v12Comparison;
+  const v10 = snapshot.v10Comparison;
+  const lines = [
+    `📅 الملخص الأسبوعي للنظام (الأحد ${date} UTC) • DRY_RUN=true`,
+    `• المحفظة الأساسية: ${snapshot.equity.toFixed(2)} USDT (${pct(snapshot.equity)} | أقصى تراجع ${snapshot.maxDrawdownPct.toFixed(2)}%)`,
+  ];
+  if (v12) {
+    lines.push('--- ترتيب الأداء الحي (paper_trial_v12) ---');
+    lines.push(`• V9 الرسمي: ${v12.v9.equity.toFixed(2)} USDT (${pct(v12.v9.equity)} | DD ${v12.v9.maxDrawdownPct.toFixed(2)}%)`);
+    lines.push(`• V10 المتوازن: ${v12.v10Bal.equity.toFixed(2)} USDT (${pct(v12.v10Bal.equity)} | DD ${v12.v10Bal.maxDrawdownPct.toFixed(2)}%)`);
+    lines.push(`• V11 المتوازن (دون RSI2): ${v12.v11Bal.equity.toFixed(2)} USDT (${pct(v12.v11Bal.equity)} | DD ${v12.v11Bal.maxDrawdownPct.toFixed(2)}%)`);
+    lines.push(`• V12 المتوازن الهجين: ${v12.v12Bal.equity.toFixed(2)} USDT (${pct(v12.v12Bal.equity)} | DD ${v12.v12Bal.maxDrawdownPct.toFixed(2)}%)`);
+    lines.push(`• أيام الرصد المسجّلة: ${v12.marks.length}`);
+  } else if (v10) {
+    lines.push(`• V9: ${v10.v9.equity.toFixed(2)} USDT | V10 المتوازن: ${v10.v10Bal.equity.toFixed(2)} USDT`);
+  }
+  if (drift) {
+    lines.push(
+      `• Testnet (${bridgeEngine}): ${drift.count} صفقات | متوسط الانزلاق ${drift.avgSlippageBps.toFixed(2)} bps | الإيقاف: ${drift.halted ? 'مفعّل ⚠️' : 'سليم'}`,
+    );
+  }
+  lines.push('🔒 تداول ورقي / Testnet فقط — بوابات الترقية مفعّلة.');
+  return lines.join('\n');
+}
+
+// Dispatches one weekly Sunday (>= 00:05 UTC) Telegram summary per UTC week, persisted across restarts.
+export class WeeklyDigestScheduler {
+  constructor(
+    private readonly db: Database.Database,
+    private readonly env: NodeJS.ProcessEnv = process.env,
+    private readonly fetcher: DigestFetcher = (url, init) => fetch(url, init),
+  ) {
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS paper_weekly_digest_v1 (
+        week_key TEXT PRIMARY KEY,
+        sent_at INTEGER NOT NULL,
+        channel TEXT NOT NULL
+      );
+    `);
+  }
+
+  public isEnabled(): boolean {
+    return (
+      this.env.TELEGRAM_DAILY_DIGEST === 'true' &&
+      !!this.env.TELEGRAM_BOT_TOKEN?.trim() &&
+      !!this.env.TELEGRAM_CHAT_ID?.trim()
+    );
+  }
+
+  public isSundayDispatchWindow(timestampMs: number): boolean {
+    const d = new Date(timestampMs);
+    return d.getUTCDay() === 0 && (d.getUTCHours() > 0 || d.getUTCMinutes() >= 5);
+  }
+
+  public weekKey(timestampMs: number): string {
+    return new Date(timestampMs).toISOString().slice(0, 10);
+  }
+
+  public async maybeSend(
+    snapshot: PaperSnapshot,
+    drift?: TestnetDriftSummary | null,
+    bridgeEngine: BridgeSourceEngine = 'paper',
+  ): Promise<{ sent: boolean; reason?: string; weekKey: string }> {
+    const wk = this.weekKey(snapshot.timestamp);
+    if (!this.isEnabled()) return { sent: false, reason: 'DIGEST_DISABLED', weekKey: wk };
+    if (!this.isSundayDispatchWindow(snapshot.timestamp)) {
+      return { sent: false, reason: 'NOT_SUNDAY_WINDOW', weekKey: wk };
+    }
+    if (snapshot.systemState === 'OFF' || !snapshot.lastComplete) {
+      return { sent: false, reason: 'NO_COMPLETE_OBSERVATION', weekKey: wk };
+    }
+    const existing = this.db.prepare('SELECT week_key FROM paper_weekly_digest_v1 WHERE week_key=?').get(wk);
+    if (existing) return { sent: false, reason: 'ALREADY_SENT_THIS_WEEK', weekKey: wk };
+
+    const text = formatWeeklyDigestArabic(snapshot, drift, bridgeEngine);
+    const token = this.env.TELEGRAM_BOT_TOKEN!.trim();
+    const chatId = this.env.TELEGRAM_CHAT_ID!.trim();
+    try {
+      const res = await this.fetcher(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+      });
+      if (!res.ok) return { sent: false, reason: `TELEGRAM_HTTP_${res.status}`, weekKey: wk };
+      this.db
+        .prepare('INSERT OR IGNORE INTO paper_weekly_digest_v1(week_key, sent_at, channel) VALUES (?,?,?)')
+        .run(wk, Date.now(), 'telegram');
+      return { sent: true, weekKey: wk };
+    } catch (err: any) {
+      return { sent: false, reason: String(err?.message ?? 'TELEGRAM_ERROR'), weekKey: wk };
     }
   }
 }

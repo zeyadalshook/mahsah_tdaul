@@ -87,7 +87,7 @@ export function validateRuntimeEnv(env: NodeJS.ProcessEnv = process.env): EnvVal
   if (testnetAutoBridge && !testnetEnabled) {
     warnings.push('TESTNET_AUTO_BRIDGE=true is inactive while TESTNET_ENABLED is not true.');
   }
-  const validEngines = new Set(['paper', 'v9', 'v10Cons', 'v10Bal', 'v11Cons', 'v11Bal']);
+  const validEngines = new Set(['paper', 'v9', 'v10Cons', 'v10Bal', 'v11Cons', 'v11Bal', 'v12Cons', 'v12Bal']);
   if (!validEngines.has(bridgeEngine)) {
     warnings.push(`Unknown TESTNET_BRIDGE_ENGINE "${bridgeEngine}"; falling back to "paper".`);
   }

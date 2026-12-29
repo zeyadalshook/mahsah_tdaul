@@ -317,6 +317,46 @@ export function V10LivePanel({
         </>
       )}
 
+      {/* Live V12 Hybrid Champion Strip (paper_trial_v12) */}
+      {state.v12Comparison && (
+        <div className="rounded-xl border border-emerald-800/70 bg-slate-900/80 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong className="text-sm text-emerald-300 block">مقارنة V12 Hybrid Champion الحية (paper_trial_v12)</strong>
+              <span className="text-[11px] text-slate-400">
+                Crypto Vol-Targeting + HRP + Leader Focus • أيام مرصودة: {state.v12Comparison.marks.length}
+              </span>
+            </div>
+            <a href="/v12" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1.5 text-xs font-bold text-emerald-200">
+              تقرير V12 + Walk-Forward
+            </a>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+            {[
+              { id: 'v9', label: 'V9 المرجعي', stat: state.v12Comparison.v9, color: 'text-cyan-200' },
+              { id: 'v10Bal', label: 'V10 المتوازن', stat: state.v12Comparison.v10Bal, color: 'text-amber-300' },
+              { id: 'v11Bal', label: 'V11 النظيف', stat: state.v12Comparison.v11Bal, color: 'text-indigo-300' },
+              { id: 'v12Cons', label: 'V12 المحافظ', stat: state.v12Comparison.v12Cons, color: 'text-emerald-200' },
+              { id: 'v12Bal', label: 'V12 المتوازن', stat: state.v12Comparison.v12Bal, color: 'text-emerald-400' },
+            ].map(item => {
+              const ret = (item.stat.equity / PAPER_BUDGET - 1) * 100;
+              return (
+                <div key={item.id} className="rounded-lg border border-slate-800 bg-slate-950 p-2.5 space-y-1">
+                  <div className="flex justify-between gap-1">
+                    <strong className={item.color}>{item.label}</strong>
+                    <span className={`font-mono font-bold ${ret >= 0 ? 'text-emerald-300' : 'text-rose-300'}`} dir="ltr">
+                      {ret >= 0 ? '+' : ''}{ret.toFixed(2)}%
+                    </span>
+                  </div>
+                  <div className="font-mono text-sm text-white text-right" dir="ltr">{item.stat.equity.toFixed(2)}</div>
+                  <div className="text-[11px] text-slate-400">DD {item.stat.maxDrawdownPct.toFixed(2)}% • {item.stat.positions} مفتوحة</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Live V11 All-Weather Comparison Strip (paper_trial_v11) */}
       {state.v11Comparison && (
         <div className="rounded-xl border border-indigo-800/70 bg-slate-900/80 p-4 space-y-3">

@@ -57,6 +57,10 @@ export function securityHeaders(env: NodeJS.ProcessEnv = process.env): RequestHa
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https: wss:; frame-ancestors 'none'; base-uri 'self'",
+    );
     if (isProd) {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
@@ -65,12 +69,16 @@ export function securityHeaders(env: NodeJS.ProcessEnv = process.env): RequestHa
 }
 
 // Restricted CORS policy. Defaults strictly to localhost origins unless ALLOWED_ORIGINS is configured.
+// Optional ALLOW_SAME_HOST_ORIGIN=true permits exact same-host requests behind a reverse proxy or temporary tunnel.
 export function restrictedCors(env: NodeJS.ProcessEnv = process.env): RequestHandler {
   const allowed = resolveAllowedOrigins(env);
+  const allowSameHost = env.ALLOW_SAME_HOST_ORIGIN === 'true';
   return (req: Request, res: Response, next: NextFunction) => {
     const origin = req.get('Origin')?.replace(/\/+$/, '');
     if (origin) {
-      if (!allowed.has(origin)) {
+      const host = (req.get('X-Forwarded-Host') || req.get('Host') || '').split(',')[0].trim();
+      const sameHost = allowSameHost && !!host && (origin === `https://${host}` || origin === `http://${host}`);
+      if (!allowed.has(origin) && !sameHost) {
         return res.status(403).json({ error: 'CORS_ORIGIN_FORBIDDEN' });
       }
       res.setHeader('Access-Control-Allow-Origin', origin);

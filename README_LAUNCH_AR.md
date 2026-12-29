@@ -17,7 +17,7 @@
    npm run build
    NODE_ENV=production npm start
    ```
-3. افتح **`http://127.0.0.1:3000/hub`** (مركز القيادة المبسّط ذو الشاشات الأربع: `/hub`، `/strategies`، `/execution`، `/lab`) أو **`http://127.0.0.1:3000/paper`**، أدخل `PAPER_OPERATOR_TOKEN`، ثم اضغط **«بدء التداول الورقي»**. تبدأ المحافظ الـ 12 في `paper_trial_v9` دون مساس، كما تبدأ بالتوازي مقارنتا **`paper_trial_v10`** (`V9` مقابل `V10`) و**`paper_trial_v11`** (`V11 All-Weather`) على سلة العملات السبع الكبرى (`PAPER_SYMBOLS`)، مع تقارير `/v10` و`/v11` التفاعلية وفحص الصحة الكامل `GET /api/health/full`.
+3. افتح **`http://127.0.0.1:3000/`** (مركز القيادة المبسّط الافتراضي ذو الشاشات الأربع: `/`، `/strategies`، `/execution`، `/lab`، مع رابط `/classic` للمحطة الكلاسيكية و`/paper` للمحفظة الكاملة)، أدخل `PAPER_OPERATOR_TOKEN`، ثم اضغط **«تشغيل / استئناف الورقي»**. تبدأ بالتوازي كل من `paper_trial_v9` و`paper_trial_v10` و`paper_trial_v11` و`paper_trial_v12` مع **لوحة بوابات الجاهزية (`GET /api/execution/gates`)** والرسوم الحية وفحص الصحة الكامل `GET /api/health/full` والنسخ الاحتياطي الآلي ومراقب `SRE Watchdog`.
 
 ### ب) التشغيل المستمر 24/7 عبر Docker (VPS)
 ```sh

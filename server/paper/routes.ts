@@ -2,12 +2,14 @@ import { timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
 import { telegramCommand } from '../services/telegramControl';
 import { PaperEngine } from './engine';
-import { formatDailyDigestArabic } from './dailyDigest';
+import { formatDailyDigestArabic, formatWeeklyDigestArabic } from './dailyDigest';
+import type { PromotionGateReport } from '../../shared/paperAccount';
 import type { TestnetDriftSummary } from '../execution/testnetService';
 import type { BridgeSourceEngine } from '../execution/paperTestnetBridge';
 
 export interface PaperRouterExtras {
   getDriftSummary?: () => TestnetDriftSummary | null;
+  getPromotionGates?: () => PromotionGateReport;
   bridgeEngine?: BridgeSourceEngine;
 }
 
@@ -56,6 +58,20 @@ export function paperRouter(engine: PaperEngine, env: NodeJS.ProcessEnv, extras:
       bridgeEngine,
       messageAr: formatDailyDigestArabic(snap, drift, bridgeEngine),
     });
+  });
+  router.get('/digest/weekly-preview', (_req, res) => {
+    const snap = engine.snapshot();
+    const drift = extras.getDriftSummary ? extras.getDriftSummary() : null;
+    const bridgeEngine = extras.bridgeEngine ?? 'paper';
+    res.json({
+      utcDay: new Date(snap.timestamp).toISOString().slice(0, 10),
+      bridgeEngine,
+      messageAr: formatWeeklyDigestArabic(snap, drift, bridgeEngine),
+    });
+  });
+  router.get('/gates', (_req, res) => {
+    if (!extras.getPromotionGates) return res.status(503).json({ error: 'GATES_UNAVAILABLE' });
+    res.json(extras.getPromotionGates());
   });
   for (const action of ['kill-switch', 'resume', 'heartbeat'] as const) {
     router.post('/' + action, (req, res) => {

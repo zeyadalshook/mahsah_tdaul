@@ -40,15 +40,31 @@ function FallbackComponent({ error, resetError }: { error: any; resetError: () =
 }
 
 const root = createRoot(document.getElementById('root')!);
-if (/^\/(hub|strategies|execution|lab)\/?$/.test(window.location.pathname)) {
-  const path = window.location.pathname.replace(/\//g, '');
+const pathname = window.location.pathname;
+if (pathname === '/' || /^\/(hub|strategies|execution|lab)\/?$/.test(pathname)) {
+  const clean = pathname.replace(/\//g, '');
   const initialPillar =
-    path === 'strategies' ? 'strategies' : path === 'execution' ? 'execution' : path === 'lab' ? 'lab' : 'command';
-  document.title = 'محصة تداول • مركز القيادة المبسّط (V11)';
+    clean === 'strategies' ? 'strategies' : clean === 'execution' ? 'execution' : clean === 'lab' ? 'lab' : 'command';
+  document.title = 'محصة تداول • مركز القيادة المبسّط (V12)';
   void import('./components/v11/CommandHub').then(({ CommandHub }) => {
     root.render(<CommandHub initialPillar={initialPillar} />);
   });
-} else if (/^\/v11\/?$/.test(window.location.pathname)) {
+} else if (/^\/classic\/?$/.test(pathname)) {
+  initSentry();
+  errorLogger.startBackgroundHealthMonitoring();
+  void import('./App').then(({ default: App }) => {
+    root.render(
+      <Sentry.ErrorBoundary fallback={FallbackComponent} showDialog={false}>
+        <App />
+      </Sentry.ErrorBoundary>
+    );
+  });
+} else if (/^\/v12\/?$/.test(pathname)) {
+  document.title = 'تقييم المحرك الهجين V12 Hybrid Champion';
+  void import('./components/live/V12Panel').then(({ V12Panel }) => {
+    root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><V12Panel /></main>);
+  });
+} else if (/^\/v11\/?$/.test(pathname)) {
   document.title = 'تقييم V11 All-Weather والسلة الثامنة المعزولة';
   void import('./components/live/V11Panel').then(({ V11Panel }) => {
     root.render(<main className="mx-auto max-w-6xl px-4 py-8 sm:py-12"><V11Panel /></main>);

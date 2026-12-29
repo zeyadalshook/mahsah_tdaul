@@ -1,8 +1,8 @@
-import { PAPER_STOP, type PaperEvent, type V10LiveEngine, type V11LiveEngine } from '../../shared/paperAccount';
+import { PAPER_STOP, type PaperEvent, type V10LiveEngine, type V11LiveEngine, type V12LiveEngine } from '../../shared/paperAccount';
 import type { TestnetDriftRecord, TestnetService, TestnetStoredOrder } from './testnetService';
 
-export type BridgeSourceEngine = 'paper' | V10LiveEngine | V11LiveEngine;
-const VALID_BRIDGE_ENGINES = new Set<BridgeSourceEngine>(['paper', 'v9', 'v10Cons', 'v10Bal', 'v11Cons', 'v11Bal']);
+export type BridgeSourceEngine = 'paper' | V10LiveEngine | V11LiveEngine | V12LiveEngine;
+const VALID_BRIDGE_ENGINES = new Set<BridgeSourceEngine>(['paper', 'v9', 'v10Cons', 'v10Bal', 'v11Cons', 'v11Bal', 'v12Cons', 'v12Bal']);
 
 export interface PaperBridgeOptions {
   env?: NodeJS.ProcessEnv;
