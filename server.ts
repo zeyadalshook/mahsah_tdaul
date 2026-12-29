@@ -19,6 +19,7 @@ import {
   restrictedCors,
   securityHeaders,
 } from './server/middleware/security';
+import { createCompressedStaticMiddleware } from './server/middleware/staticPerf';
 import express, { Request, Response } from 'express';
 import http from 'http';
 import dotenv from 'dotenv';
@@ -5342,10 +5343,13 @@ async function startServer() {
       next();
     });
   } else {
-    // Serve static files in production
-    app.use(express.static(path.resolve(process.cwd(), 'dist')));
+    // Serve static files in production with Brotli/Gzip compression & immutable /assets caching
+    const distDir = path.resolve(process.cwd(), 'dist');
+    app.use(createCompressedStaticMiddleware(distDir));
+    app.use(express.static(distDir, { maxAge: '1d' }));
     app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.resolve(process.cwd(), 'dist', 'index.html'));
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(path.resolve(distDir, 'index.html'));
     });
   }
 
